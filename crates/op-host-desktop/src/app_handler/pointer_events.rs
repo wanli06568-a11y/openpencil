@@ -30,6 +30,14 @@ impl DesktopApp {
     pub(super) fn on_cursor_moved(&mut self, position: PhysicalPosition<f64>) -> bool {
         self.cursor_x = position.x as f32 / self.dpi;
         self.cursor_y = position.y as f32 / self.dpi;
+        if self.host.is_panning_canvas() {
+            if let Some(window) = self.window.as_ref() {
+                window.set_cursor(winit::window::CursorIcon::Grabbing);
+            }
+            self.pending_cursor_move = Some((self.cursor_x, self.cursor_y));
+            self.request_redraw(false);
+            return false;
+        }
         let model_picker_open = self.host.editor_state().editor_ui.chat_model_picker.open;
         let over_layer_panel = !model_picker_open
             && self.host.cursor_over_layer_panel(
@@ -295,14 +303,12 @@ impl DesktopApp {
                 // arrives before the modal — so paint one synchronous
                 // frame here to actually dismiss the menu before the
                 // dialog covers it.
-                if let (Some(ctx), Some(backend)) = (self.ctx.as_mut(), self.backend.as_mut()) {
-                    frame::paint(
-                        ctx,
-                        backend,
+                if let Some(renderer) = self.renderer.as_mut() {
+                    let _ = frame::paint(
+                        renderer,
                         &mut self.host,
                         self.viewport_width,
                         self.viewport_height,
-                        self.dpi,
                     );
                 }
                 if matches!(action, op_editor_core::editor_ui_state::FileAction::SaveAs) {
@@ -418,22 +424,23 @@ impl DesktopApp {
         self.request_redraw(true);
     }
 
-    /// First time the window is actually visible: re-arm the Home
-    /// entrance clock. The first paint (which stamps it) runs while the
-    /// window is still off screen during start-up, so without this the
-    /// choreography has already finished by the time the user sees Home.
-    /// Later focus / occlusion changes never replay it.
+    /// Called when the window becomes visible or focused (`Focused(true)` /
+    /// `Occluded(false)`).
+    ///
+    /// On the first visibility event, re-arms the Home entrance clock so the
+    /// choreography does not finish while the window is still off-screen
+    /// during start-up; later focus or occlusion changes never replay it.
+    /// Always schedules a redraw so a window that becomes un-occluded after a
+    /// skipped initial swapchain acquisition paints immediately.
     pub(crate) fn on_window_shown(&mut self) {
-        if self.window_shown_once {
-            return;
+        if !self.window_shown_once {
+            self.window_shown_once = true;
+            let home = &mut self.host.editor_state_mut().editor_ui.home;
+            if home.visible {
+                home.shown_at_ms = 0;
+                self.host.mark_editor_state_dirty();
+            }
         }
-        self.window_shown_once = true;
-        let home = &mut self.host.editor_state_mut().editor_ui.home;
-        if !home.visible {
-            return;
-        }
-        home.shown_at_ms = 0;
-        self.host.mark_editor_state_dirty();
         self.request_redraw(true);
     }
 

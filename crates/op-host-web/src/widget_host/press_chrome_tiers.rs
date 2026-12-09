@@ -8,7 +8,8 @@
 
 use super::press_ctx::PressCtx;
 use super::WidgetHost;
-use op_editor_ui::widgets::press_flow::{self, TopBarPress};
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::{PropertyPanel, TopBarHit, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
@@ -61,25 +62,9 @@ impl WidgetHost {
         // StatusBar controls — Search frames content, `[-]` / `[+]`
         // step the zoom. The bar paints above the canvas / toolbar but below
         // the late PropertyPanel overlay pass.
-        if let Some(r) = self.status_bar_rect(viewport_width, viewport_height) {
-            use op_editor_core::StatusBarButton;
-            let bar = op_editor_ui::widgets::StatusBar::for_editor(&self.editor_state);
-            if let Some(btn) = bar.control_at(r, Point2D::new(x, y)) {
-                self.editor_state.editor_ui.pressed_button =
-                    Some(op_editor_core::ButtonPressTarget::StatusBar(btn));
-                match btn {
-                    StatusBarButton::Search => self.zoom_to_fit(viewport_width, viewport_height),
-                    StatusBarButton::ZoomOut => {
-                        self.status_bar_zoom(false, viewport_width, viewport_height)
-                    }
-                    StatusBarButton::ZoomIn => {
-                        self.status_bar_zoom(true, viewport_width, viewport_height)
-                    }
-                    StatusBarButton::Timeline => self.editor_state.toggle_motion_timeline(),
-                }
-                self.mark_dirty();
-                return Some(true);
-            }
+        let status_rect = self.status_bar_rect(viewport_width, viewport_height);
+        if self.press_status_bar_shared(status_rect, x, y, viewport_width, viewport_height) {
+            return Some(true);
         }
 
         // Motion timeline, docked under the canvas between the rails.
@@ -147,39 +132,18 @@ impl WidgetHost {
         let top_bar = self.top_bar();
         if let Some(hit) = top_bar.hit_test(top_bar_rect, Point2D::new(x, y)) {
             self.close_image_popovers_for_higher_overlay();
-            // A TopBar destination replaces the collaboration Join caret.
-            // Clear even stale focus so reopening Join cannot resurrect it.
-            self.editor_state.editor_ui.blur_collab_join_input();
             self.commit_property_family_focus_if_any();
-            let pressed = op_editor_ui::widgets::editor_state_ext::topbar_button_hover(hit);
-            self.editor_state.editor_ui.pressed_button =
-                Some(op_editor_core::ButtonPressTarget::TopBar(pressed));
-            // Arms whose behaviour is identical on both hosts live in
-            // the shared flow; only the platform ones fall through.
-            match press_flow::apply_shared_top_bar_hit(&mut self.editor_state, hit, self.now_ms) {
-                TopBarPress::Handled => {
-                    self.mark_dirty();
+            use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+            let hit = match self.try_route_top_bar_press_shared(hit) {
+                Ok(toggled_file_menu) => {
+                    if toggled_file_menu {
+                        self.clear_layer_panel_hover();
+                    }
                     return Some(true);
                 }
-                TopBarPress::FileMenuToggled => {
-                    self.clear_layer_panel_hover();
-                    self.mark_dirty();
-                    return Some(true);
-                }
-                TopBarPress::Platform => {}
-            }
+                Err(platform_hit) => platform_hit,
+            };
             match hit {
-                // Handled by the shared flow above.
-                TopBarHit::ToggleSidebar
-                | TopBarHit::ToggleTheme
-                | TopBarHit::ToggleLocale
-                | TopBarHit::OpenAgentSettings
-                | TopBarHit::Collaboration
-                | TopBarHit::ToggleFileMenu
-                | TopBarHit::OpenExportMenu
-                | TopBarHit::OpenAssetCenter
-                | TopBarHit::OpenImportMenu
-                | TopBarHit::Home => {}
                 TopBarHit::ToggleGitPanel => {
                     self.editor_state.editor_ui.git_panel.open ^= true;
                 }
@@ -207,16 +171,12 @@ impl WidgetHost {
                         // only close the runtime if there is no device frame.
                         self.exit_preview(viewport_width, viewport_height);
                     } else {
-                        #[cfg(feature = "canvaskit")]
+                        #[cfg(feature = "web")]
                         {
-                            let op_ck = self.op_ck.clone();
-                            let _ = self.enter_preview_from_browser(
-                                viewport_width,
-                                viewport_height,
-                                op_ck.as_ref(),
-                            );
+                            let _ =
+                                self.enter_preview_from_browser(viewport_width, viewport_height);
                         }
-                        #[cfg(not(feature = "canvaskit"))]
+                        #[cfg(not(feature = "web"))]
                         {
                             self.editor_state.editor_ui.preview.mode = false;
                             self.editor_state.editor_ui.preview.warnings =
@@ -224,17 +184,16 @@ impl WidgetHost {
                         }
                     }
                 }
-                TopBarHit::Account => {
-                    if self.editor_state.editor_ui.account_ui_available {
-                        if self.editor_state.editor_ui.account.is_signed_in() {
-                            self.editor_state.editor_ui.account_menu_open = true;
-                            self.editor_state.editor_ui.account_menu_hover = None;
-                        } else {
-                            self.editor_state.editor_ui.login_modal_open = true;
-                            self.editor_state.editor_ui.login_modal_hover = None;
-                        }
+                TopBarHit::Account if self.editor_state.editor_ui.account_ui_available => {
+                    if self.editor_state.editor_ui.account.is_signed_in() {
+                        self.editor_state.editor_ui.account_menu_open = true;
+                        self.editor_state.editor_ui.account_menu_hover = None;
+                    } else {
+                        self.editor_state.editor_ui.login_modal_open = true;
+                        self.editor_state.editor_ui.login_modal_hover = None;
                     }
                 }
+                _ => {}
             }
             self.mark_dirty();
             return Some(true);

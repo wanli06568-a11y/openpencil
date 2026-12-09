@@ -84,7 +84,7 @@ pub fn set_listener(callback: Option<Listener>) {
 /// On `Destroyed` the bound engine is suspended SYNCHRONOUSLY first (see the
 /// module docs), then the slot is dropped; the ArkTS listener is notified
 /// afterwards so the shell observes a surface that is already released.
-pub fn record_surface_event(
+pub(crate) fn record_surface_event(
     event: SurfaceEvent,
     id: &str,
     window: *mut c_void,
@@ -103,6 +103,8 @@ pub fn record_surface_event(
             );
         }
         lock(surfaces()).remove(id);
+        #[cfg(feature = "wgpu-backend")]
+        crate::ohos_a11y::detach_surface_a11y(id);
         crate::hilog::info("OpNapi", &format!("window cleared {id} {window:p}"));
     } else {
         let mut table = lock(surfaces());
@@ -116,6 +118,16 @@ pub fn record_surface_event(
         slot.width = width;
         slot.height = height;
         drop(table);
+        #[cfg(feature = "wgpu-backend")]
+        // SAFETY: `window` is the live `OHNativeWindow*` delivered by XComponent.
+        if let Err(err) =
+            unsafe { crate::ohos_a11y::attach_surface_a11y(id, window, width, height, 1.0) }
+        {
+            crate::hilog::error(
+                "OpNapi",
+                &format!("OhosA11yBridge attach failed for {id}: {err}"),
+            );
+        }
         crate::hilog::info(
             "OpNapi",
             &format!("window recorded {id} {window:p} {width}x{height}"),

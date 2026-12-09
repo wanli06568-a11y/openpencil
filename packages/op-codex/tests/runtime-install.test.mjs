@@ -36,7 +36,7 @@ function makeCatalog(revision = 'a'.repeat(40), version = '0.8.6') {
     openPencil: { version, revision },
     platforms: [
       { id: 'darwin-arm64', os: 'darwin', cpu: 'arm64', rustTarget: 'aarch64-apple-darwin', runner: 'macos-15', packageName: '@zseven-w/codex-openpencil-darwin-arm64', binaryName: 'op-host-web-server' },
-      { id: 'darwin-x64', os: 'darwin', cpu: 'x64', rustTarget: 'x86_64-apple-darwin', runner: 'macos-15-intel', packageName: '@zseven-w/codex-openpencil-darwin-x64', binaryName: 'op-host-web-server' },
+      { id: 'darwin-x64', os: 'darwin', cpu: 'x64', rustTarget: 'x86_64-apple-darwin', runner: 'macos-15', nodeArch: 'x64', packageName: '@zseven-w/codex-openpencil-darwin-x64', binaryName: 'op-host-web-server' },
       { id: 'linux-arm64', os: 'linux', cpu: 'arm64', libc: 'glibc', rustTarget: 'aarch64-unknown-linux-gnu', runner: 'ubuntu-24.04-arm', packageName: '@zseven-w/codex-openpencil-linux-arm64', binaryName: 'op-host-web-server' },
       { id: 'linux-x64', os: 'linux', cpu: 'x64', libc: 'glibc', rustTarget: 'x86_64-unknown-linux-gnu', runner: 'ubuntu-22.04', packageName: '@zseven-w/codex-openpencil-linux-x64', binaryName: 'op-host-web-server' },
       { id: 'win32-arm64', os: 'win32', cpu: 'arm64', rustTarget: 'aarch64-pc-windows-msvc', runner: 'windows-11-arm', packageName: '@zseven-w/codex-openpencil-win32-arm64', binaryName: 'op-host-web-server.exe' },
@@ -50,8 +50,6 @@ async function writeRuntimeFixture(root, { revision = 'a'.repeat(40), version = 
     [`bin/${binaryName}`, Buffer.from('native-test-fixture')],
     ['bin/web-bundle/op_host_web.js', Buffer.from('editor-js')],
     ['bin/web-bundle/op_host_web_bg.wasm', Buffer.from('wasm')],
-    ['bin/web-bundle/canvaskit/canvaskit.js', Buffer.from('canvaskit-js')],
-    ['bin/web-bundle/canvaskit/canvaskit.wasm', Buffer.from('canvaskit-wasm')],
     ['bin/web-bundle/assets/iconify-catalog-core.json', Buffer.from('{}')],
   ]);
   const manifest = {

@@ -3,6 +3,7 @@
 use super::WidgetHost;
 use op_editor_ui::widgets::host_canvas_geometry as canvas_geometry;
 use op_editor_ui::widgets::host_overlay_geometry as overlay_geometry;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::{Toolbar, TopBar};
 use op_editor_ui::{Point2D, Rect};
 
@@ -36,26 +37,23 @@ impl WidgetHost {
         canvas_geometry::over_canvas(&self.editor_state, x, y, viewport_w, viewport_h)
     }
 
-    /// `(anchor, viewport)` for the top-bar import dropdown — mirrors
-    /// the native host so both chromes clamp the popup identically.
-    /// `(anchor, viewport)` for the top-bar import dropdown — shared with
-    /// the native host so both chromes clamp the popup identically.
+    pub(in crate::widget_host) fn locale_picker_rect(&self, viewport_w: f32) -> Rect {
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.locale_picker_rect_shared(viewport_w)
+    }
+
+    pub(in crate::widget_host) fn close_import_menu(&mut self) {
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.close_import_menu_shared();
+    }
+
     pub(in crate::widget_host) fn import_menu_anchor(
         &self,
         viewport_w: f32,
         viewport_h: f32,
     ) -> (Rect, Rect) {
-        overlay_geometry::import_menu_anchor(&self.editor_state, viewport_w, viewport_h)
-    }
-
-    /// Close the import dropdown and clear its hover row.
-    /// Close the import dropdown and clear its hover row.
-    pub(in crate::widget_host) fn close_import_menu(&mut self) {
-        overlay_geometry::close_import_menu(&mut self.editor_state);
-    }
-
-    pub(in crate::widget_host) fn locale_picker_rect(&self, viewport_w: f32) -> Rect {
-        overlay_geometry::locale_picker_rect(&self.editor_state, viewport_w)
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.import_menu_anchor_shared(viewport_w, viewport_h)
     }
 
     /// The rail rect the LAYERS tree gets — the whole rail, less the
@@ -99,13 +97,6 @@ impl WidgetHost {
         viewport_w: f32,
         viewport_h: f32,
     ) -> Option<(String, usize, super::AnchorDragTarget)> {
-        canvas_geometry::path_anchor_hit(
-            &self.editor_state,
-            &self.layout_scene,
-            x,
-            y,
-            viewport_w,
-            viewport_h,
-        )
+        self.path_anchor_hit_shared(x, y, viewport_w, viewport_h)
     }
 }

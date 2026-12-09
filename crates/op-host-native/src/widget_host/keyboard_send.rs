@@ -5,6 +5,8 @@
 //! 800-line cap.
 
 use super::WidgetHostNative;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::ImageCropHostExt;
 
 impl WidgetHostNative {
     pub fn apply_send(&mut self) -> bool {
@@ -80,14 +82,8 @@ impl WidgetHostNative {
         if self.preview.is_some() {
             return self.preview_dispatch_key("Enter", false);
         }
-        if self.editor_state.editor_ui.collab_join_input_active() {
-            let queued = op_editor_ui::widgets::collab_ui::join_address_submit(
-                &mut self.editor_state.editor_ui,
-            )
-            .unwrap_or(false);
-            if queued {
-                self.mark_dirty();
-            }
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        if self.apply_collab_join_submit_shared() {
             return true;
         }
         // The image popover is painted above every editor input. Submit or
@@ -270,43 +266,14 @@ impl WidgetHostNative {
         if let Some(ok) = self.apply_pen_enter() {
             return ok;
         }
-        // #20: Enter in the preset-name input saves the preset
-        // (variable-theme-manager.tsx:298).
-        if self.commit_variables_preset_name_if_any() {
+        use op_editor_ui::widgets::host_scene_home_flow::HostInteractionExt;
+        if self.commit_variables_preset_name_if_any() || self.try_commit_enter_focus_shared() {
             return true;
         }
-        // Enter in the variables search box just blurs it (the filter
-        // is already live) — the same transition Escape runs.
-        if self.editor_state.editor_ui.blur_variables_search() {
-            self.mark_dirty();
-            return true;
-        }
-        if self.editor_state.editor_ui.variables_header_rename_active() {
-            self.commit_variables_panel_header_focus_if_any();
-            return true;
-        }
-        if self.editor_state.editor_ui.variable_row_focus.is_some() {
-            self.commit_variable_row_focus_if_any();
-            return true;
-        }
-        if self.editor_state.editor_ui.effect_param_focus.is_some() {
-            self.commit_effect_param_focus_if_any();
-            return true;
-        }
-        if self.editor_state.ui.property_focus.is_some() {
-            self.commit_property_focus_if_any();
-            return true;
-        }
-        if self.editor_state.chat.available_models.is_empty() {
+        if !op_editor_ui::widgets::host_scene_home_flow::prepare_chat_composer_for_send(
+            &mut self.editor_state,
+        ) {
             return false;
-        }
-        // `begin_send` itself gates on (text OR staged attachments) —
-        // an attachment-only turn is valid, so don't short-circuit on
-        // empty text here.
-        // Same as the click path: a send from the composer-only card
-        // moves the user to the rail's Agent tab, where the reply is.
-        if self.editor_state.editor_ui.chat_composer_only() {
-            self.editor_state.editor_ui.enter_chat_tab();
         }
         // Real provider turn — raises `chat.pending_send`.
         let sent = self.editor_state.chat.begin_send();

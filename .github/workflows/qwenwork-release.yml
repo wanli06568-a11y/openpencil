@@ -1,7 +1,7 @@
 name: Release QwenWork plugin packages
 
 # A release contains one JavaScript plugin package (@zseven-w/qwenwork-openpencil)
-# plus six platform-selective native packages. The editor wasm/CanvasKit payload
+# plus six platform-selective native packages. The pure-Rust wgpu editor wasm payload
 # is built once from the repository root, then staged into each daemon's native
 # bin/web-bundle deploy layout.
 #
@@ -139,7 +139,7 @@ jobs:
       - name: Install native design test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes pkg-config libfreetype-dev libfontconfig1-dev fonts-noto-cjk
+          sudo apt-get install --yes pkg-config libfreetype-dev libfontconfig1-dev fonts-noto-cjk mesa-vulkan-drivers
 
       - name: Install wasm-bindgen-cli matching Cargo.lock
         shell: bash
@@ -200,14 +200,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p web-artifact/pkg web-artifact/canvaskit
+          mkdir -p web-artifact/pkg
           cp -R crates/op-host-web/pkg/. web-artifact/pkg/
-          cp -R crates/op-host-web/assets/canvaskit/. web-artifact/canvaskit/
           rm -f web-artifact/pkg/*.opt.wasm web-artifact/pkg/*.d.ts
           test -f web-artifact/pkg/op_host_web.js
           test -f web-artifact/pkg/op_host_web_bg.wasm
-          test -f web-artifact/canvaskit/canvaskit.js
-          test -f web-artifact/canvaskit/canvaskit.wasm
           test -f web-artifact/pkg/assets/i18n/ja.json
           test -d web-artifact/pkg/assets/scene_templates
           test -d web-artifact/pkg/assets/prompt_center_previews
@@ -234,9 +231,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # macos-15-intel is retired: darwin-x64 cross-compiles on Apple Silicon
+      # and runs its runtime smoke under an x64 Node through Rosetta 2.
+      - name: Ensure Rosetta 2 for the x64 Node smoke
+        if: runner.os == 'macOS' && matrix.nodeArch == 'x64'
+        shell: bash
+        run: /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license
+
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          architecture: ${{ matrix.nodeArch }}
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -298,7 +303,6 @@ jobs:
           --platform ${{ matrix.id }}
           --binary ../../target/${{ matrix.rustTarget }}/release/${{ matrix.binaryName }}
           --pkg ../../web-artifact/pkg
-          --canvaskit ../../web-artifact/canvaskit
 
       - name: Verify and smoke the self-discovering packaged daemon
         working-directory: packages/op-qwenwork

@@ -5,7 +5,8 @@
 use super::WidgetHost;
 use op_editor_core::figma_import_state::ImportSource;
 use op_editor_core::host_keyboard_transitions as shared;
-use op_editor_core::host_preset_name_draft as preset_name;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurfaceExt, ImageCropHostExt};
 
 impl WidgetHost {
     /// Copy `text` for the current surface. The VS Code embed relays the
@@ -61,17 +62,8 @@ impl WidgetHost {
             }
             return toggled;
         }
-        let tool = match key.to_ascii_lowercase().as_str() {
-            "v" => op_editor_core::Tool::Select,
-            "r" => op_editor_core::Tool::Rect,
-            "o" => op_editor_core::Tool::Ellipse,
-            "l" => op_editor_core::Tool::Line,
-            "t" => op_editor_core::Tool::Text,
-            "f" => op_editor_core::Tool::Frame,
-            "p" => op_editor_core::Tool::Pen,
-            "y" => op_editor_core::Tool::Polygon,
-            "h" => op_editor_core::Tool::Hand,
-            _ => return false,
+        let Some(tool) = op_editor_ui::widgets::host_input_flow::bare_tool_for_key(key) else {
+            return false;
         };
         self.apply_set_tool(tool);
         true
@@ -82,33 +74,29 @@ impl WidgetHost {
     /// Native parity (`variables_preset_press.rs::commit_variables_preset_name_if_any`).
     /// Blank names keep the input open. Returns whether the input was active.
     pub(in crate::widget_host) fn commit_variables_preset_name_if_any(&mut self) -> bool {
-        if !self.editor_state.editor_ui.preset_name_input_active() {
+        let Some(saved) = op_editor_ui::widgets::variables_preset_flow::commit_name_if_active(
+            &mut self.editor_state,
+            self.now_ms,
+        ) else {
             return false;
+        };
+        if saved {
+            self.mark_dirty();
         }
-        let name = self.editor_state.ui.property_input_draft.clone();
-        if name.trim().is_empty() {
-            return true;
-        }
-        let now_ms = self.now_ms;
-        let _ = self.editor_state.save_theme_preset(&name, now_ms);
-        self.editor_state.editor_ui.variables_preset_name_focus = false;
-        self.editor_state.ui.property_input_draft.clear();
-        self.editor_state.ui.property_caret_pos = 0;
-        self.mark_dirty();
         true
     }
 
     /// Escape in the preset save-as-name input — closes just the input, leaving
     /// the preset dropdown open. Native parity.
     pub(in crate::widget_host) fn escape_variables_preset_name(&mut self) -> bool {
-        if !self.editor_state.editor_ui.preset_name_input_active() {
-            return false;
+        if op_editor_ui::widgets::variables_preset_flow::escape_name_if_active(
+            &mut self.editor_state,
+        ) {
+            self.mark_dirty();
+            true
+        } else {
+            false
         }
-        self.editor_state.editor_ui.variables_preset_name_focus = false;
-        self.editor_state.ui.property_input_draft.clear();
-        self.editor_state.ui.property_caret_pos = 0;
-        self.mark_dirty();
-        true
     }
 
     /// Cmd/Ctrl+T — open a fresh chat tab (MT.3). Preserves all existing tabs
@@ -137,40 +125,8 @@ impl WidgetHost {
         if self.input_active() {
             return false;
         }
-        // `duplicate_selection` has no allocator twin, so a collaboration
-        // session drives `duplicate_selected_with_allocator` directly and
-        // pushes the undo snapshot by hand (native parity —
-        // `op-host-native/src/widget_host/keyboard_delete.rs`).
-        let result = if let Some(allocator) = self.collab_id_allocator.as_mut() {
-            if self.editor_state.selection.is_empty() {
-                Ok(None)
-            } else {
-                let snapshot = self.editor_state.snapshot_for_history();
-                let result = self
-                    .editor_state
-                    .duplicate_selected_with_allocator(allocator, 10.0);
-                if result.as_ref().is_ok_and(Option::is_some) {
-                    self.editor_state.history_push_past(snapshot);
-                }
-                result
-            }
-        } else {
-            Ok(
-                shared::duplicate_selection(&mut self.editor_state, &mut self.next_node_id)
-                    .then_some(self.editor_state.selection.anchor.clone()),
-            )
-        };
-        let dup = match result {
-            Ok(id) => id.is_some(),
-            Err(error) => {
-                self.show_collab_id_error(error);
-                return true;
-            }
-        };
-        if dup {
-            self.mark_dirty();
-        }
-        dup
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.apply_duplicate_shared()
     }
 
     /// Left / Right arrow during an inline rename — moves the rename
@@ -238,11 +194,16 @@ impl WidgetHost {
         if self.apply_image_panel_select_all() {
             return true;
         }
-        if self.editor_state.editor_ui.agent_settings.focus.is_some() {
-            let ui = &mut self.editor_state.editor_ui;
-            ui.settings_input.select_all();
-            ui.settings_input.touch(self.now_ms);
-            self.mark_dirty();
+        if let Some(dirty) =
+            op_editor_ui::widgets::host_keyboard_flow::apply_common_input_select_all(
+                &mut self.editor_state,
+                self.now_ms,
+                |_| false,
+            )
+        {
+            if dirty {
+                self.mark_dirty();
+            }
             return true;
         }
         if let Some(consumed) = self.apply_git_input_select_all() {
@@ -259,23 +220,7 @@ impl WidgetHost {
     }
 
     pub fn apply_property_caret(&mut self, forward: bool) -> bool {
-        if shared::property_caret_move(&mut self.editor_state, forward, self.now_ms) {
-            self.mark_dirty();
-            return true;
-        }
-        // #20: the preset-name input rides the flat legacy draft, not a
-        // `TextInputState`, so it has its own caret module. Consumed
-        // even when the caret can't move — an arrow over a focused
-        // input must never fall through to nudging the selected node.
-        if let Some(moved) =
-            preset_name::preset_name_caret_move(&mut self.editor_state, forward, self.now_ms)
-        {
-            if moved {
-                self.mark_dirty();
-            }
-            return true;
-        }
-        false
+        self.apply_property_caret_shared(forward)
     }
 
     /// Left / Right arrow on the focused chat input. Consumes the key
@@ -293,42 +238,13 @@ impl WidgetHost {
     /// first / last row too (collapsing to text start / end), which is what
     /// keeps it off `apply_nudge` and the selected node.
     pub fn apply_chat_input_vertical_caret(&mut self, down: bool, extend: bool) -> bool {
-        if !self.editor_state.chat.focused {
-            return false;
-        }
-        // A live preedit belongs to the input method; moving the caret under
-        // it would desync the composing region. Swallow, do nothing.
-        if self.editor_state.chat.input.composition().is_some() {
-            return true;
-        }
-        let Some(chat_rect) = self.ai_chat_rect(self.last_viewport_w, self.last_viewport_h) else {
-            return true;
-        };
-        let offset = op_editor_ui::widgets::AIChatPlaceholder::from_editor_at(
-            &self.editor_state,
-            self.now_ms,
-        )
-        .input_vertical_caret_offset(chat_rect, down);
-        if let Some(offset) = offset {
-            let now_ms = self.now_ms;
-            let chat = &mut self.editor_state.chat;
-            if extend {
-                chat.input.drag_to(offset, now_ms);
-            } else {
-                chat.input.set_caret(offset, now_ms);
-            }
-            self.mark_dirty();
-        }
-        true
+        let chat_rect = self.ai_chat_rect(self.last_viewport_w, self.last_viewport_h);
+        self.apply_chat_vertical_caret_shared(chat_rect, down, extend)
     }
 
     /// Move the Prompt Center search/title caret without reaching canvas nudge.
     pub fn apply_prompt_center_caret(&mut self, forward: bool, extend: bool) -> bool {
-        if shared::prompt_center_caret(&mut self.editor_state, forward, extend, self.now_ms) {
-            self.mark_dirty();
-            return true;
-        }
-        false
+        self.apply_prompt_center_caret_shared(forward, extend)
     }
 
     /// Cmd/Ctrl+C — copy the selection into the clipboard.
@@ -337,9 +253,9 @@ impl WidgetHost {
             || self.editor_state.editor_ui.image_panel.generate_open
         {
             if let Some(text) = self.focused_input_selected_text() {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 let _ = text;
             }
             return true;
@@ -354,9 +270,9 @@ impl WidgetHost {
                 .selected_input_text()
                 .map(str::to_string)
             {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 self.editor_state.chat.queue_copy_text(text);
                 return true;
             }
@@ -367,17 +283,17 @@ impl WidgetHost {
         // never falls through to canvas-node copy.
         if self.input_active() {
             if let Some(text) = self.focused_input_selected_text() {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 let _ = text;
             }
             return true;
         }
         if let Some(text) = self.editor_state.codegen.selected_code_text() {
-            #[cfg(feature = "canvaskit")]
+            #[cfg(feature = "web")]
             self.host_copy_text(text);
-            #[cfg(not(feature = "canvaskit"))]
+            #[cfg(not(feature = "web"))]
             let _ = text;
             return true;
         }
@@ -387,9 +303,9 @@ impl WidgetHost {
             .selected_transcript_text()
             .map(str::to_string)
         {
-            #[cfg(feature = "canvaskit")]
+            #[cfg(feature = "web")]
             self.host_copy_text(&text);
-            #[cfg(not(feature = "canvaskit"))]
+            #[cfg(not(feature = "web"))]
             self.editor_state.chat.queue_copy_text(text);
             return true;
         }
@@ -408,9 +324,9 @@ impl WidgetHost {
             || self.editor_state.editor_ui.image_panel.generate_open
         {
             if let Some(text) = self.focused_input_selected_text() {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 let _ = &text;
                 self.apply_backspace();
             }
@@ -427,9 +343,9 @@ impl WidgetHost {
                 .selected_input_text()
                 .map(str::to_string)
             {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 self.editor_state.chat.queue_copy_text(text);
                 self.editor_state.chat.delete_input_selection(self.now_ms);
                 self.mark_dirty();
@@ -443,9 +359,9 @@ impl WidgetHost {
         // none, nothing is cut (the chord never deletes a single char).
         if self.input_active() {
             if let Some(text) = self.focused_input_selected_text() {
-                #[cfg(feature = "canvaskit")]
+                #[cfg(feature = "web")]
                 self.host_copy_text(&text);
-                #[cfg(not(feature = "canvaskit"))]
+                #[cfg(not(feature = "web"))]
                 let _ = &text;
                 self.apply_backspace();
             }
@@ -469,44 +385,8 @@ impl WidgetHost {
         if self.input_active() {
             return false;
         }
-        // Same shape as `apply_duplicate`: no allocator twin for the
-        // shared helper, so the collaboration path calls the allocator
-        // mutator and pushes history itself.
-        let result = if let Some(allocator) = self.collab_id_allocator.as_mut() {
-            if self.editor_state.clipboard.is_empty() {
-                Ok(Vec::new())
-            } else {
-                let snapshot = self.editor_state.snapshot_for_history();
-                let result = self
-                    .editor_state
-                    .paste_clipboard_with_allocator(allocator, 10.0);
-                if result.as_ref().is_ok_and(|ids| !ids.is_empty()) {
-                    self.editor_state.history_push_past(snapshot);
-                }
-                result
-            }
-        } else {
-            let pasted = shared::paste_clipboard_at_default_offset(
-                &mut self.editor_state,
-                &mut self.next_node_id,
-            );
-            Ok(if pasted {
-                vec![self.editor_state.selection.anchor.clone()]
-            } else {
-                Vec::new()
-            })
-        };
-        let pasted = match result {
-            Ok(ids) => !ids.is_empty(),
-            Err(error) => {
-                self.show_collab_id_error(error);
-                return true;
-            }
-        };
-        if pasted {
-            self.mark_dirty();
-        }
-        pasted
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.apply_paste_shared()
     }
 
     pub fn apply_undo(&mut self) -> bool {

@@ -5,14 +5,18 @@
 //! marshalling rule; the JNI bindings, callback trampolines, and
 //! window ownership are Android-only modules.
 
+pub mod a11y_diff;
 pub mod engine_thread;
 pub mod ffi_bytes;
+pub mod ime_a11y_bridge;
 pub mod registry;
 
 #[cfg(target_os = "android")]
 pub mod alog;
 #[cfg(target_os = "android")]
 pub mod bindings;
+#[cfg(target_os = "android")]
+mod bindings_a11y;
 #[cfg(all(target_os = "android", feature = "editor"))]
 mod bindings_chat_attachment;
 #[cfg(all(target_os = "android", feature = "editor"))]
@@ -44,7 +48,7 @@ fn background_work_or_false(status: op_engine_ffi::OpStatus, active: bool) -> bo
 /// Converts an Android `String` offset into the editor ABI's UTF-8 byte unit.
 /// Negative and oversized offsets clamp to the text bounds; a UTF-16 offset
 /// inside a surrogate pair snaps to that scalar's start.
-#[cfg(any(target_os = "android", test))]
+#[cfg(any(all(target_os = "android", feature = "editor"), test))]
 fn utf16_offset_to_utf8_byte(text: &str, offset: i32) -> usize {
     let target = usize::try_from(offset).unwrap_or(0);
     let mut utf16_units = 0usize;
@@ -137,6 +141,7 @@ mod binding_contract_tests {
     fn every_native_export_uses_the_canonical_android_package() {
         for source in [
             include_str!("bindings.rs"),
+            include_str!("bindings_a11y.rs"),
             include_str!("bindings_chat_attachment.rs"),
             include_str!("bindings_editor.rs"),
             include_str!("bindings_media.rs"),

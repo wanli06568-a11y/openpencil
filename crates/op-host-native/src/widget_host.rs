@@ -119,6 +119,8 @@ mod font_picker_keyboard_tests;
 mod geometry;
 mod geometry_settings_hover;
 #[cfg(test)]
+mod gesture_full_quality_tests;
+#[cfg(test)]
 mod git_panel_placement_tests;
 mod git_press;
 mod helpers;
@@ -131,6 +133,7 @@ pub use home_document_swap::ReplacedHomeDocument;
 mod home_overlays;
 mod home_quick_start;
 mod home_scroll;
+mod host_bridge_impl;
 mod host_lifecycle;
 mod host_requests;
 mod html_import_diagnostics_dispatch;
@@ -165,6 +168,7 @@ mod keyboard_clipboard;
 mod keyboard_delete;
 mod keyboard_escape;
 mod keyboard_send;
+mod kit_shell;
 mod missing_fonts_dispatch;
 #[cfg(test)]
 mod mobile_touch_tests;
@@ -179,13 +183,8 @@ mod paint;
 mod paint_chrome_menus;
 mod paint_floating_panels;
 mod paint_mobile;
-mod paint_pan_cache;
 mod paint_rail;
 mod paint_topmost_overlays;
-#[cfg(test)]
-mod pan_cache_scroll_tests;
-#[cfg(test)]
-mod pan_cache_tests;
 #[cfg(test)]
 mod panel_history_tests;
 mod pen_press;
@@ -199,7 +198,7 @@ mod press_helpers;
 mod press_overlay_tiers;
 mod press_property_tiers;
 mod press_surface_tiers;
-#[cfg(all(test, feature = "gl-host", not(target_os = "windows")))]
+#[cfg(all(test, feature = "desktop-host", not(target_os = "windows")))]
 mod preview_asset_sync_tests;
 mod preview_edge_swipe;
 #[cfg(all(test, not(target_os = "windows")))]
@@ -209,12 +208,12 @@ mod preview_frame;
 #[cfg(test)]
 #[cfg(all(test, not(target_os = "windows")))]
 mod preview_frame_tests;
-#[cfg(all(test, feature = "gl-host", not(target_os = "windows")))]
+#[cfg(all(test, feature = "desktop-host", not(target_os = "windows")))]
 mod preview_hover_tests;
 mod preview_input;
-#[cfg(all(test, feature = "gl-host", not(target_os = "windows")))]
+#[cfg(all(test, feature = "desktop-host", not(target_os = "windows")))]
 mod preview_motion_clock_tests;
-#[cfg(all(test, feature = "gl-host", not(target_os = "windows")))]
+#[cfg(all(test, feature = "desktop-host", not(target_os = "windows")))]
 mod preview_replace_document_tests;
 mod preview_slideshow;
 #[cfg(test)]
@@ -425,13 +424,10 @@ pub struct WidgetHostNative {
     /// the edited Text node placed the caret; dragging extends the
     /// selection from the press offset.
     pub(in crate::widget_host) text_edit_selection_drag: Option<TextEditSelectionDragState>,
-    /// Lazily-created measure-only Skia backend for text-edit
-    /// hit-testing OUTSIDE the paint pass (press / drag / arrow-key
-    /// line mapping). Same `measure_text_weighted` implementation the
-    /// paint backend uses, so hit geometry matches painted glyphs. Interior
-    /// mutability also lets read-only TopBar geometry (hover + Git popover
-    /// placement) use the same metrics without widening those APIs to `&mut`.
-    pub(in crate::widget_host) text_measure: std::cell::RefCell<Option<crate::NativeBackend>>,
+    /// Lazily-created measure-only `PainterSceneAdapter` (`jian-text`) for
+    /// text-edit hit-testing OUTSIDE the paint pass.
+    pub(in crate::widget_host) text_measure:
+        std::cell::RefCell<Option<(u64, jian_render::PainterSceneAdapter)>>,
     /// Active panel-resize drag — set when the cursor is pressed
     /// within the resize gutter of LayerPanel's right edge or
     /// PropertyPanel's left edge.
@@ -500,15 +496,9 @@ pub struct WidgetHostNative {
     /// any other host (mobile / browser) installs its own clock.
     pub(in crate::widget_host) now_ms: u64,
     /// Millisecond deadline until which a pan/zoom gesture counts as
-    /// live. While `now_ms` is before it, the canvas paints in
-    /// interactive-degrade mode (effect layers + sub-pixel leaves
-    /// skip); the animation scheduler wakes at the deadline so the
-    /// gesture-end frame repaints at full quality.
+    /// live. The canvas still paints at full quality during it; the
+    /// window only feeds gesture observability (`interaction_degrade_active`).
     pub(in crate::widget_host) interaction_hot_until_ms: u64,
-    /// The last painted canvas still shows interactive-degrade output
-    /// (no layer blur): the scheduler keeps a wake pending until a
-    /// full-quality frame replaces it (issue #271).
-    pub(in crate::widget_host) degraded_canvas_on_screen: bool,
     /// Offscreen canvas layer serving pure-pan frames during a live
     /// gesture. See `widget_host/canvas_pan_cache.rs`.
     pub(in crate::widget_host) pan_cache: Option<canvas_pan_cache::CanvasPanCache>,
@@ -660,6 +650,8 @@ pub struct WidgetHostNative {
     /// The reader stage the camera was last framed for (rotation, split
     /// view and the tablet chat resize it; the board is reframed then).
     pub(in crate::widget_host) reader_framed_stage: Option<(f32, f32, f32, f32)>,
+    pub(in crate::widget_host) kit_shell: Option<op_editor_ui::kit_panels::EditorKitHostMount>,
+    pub(in crate::widget_host) shell_mode: op_editor_ui::kit_panels::EditorShellMode,
 }
 
 // Transient pointer-drag records that carry no platform types are
@@ -696,31 +688,8 @@ pub enum PanelResizeKind {
 }
 
 /// Active node-drag — tracks the previous cursor position in
-/// SCREEN coordinates. Each `apply_cursor_move` divides the
-/// screen-space delta by the active zoom to get a doc-space
-/// translation, which sidesteps canvas_region offset math (the
-/// offset cancels for incremental deltas).
-#[derive(Debug, Clone, Copy)]
-pub(in crate::widget_host) struct NodeDragState {
-    pub(in crate::widget_host) last_screen_x: f32,
-    pub(in crate::widget_host) last_screen_y: f32,
-    /// Press point in screen px — the drag-threshold anchor.
-    pub(in crate::widget_host) press_screen_x: f32,
-    pub(in crate::widget_host) press_screen_y: f32,
-    /// Latches true once the cursor travels past `NODE_DRAG_THRESHOLD_PX`
-    /// so a pure click with sub-pixel jitter never moves anything.
-    pub(in crate::widget_host) moved: bool,
-    /// Net cursor travel since the press in DOC px (`(cursor - press)
-    /// / zoom`, refreshed each move). Flex-flow children never
-    /// doc-translate during the drag, so the release commit adds this
-    /// to their scene bounds to find the dropped position.
-    pub(in crate::widget_host) total_dx: f64,
-    pub(in crate::widget_host) total_dy: f64,
-    /// Cursor-following resolved bounds for same-container flex
-    /// drags. Paint hides the in-flow selected node and draws a
-    /// floating copy at these bounds.
-    pub(in crate::widget_host) overlay_bounds: Option<Rect>,
-}
+/// Active node-drag gesture state shared with `op-host-web`.
+pub(in crate::widget_host) use op_editor_ui::widgets::host_residual_bridge::HostNodeDragState as NodeDragState;
 
 /// Active handle-drag — captures the press cursor anchor + the
 /// node's starting bounds. Each `apply_cursor_move` computes the
@@ -796,5 +765,6 @@ impl WidgetHostNative {
     pub(in crate::widget_host) fn sync_theme_from_editor(&mut self) {
         self.theme =
             op_editor_ui::widgets::editor_state_ext::theme_for(&self.editor_state.editor_ui);
+        self.sync_kit_shell_if_mounted();
     }
 }

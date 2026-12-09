@@ -12,11 +12,12 @@
 
 use super::WidgetHost;
 use op_editor_ui::widgets::ai_chat_model_picker::{
-    max_picker_scroll, model_picker_hit, paint_model_picker, search_clear_hit, SelectHit,
+    max_picker_scroll, model_picker_hit, paint_model_picker, SelectHit,
 };
 use op_editor_ui::widgets::home_surface::{
     home_model_picker_rects, max_scroll_for_mode, model_chip_label, model_chip_width,
 };
+use op_editor_ui::widgets::host_panel_bridge::OverlayTiersHostExt;
 use op_editor_ui::widgets::{HomeSurface, PaintCx, HOME_TOPBAR_H};
 use op_editor_ui::{Point2D, Rect, RenderBackend};
 
@@ -86,48 +87,23 @@ impl WidgetHost {
 
     /// Move through displayed prompt rows, including soft wraps and rows outside the current clip.
     pub fn apply_home_vertical_caret(&mut self, down: bool, extend: bool) -> bool {
-        if !self.editor_state.editor_ui.home_composer_owns_keyboard() {
-            return false;
+        use op_editor_ui::widgets::keyboard_shortcut_flow as ks;
+        match ks::home_vertical_caret(
+            &mut self.editor_state,
+            self.home_input_geometry.as_ref(),
+            self.last_viewport_w,
+            self.last_viewport_h,
+            down,
+            extend,
+            self.now_ms,
+        ) {
+            ks::ChatVerticalCaretOutcome::NotFocused => false,
+            ks::ChatVerticalCaretOutcome::ConsumedUnchanged => true,
+            ks::ChatVerticalCaretOutcome::Moved => {
+                self.mark_dirty();
+                true
+            }
         }
-        if self
-            .editor_state
-            .editor_ui
-            .home
-            .input
-            .composition()
-            .is_some()
-        {
-            return true;
-        }
-        let surface =
-            op_editor_ui::widgets::HomeSurface::for_editor_at(&self.editor_state, self.now_ms)
-                .expect("visible Home owns keyboard");
-        let offset = self
-            .home_input_geometry
-            .as_ref()
-            .and_then(|geometry| {
-                geometry.vertical_caret_offset(
-                    &surface,
-                    self.last_viewport_w,
-                    self.last_viewport_h,
-                    down,
-                )
-            })
-            .unwrap_or_else(|| {
-                surface.input_vertical_caret_offset(
-                    self.last_viewport_w,
-                    self.last_viewport_h,
-                    down,
-                )
-            });
-        let home = &mut self.editor_state.editor_ui.home;
-        if extend {
-            home.input.drag_to(offset, self.now_ms);
-        } else {
-            home.set_caret(offset, self.now_ms);
-        }
-        self.mark_dirty();
-        true
     }
 
     /// ← / → in the composer. `false` when Home does not own the caret.
@@ -425,52 +401,9 @@ impl WidgetHost {
         viewport_width: f32,
         viewport_height: f32,
     ) {
-        let point = Point2D::new(x, y);
-        let Some(card) = self.home_model_picker_geometry(viewport_width, viewport_height) else {
-            self.editor_state.editor_ui.close_chat_model_picker();
-            self.mark_dirty();
-            return;
-        };
-        let search = self
-            .editor_state
-            .editor_ui
-            .chat_model_picker_input
-            .text()
-            .to_string();
-        if search_clear_hit(card, point, &search) {
-            self.editor_state
-                .editor_ui
-                .chat_model_picker_input
-                .set_text("");
-        } else if op_editor_ui::widgets::ai_chat_model_picker::footer_action_hit(card, point) {
-            let ui = &mut self.editor_state.editor_ui;
-            ui.close_chat_model_picker();
-            ui.agent_settings_open = true;
-            ui.agent_settings.tab = op_editor_core::AgentSettingsTab::Agents;
-        } else {
-            let hit = model_picker_hit(
-                &self.editor_state.editor_ui.chat_model_picker,
-                card,
-                point,
-                &self.editor_state.chat.available_models,
-                &search,
-            );
-            match hit {
-                SelectHit::Row(index) => {
-                    self.editor_state.select_chat_model(index);
-                }
-                SelectHit::Inside => {
-                    self.editor_state
-                        .editor_ui
-                        .chat_model_picker_input
-                        .touch(self.now_ms);
-                }
-                SelectHit::Outside => {
-                    self.editor_state.editor_ui.close_chat_model_picker();
-                }
-            }
-        }
-        self.mark_dirty();
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        let card = self.home_model_picker_geometry(viewport_width, viewport_height);
+        self.apply_home_model_picker_press_shared(card, Point2D::new(x, y));
     }
 
     /// Paint the Home takeover plus the overlays it opens, above it.

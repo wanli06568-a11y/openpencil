@@ -2,13 +2,17 @@
 //! delegate to the shared `EditorUiState` transitions.
 
 use super::WidgetHost;
+use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+use op_editor_ui::widgets::ToolbarAction;
 
 impl WidgetHost {
     pub(in crate::widget_host) fn dispatch_toolbar_action(
         &mut self,
-        action: op_editor_ui::widgets::ToolbarAction,
+        action: ToolbarAction,
     ) -> bool {
-        use op_editor_ui::widgets::ToolbarAction;
+        if let Some(handled) = self.apply_toolbar_toggle_shared(action) {
+            return handled;
+        }
         match action {
             ToolbarAction::Undo => {
                 let acted = self.editor_state.undo();
@@ -26,21 +30,7 @@ impl WidgetHost {
                 }
                 acted
             }
-            ToolbarAction::ToggleVariablesPanel => {
-                self.editor_state.editor_ui.toggle_variables_panel();
-                self.mark_dirty();
-                true
-            }
-            ToolbarAction::ToggleDesignPanel => {
-                self.editor_state.editor_ui.toggle_design_md_panel();
-                self.mark_dirty();
-                true
-            }
-            ToolbarAction::ToggleComments => {
-                op_editor_core::comment_ui::toggle_comment_mode(&mut self.editor_state);
-                self.mark_dirty();
-                true
-            }
+            _ => false,
         }
     }
 }

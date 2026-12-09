@@ -4,25 +4,32 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Mobile-safe OpenPencil raster, SVG, and PDF export core"
+description = "Pure-Rust cross-platform OpenPencil raster, SVG, motion, and vector PDF export core"
 
 [lib]
 name = "op_render_export"
 path = "src/lib.rs"
 
 [features]
-default = []
-pinned-skia-binaries = ["skia-safe/no-compile"]
+# Pure-Rust export (`wgpu` + `jian-render` + `krilla` + `image-webp` + `png` + `jpeg-encoder`)
+# is now the sole default backend with zero C++ Skia dependencies.
+default = ["pure-rust-export", "motion-export"]
+pure-rust-export = []
+# Motion video/GIF/APNG/Lottie export (`op-motion-export`). Enabled by default
+# on desktop, CLI, iOS, and Android; omitted on HarmonyOS NEXT (`target_env = "ohos"`)
+# to keep `libopenpencil.so` strictly under the <= 28 MiB HAP budget.
+motion-export = ["dep:op-motion-export"]
 
 [dependencies]
 op-editor-core = { path = "../op-editor-core" }
 op-editor-ui = { path = "../op-editor-ui" }
-op-motion-export = { path = "../op-motion-export" }
-op-host-native = { path = "../op-host-native", default-features = false }
 op-pen-loader = { path = "../op-pen-loader" }
 jian-core = { path = "../../vendor/jian/crates/jian-core" }
+jian-gpu = { path = "../../vendor/jian/crates/jian-gpu" }
 jian-ops-schema = { path = "../../vendor/jian/crates/jian-ops-schema" }
+jian-render = { path = "../../vendor/jian/crates/jian-render" }
 jian-scene = { path = "../../vendor/jian/crates/jian-scene" }
+jian-text = { path = "../../vendor/jian/crates/jian-text", default-features = false }
 gif = "0.14"
 png = "0.18"
 zip = { version = "9", default-features = false }
@@ -30,16 +37,19 @@ glam = { version = "0.29", default-features = false, features = ["std"] }
 serde_json = { workspace = true }
 base64 = "0.22"
 usvg = { version = "0.48", default-features = false }
-skia-safe = { version = "0.97.0", default-features = false, features = [
-  "binary-cache",
-  "textlayout",
-  "pdf",
-] }
+skrifa = "0.49"
+krilla = "0.8.2"
+image-webp = "0.2.4"
+jpeg-encoder = "0.7.1"
+thiserror = { workspace = true }
+
+[target.'cfg(not(target_env = "ohos"))'.dependencies]
+op-motion-export = { path = "../op-motion-export", optional = true }
 
 [dev-dependencies]
 op-preview-core = { path = "../op-preview-core" }
 
-[target.'cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))'.dependencies]
+[target.'cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), not(target_env = "ohos")))'.dependencies]
 op-audio = { path = "../op-audio" }
 
 [target.'cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))'.dev-dependencies]

@@ -233,8 +233,6 @@ async function smokeRuntime(platform) {
       '/pkg/op_host_web.js',
       '/pkg/op_host_web_bg.wasm',
       '/pkg/assets/iconify-catalog-core.json',
-      '/canvaskit/canvaskit.js',
-      '/canvaskit/canvaskit.wasm',
     ]) {
       const response = await fetchWithTimeout(base + path)
       if (response.status !== 200) throw new Error(`${platform.id}: ${path} returned ${response.status}`)
@@ -283,7 +281,6 @@ function withoutEditorDiscoveryEnv(source) {
   // no plugin-provided source or asset override may mask a broken deploy layout.
   for (const name of [
     'OPENPENCIL_WEB_BUNDLE_DIR',
-    'OPENPENCIL_CANVASKIT_DIR',
     'OPENPENCIL_SOURCE_ROOT',
     'DSH_OPENPENCIL_SOURCE_ROOT',
   ]) delete env[name]

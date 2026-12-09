@@ -75,6 +75,7 @@ pub(crate) fn base_payload(base: &PenNodeBase, kind: &str) -> NodePayload {
         effects: Vec::new(),
         layer_blur: None,
         background_blur: None,
+        background_glass: None,
         image_src: None,
         video: None,
         image_fit: None,
@@ -302,6 +303,7 @@ pub(crate) fn shader_payload(fill: &PenFill) -> Option<ShaderPayload> {
         return None;
     };
     let expanded = crate::shader_preset::expand(body);
+    let wgsl = expanded.as_ref().and_then(|preset| preset.wgsl.clone());
     let sksl = match &expanded {
         Some(preset) => preset.sksl.clone(),
         None => body
@@ -353,6 +355,7 @@ pub(crate) fn shader_payload(fill: &PenFill) -> Option<ShaderPayload> {
         }
     }
     Some(ShaderPayload {
+        wgsl,
         sksl,
         uniforms,
         opacity: body.opacity.unwrap_or(1.0).clamp(0.0, 1.0),

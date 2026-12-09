@@ -8,6 +8,10 @@
 //! `apply_press` itself is now just the tier spine: the tier bodies live
 //! in the `press_*_tiers.rs` siblings and `press_ctx.rs` carries the
 //! per-event state they share.
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::SlideshowHostExt;
 use op_editor_ui::widgets::press_flow::{
     self, LayerContextMenuPress, LayerContextStep, PropertyOverlayPress,
 };
@@ -108,12 +112,8 @@ impl WidgetHost {
         &mut self,
         press: PropertyOverlayPress,
     ) -> bool {
-        match press {
-            PropertyOverlayPress::Action(action) => self.apply_property_action(action),
-            PropertyOverlayPress::Swallow => {}
-            PropertyOverlayPress::Dismissed => self.mark_dirty(),
-        }
-        true
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.finish_property_overlay_press_shared(press)
     }
 
     /// Mouse-press handler. Returns whether anything visible changed.
@@ -142,6 +142,11 @@ impl WidgetHost {
         self.last_viewport_h = viewport_height;
         self.last_cursor_x = x;
         self.last_cursor_y = y;
+        if let Some(consumed) =
+            self.try_press_web_kit_primary(x, y, viewport_width, viewport_height)
+        {
+            return consumed;
+        }
         // Refresh the derived paint doc once up front — every hit-test
         // below reads `&self.layout_scene`, so it must be current.
         self.refresh_layout_scene();
@@ -259,7 +264,7 @@ impl WidgetHost {
     /// Route a screen-space press into the live preview runtime as a
     /// pointer Down. Returns `true` (consumed) only when preview is active
     /// and the point is inside the canvas. No-op (false) when not in preview.
-    #[cfg(feature = "canvaskit")]
+    #[cfg(feature = "web")]
     pub(in crate::widget_host) fn preview_dispatch_press(
         &mut self,
         screen_x: f32,
@@ -323,7 +328,7 @@ impl WidgetHost {
     /// Route a cursor move into the live preview runtime.
     /// Returns `true` (consumed) when the point is on-canvas and a gesture
     /// is active or the preview handled the move event.
-    #[cfg(feature = "canvaskit")]
+    #[cfg(feature = "web")]
     pub(in crate::widget_host) fn preview_dispatch_move(
         &mut self,
         screen_x: f32,
@@ -413,7 +418,7 @@ impl WidgetHost {
 
     /// Complete a preview gesture: pointer Up.
     /// Returns `true` (consumed) when a preview press was in flight.
-    #[cfg(feature = "canvaskit")]
+    #[cfg(feature = "web")]
     pub(in crate::widget_host) fn preview_dispatch_release(&mut self) -> bool {
         use jian_core::gesture::pointer::PointerPhase;
 
@@ -483,7 +488,7 @@ impl WidgetHost {
 
     /// Convert screen-space point to preview scene-space.
     /// Returns `None` if the point is outside the canvas region.
-    #[cfg(feature = "canvaskit")]
+    #[cfg(feature = "web")]
     fn preview_screen_to_scene_point(
         &self,
         screen_x: f32,

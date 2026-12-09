@@ -4,9 +4,9 @@
 //! `.op` document daemon (whole-document REST sync + SSE for the browser
 //! `op-host-web` shell + external MCP/CLI clients), the stdio + HTTP MCP
 //! servers, the AI chat providers + design orchestration, server-side
-//! PNG/SVG/PDF export (skia raster), document/settings persistence, and
-//! model/provider discovery. It links NO winit / glutin / muda /
-//! accesskit adapters / skia-GL — the desktop GUI stack stays in
+//! PNG/JPEG/WEBP/SVG/PDF export (pure-Rust wgpu + krilla), document/settings
+//! persistence, and model/provider discovery. It links NO winit / muda /
+//! desktop accesskit adapters — the desktop GUI stack stays in
 //! `op-host-native` / `op-host-desktop`.
 //!
 //! Both hosts depend on this crate: `op-host-desktop` embeds it for its
@@ -144,6 +144,7 @@ pub mod web_chat_standard;
 pub mod web_credential_policy;
 pub mod web_credentials;
 pub mod web_credentials_error;
+pub mod web_font_subset;
 pub mod web_image_generate;
 pub mod web_image_search;
 pub mod web_static;

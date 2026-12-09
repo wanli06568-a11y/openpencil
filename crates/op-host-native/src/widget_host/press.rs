@@ -12,6 +12,9 @@
 
 use super::press_ctx::PressCtx;
 use super::WidgetHostNative;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::press_flow::{
     self, LayerContextMenuPress, LayerContextStep, PropertyOverlayPress,
 };
@@ -67,9 +70,9 @@ impl WidgetHostNative {
                 let _ = self.apply_group();
             }
             LayerContextStep::Boolean(op) => {
-                #[cfg(feature = "gl-host")]
+                #[cfg(feature = "desktop-host")]
                 let _ = self.apply_boolean_op(op);
-                #[cfg(not(feature = "gl-host"))]
+                #[cfg(not(feature = "desktop-host"))]
                 let _ = op;
             }
             LayerContextStep::Refit => {
@@ -86,12 +89,8 @@ impl WidgetHostNative {
         &mut self,
         press: PropertyOverlayPress,
     ) -> bool {
-        match press {
-            PropertyOverlayPress::Action(action) => self.apply_property_action(action),
-            PropertyOverlayPress::Swallow => {}
-            PropertyOverlayPress::Dismissed => self.mark_dirty(),
-        }
-        true
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.finish_property_overlay_press_shared(press)
     }
 
     /// Right-click handler — opens the LayerPanel context menu on
@@ -208,6 +207,9 @@ impl WidgetHostNative {
     ) -> bool {
         self.last_viewport_w = viewport_width;
         self.last_viewport_h = viewport_height;
+        if let Some(consumed) = self.try_press_kit_primary(x, y, viewport_width, viewport_height) {
+            return consumed;
+        }
         // Home is a full-surface first-launch entry and owns every pointer
         // event before document chrome or canvas tiers can see it — but the
         // overlays Home itself opens (agent settings, sign-in modal, the

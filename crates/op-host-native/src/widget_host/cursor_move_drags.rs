@@ -8,6 +8,7 @@ use super::helpers::{resize_bounds, PANEL_MAX_WIDTH, PANEL_MIN_WIDTH};
 use super::input::rect_to_doc_rect;
 use super::{PanelResizeKind, WidgetHostNative};
 use op_editor_ui::widgets::host_canvas_geometry as canvas_geometry;
+use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
 use op_editor_ui::widgets::{
     ChatResizeEdge, AI_CHAT_MAX_RATIO, AI_CHAT_MIN_HEIGHT, AI_CHAT_MIN_WIDTH,
 };
@@ -83,23 +84,24 @@ impl WidgetHostNative {
         if let Some(drag) = self.handle_drag {
             let patch_scene = self.prepare_live_bounds_update();
             let zoom = self.editor_state.viewport.zoom.max(0.0001);
-            let dx = (x - drag.start_screen_x) / zoom;
-            let dy = (y - drag.start_screen_y) / zoom;
-            let new_bounds = resize_bounds(drag.start_bounds, drag.handle, dx, dy);
-            let new_x = drag.handle.moves_left_edge().then(|| {
-                drag.start_authored_x.unwrap_or(0.0)
-                    + f64::from(new_bounds.origin.x - drag.start_bounds.origin.x)
-            });
-            let new_y = drag.handle.moves_top_edge().then(|| {
-                drag.start_authored_y.unwrap_or(0.0)
-                    + f64::from(new_bounds.origin.y - drag.start_bounds.origin.y)
-            });
-            self.editor_state.resize_selected_bounds(
-                rect_to_doc_rect(new_bounds),
-                drag.handle.resize_axes(),
-                new_x,
-                new_y,
+            let new_bounds = resize_bounds(
+                drag.start_bounds,
+                drag.handle,
+                (x - drag.start_screen_x) / zoom,
+                (y - drag.start_screen_y) / zoom,
             );
+            use op_editor_ui::widgets::host_residual_bridge::{
+                HandleResizeParams, HostResidualExt,
+            };
+            let params = HandleResizeParams {
+                handle: drag.handle,
+                start_screen_x: drag.start_screen_x,
+                start_screen_y: drag.start_screen_y,
+                start_bounds: drag.start_bounds,
+                start_authored_x: drag.start_authored_x,
+                start_authored_y: drag.start_authored_y,
+            };
+            self.apply_selection_handle_resize_shared(params, x, y);
             self.finish_live_bounds_update(new_bounds, patch_scene);
             return Some(true);
         }

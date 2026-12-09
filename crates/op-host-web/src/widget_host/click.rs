@@ -10,10 +10,9 @@
 //! (`mark_dirty`, transcript-cache owner rotation, the daemon chat
 //! transport) stays here.
 
-use op_editor_core::host_press_transitions as core_press;
-use op_editor_ui::widgets::chat_click_flow::{self, ChatClickStep, ChatHostAction};
+use op_editor_ui::widgets::chat_click_flow::ChatHostAction;
 use op_editor_ui::widgets::press_flow::{self, LayerPanelClick};
-use op_editor_ui::widgets::{AIChatHit, AIChatPlaceholder, Toolbar};
+use op_editor_ui::widgets::{AIChatHit, AIChatPlaceholder};
 use op_editor_ui::Point2D;
 
 use super::WidgetHost;
@@ -29,23 +28,23 @@ impl WidgetHost {
         viewport_width: f32,
         viewport_height: f32,
     ) -> bool {
-        if !self.editor_state.editor_ui.chat_model_picker.open {
-            return false;
-        }
-        let Some(chat_rect) = self.ai_chat_rect(viewport_width, viewport_height) else {
-            self.editor_state.editor_ui.close_chat_model_picker();
-            self.mark_dirty();
-            return true;
+        use op_editor_ui::widgets::floating_panel_hover_flow::{
+            probe_chat_model_picker_overlay, ChatModelPickerOverlayProbe,
         };
-        let over_picker = AIChatPlaceholder::from_editor(&self.editor_state)
-            .model_picker_bounds(chat_rect)
-            .is_some_and(|picker| picker.contains(Point2D::new(x, y)));
-        if !over_picker {
-            return false;
+        let chat_rect = self.ai_chat_rect(viewport_width, viewport_height);
+        match probe_chat_model_picker_overlay(&mut self.editor_state, chat_rect, Point2D::new(x, y))
+        {
+            ChatModelPickerOverlayProbe::NotClaimed => false,
+            ChatModelPickerOverlayProbe::ClosedStale => {
+                self.mark_dirty();
+                true
+            }
+            ChatModelPickerOverlayProbe::DispatchClick => {
+                let handled = self.apply_click(x, y, viewport_width, viewport_height);
+                debug_assert!(handled, "a visible model-picker press must be handled");
+                true
+            }
         }
-        let handled = self.apply_click(x, y, viewport_width, viewport_height);
-        debug_assert!(handled, "a visible model-picker press must be handled");
-        true
     }
 
     pub fn apply_click(&mut self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> bool {
@@ -68,25 +67,18 @@ impl WidgetHost {
         self.mark_dirty();
 
         let toolbar_rect = self.toolbar_rect(viewport_w);
-        let toolbar = Toolbar::for_editor(&self.editor_state);
-        if let Some(hit) = toolbar.hit_test(toolbar_rect, Point2D::new(x, y)) {
-            self.editor_state.editor_ui.pressed_button =
-                Some(op_editor_core::ButtonPressTarget::Toolbar(
-                    op_editor_ui::widgets::editor_state_ext::toolbar_hover(hit),
-                ));
-            match hit {
-                op_editor_ui::widgets::ToolbarHit::Tool(tool) => {
-                    self.apply_set_tool(tool);
-                    return true;
-                }
-                op_editor_ui::widgets::ToolbarHit::Action(action) => {
-                    return self.dispatch_toolbar_action(action);
-                }
-                op_editor_ui::widgets::ToolbarHit::ToggleShapePicker => {
-                    core_press::toggle_shape_picker(&mut self.editor_state.editor_ui);
-                    self.mark_dirty();
-                    return true;
-                }
+        {
+            use op_editor_ui::widgets::floating_panel_hover_flow::ToolbarPressOutcome;
+            use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+            if let Some(outcome) = self.press_toolbar_shared(toolbar_rect, x, y) {
+                return match outcome {
+                    ToolbarPressOutcome::Action(action) => self.dispatch_toolbar_action(action),
+                    ToolbarPressOutcome::SetTool(tool) => {
+                        self.apply_set_tool(tool);
+                        true
+                    }
+                    ToolbarPressOutcome::ShapePickerToggled => true,
+                };
             }
         }
         if !self.editor_state.editor_ui.sidebar_open {
@@ -123,46 +115,17 @@ impl WidgetHost {
         was_focused
     }
 
-    /// Platform tail for the shared chat-panel click dispatch.
     fn dispatch_chat_click(&mut self, hit: AIChatHit) -> bool {
-        match chat_click_flow::apply_chat_hit(&mut self.editor_state, hit, self.now_ms) {
-            // Drag handle / resize handles are press-drag only.
-            ChatClickStep::Unhandled => false,
-            ChatClickStep::Clean => true,
-            ChatClickStep::Dirty => {
-                self.mark_dirty();
-                true
-            }
-            ChatClickStep::BlankPress => {
-                self.blur_text_inputs_on_blank_press();
-                self.mark_dirty();
-                true
-            }
-            ChatClickStep::RotateChatOwner => {
-                // Rotate the transcript-cache owner synchronously so a
-                // pointer move before the next paint can't cross-pair the
-                // previous tab's geometry with this tab's messages.
-                self.force_rotate_chat_owner();
-                self.mark_dirty();
-                true
-            }
-            ChatClickStep::ModelPickerToggled { opening } => {
-                if opening {
-                    // Clear covered hover state synchronously with opening;
-                    // a repaint may happen before the next pointer event.
-                    self.clear_hover_below_chat_model_picker();
-                }
-                self.mark_dirty();
-                true
-            }
-            ChatClickStep::Host(ChatHostAction::Send) => {
+        use op_editor_ui::widgets::host_scene_home_flow::{ChatClickDispatch, HostInteractionExt};
+        let action = match self.dispatch_chat_click_preamble_shared(hit) {
+            ChatClickDispatch::Done(handled) => return handled,
+            ChatClickDispatch::HostAction(action) => action,
+        };
+        match action {
+            ChatHostAction::Send => {
                 if self.editor_state.chat.available_models.is_empty() {
                     return true;
                 }
-                // A send from the composer-only card starts a
-                // conversation, and a conversation lives in the rail's
-                // Agent tab — hand the user there so the reply is not
-                // streaming somewhere they cannot see.
                 if self.editor_state.editor_ui.chat_composer_only() {
                     self.editor_state.editor_ui.enter_chat_tab();
                 }
@@ -172,17 +135,11 @@ impl WidgetHost {
                 }
                 sent
             }
-            ChatClickStep::Host(ChatHostAction::ApplyDesignBlock {
+            ChatHostAction::ApplyDesignBlock {
                 message_index,
                 text,
-            }) => self.apply_chat_design_block(message_index, &text),
-            // Inert on web: the failed-subtask retry pipeline (spec
-            // retention + single-shot rerun) is desktop host machinery;
-            // the web design route streams straight to the browser with no
-            // ChatMessage to retain a spec on, so the transcript never
-            // paints the retry icon here. Unreachable until web grows its
-            // own retry session storage.
-            ChatClickStep::Host(ChatHostAction::RetrySubtask { .. }) => true,
+            } => self.apply_chat_design_block(message_index, &text),
+            ChatHostAction::RetrySubtask { .. } => true,
         }
     }
 
@@ -202,11 +159,11 @@ impl WidgetHost {
         // Both the codegen (skia) and canvaskit builds compile a real daemon
         // transport (`web_chat`), so queue the send for the DOM drain. Only a
         // transport-less stub build falls back to the honest per-send error.
-        #[cfg(feature = "canvaskit")]
+        #[cfg(feature = "web")]
         {
             self.editor_state.chat.begin_send()
         }
-        #[cfg(not(feature = "canvaskit"))]
+        #[cfg(not(feature = "web"))]
         {
             apply_offline_chat_error(&mut self.editor_state.chat)
         }
@@ -217,7 +174,7 @@ impl WidgetHost {
 /// no transport exists, so no fake reply may pretend one does.
 // In `codegen` builds this pair is exercised by tests only — the real
 // send path streams through `web_chat` instead.
-#[cfg_attr(feature = "canvaskit", allow(dead_code))]
+#[cfg_attr(feature = "web", allow(dead_code))]
 pub(crate) const CHAT_OFFLINE_ERROR: &str =
     "error: AI chat is not available in this build — the daemon streaming \
      transport is not compiled in. Rebuild the web bundle with the `codegen` \
@@ -229,7 +186,7 @@ pub(crate) const CHAT_OFFLINE_ERROR: &str =
 /// raised `pending_send` is consumed inline and the bubble must not be
 /// left streaming forever). Compiled in every build so the codegen test
 /// gate covers it; returns true when a send was actually queued.
-#[cfg_attr(feature = "canvaskit", allow(dead_code))]
+#[cfg_attr(feature = "web", allow(dead_code))]
 pub(crate) fn apply_offline_chat_error(chat: &mut op_editor_core::ChatState) -> bool {
     if !chat.begin_send() {
         return false;

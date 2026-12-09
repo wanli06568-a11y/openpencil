@@ -1,32 +1,83 @@
+fn read_repo_file(rel: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(rel);
+    std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{rel} is readable: {err}"))
+}
+
 #[test]
-fn rust_check_runs_canvaskit_widget_host_tests() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-check.yml"
-    ))
-    .expect("rust-check workflow is readable");
+fn rust_check_runs_wgpu_widget_host_tests() {
+    let workflow = read_repo_file(".github/workflows/rust-check.yml");
 
     assert!(
-        workflow.contains("Run CanvasKit web host tests"),
-        "rust-check should name the CanvasKit web host test step"
+        workflow.contains("Run pure-Rust wgpu web host tests"),
+        "rust-check should name the pure-Rust wgpu web host test step"
     );
     assert!(
         workflow.contains("cargo test -p op-host-web"),
         "rust-check should run op-host-web tests explicitly"
     );
     assert!(
-        workflow.contains("--features canvaskit"),
-        "rust-check must enable the production CanvasKit web host feature"
+        !workflow.contains("--features canvaskit"),
+        "rust-check must not pass the retired --features canvaskit flag"
     );
 }
 
 #[test]
+fn rust_check_enforces_jian_submodule_sync() {
+    let workflow = read_repo_file(".github/workflows/rust-check.yml");
+    let script = read_repo_file("tools/check-submodule-sync.sh");
+
+    assert!(
+        workflow.contains("Check vendor/jian submodule sync"),
+        "rust-check should name the vendor/jian submodule sync guard step"
+    );
+    assert!(
+        workflow.contains("bash tools/check-submodule-sync.sh --strict"),
+        "rust-check should run tools/check-submodule-sync.sh in --strict mode"
+    );
+    assert!(
+        workflow.matches("'tools/check-submodule-sync.sh'").count() >= 2,
+        "rust-check should trigger on tools/check-submodule-sync.sh in both pull_request and push paths"
+    );
+    assert!(
+        script.contains("SUBMOD_REL=\"vendor/jian\"") && script.contains("--strict"),
+        "tools/check-submodule-sync.sh must guard vendor/jian and accept --strict"
+    );
+}
+
+#[test]
+fn linux_ci_workflows_and_flake_are_pure_wgpu_with_lavapipe() {
+    for wf in [
+        ".github/workflows/rust-check.yml",
+        ".github/workflows/rust-multiplatform.yml",
+        ".github/workflows/wasm-bundle-build.yml",
+        ".github/workflows/nix-check.yml",
+        ".github/workflows/dsh-check.yml",
+    ] {
+        let text = read_repo_file(wf);
+        assert!(
+            text.contains("mesa-vulkan-drivers"),
+            "{wf} must install mesa-vulkan-drivers (lavapipe) on GPU-less Linux runners"
+        );
+    }
+    let flake = read_repo_file("flake.nix");
+    for banned in [
+        "skiaBinaries",
+        "FORCE_SKIA_BINARIES_DOWNLOAD",
+        "--features canvaskit",
+        "assets/canvaskit",
+    ] {
+        assert!(
+            !flake.contains(banned),
+            "flake.nix must not contain retired {banned}"
+        );
+    }
+}
+
+#[test]
 fn release_workflow_documents_current_canvaskit_bundle_path() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     assert!(
         workflow.contains("wasm-bundle-build.yml"),
@@ -44,11 +95,7 @@ fn release_workflow_documents_current_canvaskit_bundle_path() {
 
 #[test]
 fn release_workflow_resolves_macos_signing_identity_from_keychain() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     assert!(
         workflow.contains("Resolve macOS signing identity"),
@@ -66,11 +113,7 @@ fn release_workflow_resolves_macos_signing_identity_from_keychain() {
 
 #[test]
 fn release_workflow_notarizes_macos_app_before_packaging_dmg() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     let notarize = workflow
         .find("Notarize macOS app")
@@ -145,11 +188,7 @@ fn release_workflow_notarizes_macos_app_before_packaging_dmg() {
 
 #[test]
 fn release_workflow_does_not_publish_unsigned_macos_desktop_tarball() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     assert!(
         workflow.contains("if [ \"$RUNNER_OS\" != \"macOS\" ]; then\n            tar czf ../../../openpencil-desktop-${{ matrix.label }}.tar.gz openpencil-desktop"),
@@ -179,11 +218,7 @@ fn release_workflow_does_not_publish_unsigned_macos_desktop_tarball() {
 
 #[test]
 fn macos_bundle_signing_uses_hardened_runtime_for_developer_id() {
-    let script = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../scripts/bundle-macos.sh"
-    ))
-    .expect("bundle-macos script is readable");
+    let script = read_repo_file("scripts/bundle-macos.sh");
 
     assert!(
         script.contains("--timestamp --options runtime"),
@@ -212,11 +247,7 @@ fn macos_bundle_signing_uses_hardened_runtime_for_developer_id() {
 
 #[test]
 fn release_workflow_installs_nsis_on_windows_runner() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     let install_step_start = workflow
         .find("- name: Install NSIS (windows)")
@@ -244,9 +275,7 @@ fn release_workflow_installs_nsis_on_windows_runner() {
 
 #[test]
 fn release_workflow_services_pinned_vc_runtime_for_nsis_and_scoop() {
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let workflow = std::fs::read_to_string(repo.join(".github/workflows/rust-release.yml"))
-        .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
     assert!(
         workflow
             .find("& tools/stage-pinned-vcredist.ps1 -ValidateBuildToolset")
@@ -327,11 +356,7 @@ fn release_workflow_services_pinned_vc_runtime_for_nsis_and_scoop() {
 
 #[test]
 fn windows_nsis_installer_services_vc_runtime_fail_closed() {
-    let installer = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../scripts/package-windows.nsi"
-    ))
-    .expect("Windows NSIS installer is readable");
+    let installer = read_repo_file("scripts/package-windows.nsi");
     assert!(
         installer.contains("!ifndef VC_REDIST_FILE")
             && installer.contains(r#"File "/oname=${VC_REDIST_EXE}" "${VC_REDIST_FILE}""#)
@@ -373,11 +398,7 @@ fn windows_nsis_installer_services_vc_runtime_fail_closed() {
 
 #[test]
 fn windows_cli_installer_services_vc_runtime_fail_closed() {
-    let installer = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../scripts/install-op.ps1"
-    ))
-    .expect("Windows CLI installer is readable");
+    let installer = read_repo_file("scripts/install-op.ps1");
     assert!(
         installer.contains("14.52.37029.0")
             && installer.contains("https://aka.ms/vs/18/release/14.52.37029/VC_redist.x64.exe")
@@ -459,11 +480,7 @@ fn windows_cli_installer_services_vc_runtime_fail_closed() {
 
 #[test]
 fn release_workflow_distinguishes_published_npm_packages_from_check_failures() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     assert!(
         workflow.contains("already published; skipping"),
@@ -477,11 +494,7 @@ fn release_workflow_distinguishes_published_npm_packages_from_check_failures() {
 
 #[test]
 fn release_workflow_downloads_only_openpencil_release_artifacts() {
-    let workflow = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../.github/workflows/rust-release.yml"
-    ))
-    .expect("rust-release workflow is readable");
+    let workflow = read_repo_file(".github/workflows/rust-release.yml");
 
     assert!(
         workflow.contains("pattern: openpencil-*"),
@@ -490,30 +503,22 @@ fn release_workflow_downloads_only_openpencil_release_artifacts() {
 }
 
 #[test]
-fn web_smoke_page_uses_current_canvaskit_bundle_command() {
-    let smoke = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/smoke/step-1b.html"))
-        .expect("web smoke page is readable");
-
-    assert!(
-        smoke.contains("--features canvaskit"),
-        "web smoke page should show the current CanvasKit bundle build command"
-    );
-    assert!(
-        smoke.contains("mod.mount_ck('op')"),
-        "web smoke page should mount the production CanvasKit shell"
-    );
-    assert!(
-        !smoke.contains("mod.mount('op')"),
-        "web smoke page must not mount the default wasm stub"
-    );
-    assert!(
-        !smoke.contains("--features skia"),
-        "web smoke page must not point users at the retired skia wasm build"
-    );
-    assert!(
-        !smoke.contains("EMSDK"),
-        "web smoke page must not require the retired EMSDK setup"
-    );
+fn web_smoke_page_uses_current_wgpu_bundle_command() {
+    let smoke = read_repo_file("crates/op-host-web/smoke/step-1b.html");
+    for needle in ["wgpu-backend", "mod.mount_web('op')"] {
+        assert!(smoke.contains(needle), "smoke page must document {needle}");
+    }
+    for banned in [
+        "--features canvaskit",
+        "mod.mount('op')",
+        "--features skia",
+        "EMSDK",
+    ] {
+        assert!(
+            !smoke.contains(banned),
+            "smoke page must not reference {banned}"
+        );
+    }
 }
 
 #[test]
@@ -549,11 +554,8 @@ fn web_integration_notes_avoid_legacy_ambiguous_markers() {
 
 #[test]
 fn browser_smoke_script_and_ci_cover_canvas_and_daemon_paths() {
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let script = std::fs::read_to_string(repo.join("tools/check-web-browser-smoke.sh"))
-        .expect("browser smoke script is readable");
-    let workflow = std::fs::read_to_string(repo.join(".github/workflows/wasm-bundle-build.yml"))
-        .expect("wasm bundle workflow is readable");
+    let script = read_repo_file("tools/check-web-browser-smoke.sh");
+    let workflow = read_repo_file(".github/workflows/wasm-bundle-build.yml");
 
     assert!(
         script.contains("--dump-dom"),
@@ -588,11 +590,8 @@ fn browser_smoke_script_and_ci_cover_canvas_and_daemon_paths() {
 
 #[test]
 fn web_rust_publish_has_docker_and_start_script_entrypoints() {
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let dockerfile =
-        std::fs::read_to_string(repo.join("Dockerfile.web-rust")).expect("Dockerfile readable");
-    let start_script = std::fs::read_to_string(repo.join("scripts/start-web-rust.sh"))
-        .expect("web rust start script is readable");
+    let dockerfile = read_repo_file("Dockerfile.web-rust");
+    let start_script = read_repo_file("scripts/start-web-rust.sh");
 
     assert!(
         dockerfile.contains("op-host-web-server --serve-web"),
@@ -614,15 +613,10 @@ fn web_rust_publish_has_docker_and_start_script_entrypoints() {
 
 #[test]
 fn ios_app_store_workflow_is_reusable_and_supports_exact_source_retries() {
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let workflow = std::fs::read_to_string(repo.join(".github/workflows/ios-app-store.yml"))
-        .expect("iOS App Store workflow is readable");
-    let remote_ref_gate = std::fs::read_to_string(repo.join("tools/check-op-auth-remote-ref.sh"))
-        .expect("remote release ref gate is readable");
-    let build_number = std::fs::read_to_string(repo.join("tools/ios-build-number.sh"))
-        .expect("iOS App Store build number helper is readable");
-    let publisher = std::fs::read_to_string(repo.join("scripts/publish-ios-testflight.sh"))
-        .expect("iOS App Store publisher is readable");
+    let workflow = read_repo_file(".github/workflows/ios-app-store.yml");
+    let remote_ref_gate = read_repo_file("tools/check-op-auth-remote-ref.sh");
+    let build_number = read_repo_file("tools/ios-build-number.sh");
+    let publisher = read_repo_file("scripts/publish-ios-testflight.sh");
 
     assert!(
         workflow.contains("name: iOS App Store / TestFlight"),
@@ -748,13 +742,9 @@ fn ios_app_store_workflow_is_reusable_and_supports_exact_source_retries() {
 
 #[test]
 fn formal_release_calls_mobile_distribution_lanes_without_coupling_ios_failure() {
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let release = std::fs::read_to_string(repo.join(".github/workflows/rust-release.yml"))
-        .expect("Rust release workflow is readable");
-    let android = std::fs::read_to_string(repo.join(".github/workflows/android-release.yml"))
-        .expect("Android release workflow is readable");
-    let flattener = std::fs::read_to_string(repo.join("tools/flatten-release-artifacts.sh"))
-        .expect("release artifact flattener is readable");
+    let release = read_repo_file(".github/workflows/rust-release.yml");
+    let android = read_repo_file(".github/workflows/android-release.yml");
+    let flattener = read_repo_file("tools/flatten-release-artifacts.sh");
 
     assert!(
         release.contains("uses: ./.github/workflows/android-release.yml")
@@ -767,17 +757,16 @@ fn formal_release_calls_mobile_distribution_lanes_without_coupling_ios_failure()
             && !release.contains("tools/check-op-auth-artifact-commit.sh"),
         "the formal tag release should build Android assets and publish iOS from the protected environment"
     );
+    let needs_ok = "needs: [version, android-release, build, web-docker, sdk-packages, vsix]";
+    let needs_bad =
+        "needs: [version, android-release, ios-app-store, build, web-docker, sdk-packages, vsix]";
     assert!(
-        release.contains(
-            "needs: [version, android-release, build, web-docker, sdk-packages, vsix]",
-        ) && !release.contains(
-            "needs: [version, android-release, ios-app-store, build, web-docker, sdk-packages, vsix]",
-        ),
+        release.contains(needs_ok) && !release.contains(needs_bad),
         "signed Android assets must join the GitHub Release while App Store failure stays isolated"
     );
     assert!(
         release
-            .contains("run: tools/flatten-release-artifacts.sh dist release-files \"$OP_VERSION\"",)
+            .contains("run: tools/flatten-release-artifacts.sh dist release-files \"$OP_VERSION\"")
             && flattener.contains("expected_apk=\"OpenPencil-${version}-android.apk\"")
             && flattener.contains("expected_aab=\"OpenPencil-${version}-android.aab\"")
             && flattener.contains("sha256sum --check SHA256SUMS.android.txt"),

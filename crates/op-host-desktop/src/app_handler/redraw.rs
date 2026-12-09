@@ -49,9 +49,7 @@ impl DesktopApp {
         if let Some(text) = self.host.editor_state_mut().chat.pending_copy_text.take() {
             crate::clipboard::set_text(&text);
         }
-        if (self.ctx.is_none() || self.backend.is_none())
-            && !self.try_init_render_context(event_loop)
-        {
+        if self.renderer.is_none() && !self.try_init_render_context(event_loop) {
             self.redraw_pending = false;
             self.redraw_dirty = true;
             return false;
@@ -431,8 +429,11 @@ impl DesktopApp {
         if self.collab_avatars.pump() {
             self.redraw_dirty = true;
         }
-        if let Some(backend) = self.backend.as_mut() {
-            if self.image_decodes.pump(backend) {
+        if let Some(store) = self.renderer.as_mut().map(|renderer| {
+            use op_host_native::DesktopSurface as _;
+            renderer.decoded_images_mut()
+        }) {
+            if self.image_decodes.pump(store) {
                 self.redraw_dirty = true;
             }
         }
@@ -564,16 +565,13 @@ impl DesktopApp {
             let slow_log = std::env::var_os("OP_SLOW_FRAME_LOG").is_some();
             let frame_start = slow_log.then(Instant::now);
             let stats_before = slow_log.then(|| self.host.pan_cache_stats());
-            if let (Some(ctx), Some(backend)) = (self.ctx.as_mut(), self.backend.as_mut()) {
-                frame::paint(
-                    ctx,
-                    backend,
+            if let Some(renderer) = self.renderer.as_mut() {
+                painted = frame::paint(
+                    renderer,
                     &mut self.host,
                     self.viewport_width,
                     self.viewport_height,
-                    self.dpi,
                 );
-                painted = true;
             }
             if let (Some(start), Some((blits0, scrolls0, builds0))) = (frame_start, stats_before) {
                 let elapsed = start.elapsed();
@@ -595,6 +593,10 @@ impl DesktopApp {
                     self.last_painted_page = Some(page);
                     crate::heap_pressure::schedule_relief("page first paint");
                 }
+            } else {
+                // Keep the redraw pending so the next wake or un-occlusion
+                // retries presenting once the swapchain is ready.
+                self.redraw_dirty = true;
             }
             // Paint publishes exact input geometry. Refresh the OS
             // candidate anchor now, before any future Preedit event.

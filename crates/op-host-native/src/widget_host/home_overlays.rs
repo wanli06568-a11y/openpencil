@@ -10,11 +10,11 @@
 //! `press_overlay_tiers` / `paint_topmost_overlays` order them).
 
 use super::WidgetHostNative;
-use crate::backend::NativeFrameBackend;
 use op_editor_ui::widgets::ai_chat_model_picker::{
-    fit_picker_to_bounds, model_picker_hit, paint_model_picker, search_clear_hit, SelectHit,
+    fit_picker_to_bounds, model_picker_hit, paint_model_picker, SelectHit,
 };
 use op_editor_ui::widgets::home_surface::home_model_picker_rects;
+use op_editor_ui::widgets::host_panel_bridge::OverlayTiersHostExt;
 use op_editor_ui::widgets::{HomeSurface, PaintCx, Widget};
 use op_editor_ui::{Point2D, Rect, RenderBackend};
 
@@ -93,7 +93,7 @@ impl WidgetHostNative {
     /// picker, account menu, sign-in, then the settings modal.
     pub(in crate::widget_host) fn paint_home_overlays(
         &mut self,
-        frame: &mut NativeFrameBackend<'_>,
+        frame: &mut dyn RenderBackend,
         viewport_width: f32,
         viewport_height: f32,
     ) {
@@ -117,7 +117,7 @@ impl WidgetHostNative {
     /// signed-in user clicking an avatar that does nothing.
     pub(in crate::widget_host) fn paint_account_menu_overlay(
         &self,
-        frame: &mut NativeFrameBackend<'_>,
+        frame: &mut dyn RenderBackend,
         viewport_width: f32,
         _viewport_height: f32,
     ) {
@@ -134,9 +134,7 @@ impl WidgetHostNative {
             &menu,
             viewport_width,
         );
-        let mut cx = op_editor_ui::widgets::PaintCx {
-            backend: &mut *frame,
-        };
+        let mut cx = op_editor_ui::widgets::PaintCx { backend: frame };
         menu.paint(&mut cx, menu_rect);
     }
 
@@ -144,7 +142,7 @@ impl WidgetHostNative {
     /// from the normal-path paint so Home can share the exact card.
     pub(in crate::widget_host) fn paint_login_modal_overlay(
         &self,
-        frame: &mut NativeFrameBackend<'_>,
+        frame: &mut dyn RenderBackend,
         viewport_width: f32,
         viewport_height: f32,
     ) {
@@ -164,9 +162,7 @@ impl WidgetHostNative {
         );
         let modal = LoginModal::for_editor(&self.editor_state);
         let modal_rect = modal.rect(viewport_width, viewport_height);
-        let mut cx = PaintCx {
-            backend: &mut *frame,
-        };
+        let mut cx = PaintCx { backend: frame };
         modal.paint(&mut cx, modal_rect);
     }
 
@@ -174,7 +170,7 @@ impl WidgetHostNative {
     /// panel. Extracted from the normal-path paint so Home can share it.
     pub(in crate::widget_host) fn paint_agent_settings_modal_overlay(
         &mut self,
-        frame: &mut NativeFrameBackend<'_>,
+        frame: &mut dyn RenderBackend,
         viewport_width: f32,
         viewport_height: f32,
     ) {
@@ -191,16 +187,14 @@ impl WidgetHostNative {
             },
         );
         let (panel, panel_rect) = self.agent_settings_geometry(viewport_width, viewport_height);
-        let mut cx = PaintCx {
-            backend: &mut *frame,
-        };
+        let mut cx = PaintCx { backend: frame };
         panel.paint(&mut cx, panel_rect);
     }
 
     /// The Home-anchored picker card + its "接入更多模型…" row.
     fn paint_home_model_picker(
         &mut self,
-        frame: &mut NativeFrameBackend<'_>,
+        frame: &mut dyn RenderBackend,
         viewport_width: f32,
         viewport_height: f32,
     ) {
@@ -214,9 +208,7 @@ impl WidgetHostNative {
         let models = &self.editor_state.chat.available_models;
         let selected = self.editor_state.chat.selected_model;
         let locale = ui.locale;
-        let mut cx = PaintCx {
-            backend: &mut *frame,
-        };
+        let mut cx = PaintCx { backend: frame };
         paint_model_picker(
             &mut cx,
             &self.theme,
@@ -274,62 +266,9 @@ impl WidgetHostNative {
         viewport_width: f32,
         viewport_height: f32,
     ) -> Option<bool> {
-        let point = Point2D::new(x, y);
-        let Some(card) = self.home_model_picker_geometry(viewport_width, viewport_height) else {
-            self.editor_state.editor_ui.close_chat_model_picker();
-            self.mark_dirty();
-            return Some(true);
-        };
-        let search = self
-            .editor_state
-            .editor_ui
-            .chat_model_picker_input
-            .text()
-            .to_string();
-        if search_clear_hit(card, point, &search) {
-            self.editor_state
-                .editor_ui
-                .chat_model_picker_input
-                .set_text("");
-            self.mark_dirty();
-            return Some(true);
-        }
-        // The footer action, before the row question: `model_picker_hit`
-        // folds every piece of chrome into `Inside`, so asking it alone
-        // left the blue 接入更多模型 row painted and inert.
-        if op_editor_ui::widgets::ai_chat_model_picker::footer_action_hit(card, point) {
-            let ui = &mut self.editor_state.editor_ui;
-            ui.close_chat_model_picker();
-            ui.agent_settings_open = true;
-            ui.agent_settings.tab = op_editor_core::AgentSettingsTab::Agents;
-            self.mark_dirty();
-            return Some(true);
-        }
-        let models = self.editor_state.chat.available_models.clone();
-        let hit = model_picker_hit(
-            &self.editor_state.editor_ui.chat_model_picker,
-            card,
-            point,
-            &models,
-            &search,
-        );
-        match hit {
-            SelectHit::Row(index) => {
-                // Same mutator the chat panel's picker uses — it updates
-                // the selection and closes the picker.
-                self.editor_state.select_chat_model(index);
-            }
-            SelectHit::Inside => {
-                self.editor_state
-                    .editor_ui
-                    .chat_model_picker_input
-                    .touch(self.now_ms);
-            }
-            SelectHit::Outside => {
-                self.editor_state.editor_ui.close_chat_model_picker();
-            }
-        }
-        self.mark_dirty();
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        let card = self.home_model_picker_geometry(viewport_width, viewport_height);
+        self.apply_home_model_picker_press_shared(card, Point2D::new(x, y));
         Some(true)
     }
 

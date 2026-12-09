@@ -15,6 +15,7 @@ on:
       - 'rustfmt.toml'
       - 'deny.toml'
       - 'tools/check-jian-boundaries.sh'
+      - 'tools/check-submodule-sync.sh'
       - 'tools/check-web-server-headless.sh'
       - 'tools/check-widget-boundary.sh'
       - 'tools/check-text-measure.sh'
@@ -37,6 +38,7 @@ on:
       - 'rust-toolchain.toml'
       - 'rustfmt.toml'
       - 'tools/check-jian-boundaries.sh'
+      - 'tools/check-submodule-sync.sh'
       - 'tools/check-web-server-headless.sh'
       - 'tools/check-widget-boundary.sh'
       - 'tools/check-text-measure.sh'
@@ -52,6 +54,11 @@ jobs:
   check:
     name: ${{ matrix.os }} / 1.94
     runs-on: ${{ matrix.os }}
+    env:
+      # Strip DWARF debug info from CI dev/test builds so GitHub-hosted Linux
+      # runners do not exhaust disk and fail linking with `ld signal 7 [Bus error]`.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
     strategy:
       fail-fast: false
       matrix:
@@ -92,7 +99,7 @@ jobs:
           packages=(
             libxkbcommon-dev libxkbcommon-x11-dev
             libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
-            libegl1-mesa-dev libgles2-mesa-dev libgbm-dev mesa-utils
+            libegl1-mesa-dev libgles2-mesa-dev libgbm-dev mesa-utils mesa-vulkan-drivers
             libfreetype-dev libfontconfig1-dev fonts-noto-cjk
             pkg-config libssl-dev
             # `check-rustls-client-policy.sh` matches with ripgrep's multiline
@@ -135,18 +142,37 @@ jobs:
       # EGL, so STEP1A_REQUIRE_GPU is left unset: the op-host-native GPU
       # smoke (memory_loop) self-uses the raster fallback instead of
       # hard-failing on EGL init. Real-GPU coverage runs on dev machines.
-      - name: Test workspace (non-Windows, parallel)
-        if: runner.os != 'Windows'
+      - name: Test workspace (macOS, parallel)
+        if: runner.os == 'macOS'
         run: cargo test --workspace
-      # Windows: skia's `FontMgr` is DirectWrite, which segfaults
-      # (STATUS_ACCESS_VIOLATION) when a test spawns a worker thread doing
-      # font layout (SkiaMeasure) concurrently with the main thread — an
-      # intra-test race `--test-threads=1` can NOT serialize (it only
-      # serializes tests against each other, not threads inside one test).
-      # nextest runs every test in its OWN process, so such a crash is
-      # isolated + named instead of taking down the whole test binary.
-      # Keep those test processes serial on Windows: DirectWrite/Skia still
-      # aborts in CI when several native text-layout processes run at once.
+      # Linux uses headless Mesa Lavapipe (CPU Vulkan); run non-GPU crates in
+      # parallel, then run GPU test crates serially so LLVMpipe JIT never races
+      # across concurrent VkDevices inside one test binary.
+      - name: Test workspace (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cargo test --workspace \
+            --exclude op-host-native \
+            --exclude op-host-desktop \
+            --exclude op-host-services \
+            --exclude op-editor-ui \
+            --exclude op-render-export \
+            --exclude op-host-web \
+            --exclude op-web-sdk \
+            --exclude op-engine-ffi
+          cargo test \
+            -p op-host-native \
+            -p op-host-desktop \
+            -p op-host-services \
+            -p op-editor-ui \
+            -p op-render-export \
+            -p op-host-web \
+            -p op-web-sdk \
+            -p op-engine-ffi \
+            -- --test-threads=1
+      # Windows: run tests via cargo-nextest with per-process isolation and
+      # serial execution so platform font/graphics resources never collide
+      # across concurrent threads on headless Windows runners.
       # Doctests run separately (nextest doesn't execute them).
       - name: Install cargo-nextest (Windows)
         if: runner.os == 'Windows'
@@ -164,32 +190,27 @@ jobs:
       - name: Doctests (Windows)
         if: runner.os == 'Windows'
         run: cargo test --workspace --doc
-      - name: Run CanvasKit web host tests
-        run: cargo test -p op-host-web --features canvaskit -- --test-threads=1
-      # `gl-host` and `editor` are NON-DEFAULT features, so the workspace
-      # test step above compiles neither the native widget host (884 tests
-      # covering the entire desktop/mobile editor chrome) nor op-engine-ffi's
-      # editor-mode integration tests. That gap is exactly how the mobile
-      # safe-area band contract stayed red for eleven days after d20be2410
-      # re-tinted the bands. One Linux leg is enough to hold the contract;
-      # Windows is excluded for the same DirectWrite/Skia reason as above.
-      - name: Run native widget-host tests (non-default gl-host feature)
+      - name: Run pure-Rust wgpu web host tests
+        run: cargo test -p op-host-web -- --test-threads=1
+      # `desktop-host` and `editor` are NON-DEFAULT features, so the workspace
+      # test step above compiles neither the native desktop widget host (tests
+      # covering the desktop/mobile editor chrome) nor op-engine-ffi's
+      # editor-mode integration tests. One Linux leg holds the contract.
+      - name: Run native widget-host tests (non-default desktop-host feature)
         if: runner.os == 'Linux'
-        run: cargo test -p op-host-native --features gl-host
+        run: cargo test -p op-host-native --features desktop-host -- --test-threads=1
       - name: Run engine-ffi editor-mode tests (non-default editor feature)
         if: runner.os == 'Linux'
         run: cargo test -p op-engine-ffi --features editor
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      # The workspace clippy above only sees DEFAULT features, so the
-      # CanvasKit web host, the native widget host and the FFI editor mode
-      # are all invisible to it — a real `collapsible_if` sat in
-      # `canvaskit/mount_keyboard.rs` from 26b91658d until 0827 for exactly
-      # that reason. Lint those three surfaces explicitly.
+      # The workspace clippy above only sees DEFAULT features, so the native
+      # desktop widget host and the FFI editor mode are invisible to it. Lint
+      # the web host and those non-default feature surfaces explicitly.
       - name: Clippy non-default feature surfaces
         if: runner.os == 'Linux'
         run: |
-          cargo clippy -p op-host-web --features canvaskit --all-targets -- -D warnings
-          cargo clippy -p op-host-native --features gl-host --all-targets -- -D warnings
+          cargo clippy -p op-host-web --all-targets -- -D warnings
+          cargo clippy -p op-host-native --features desktop-host --all-targets -- -D warnings
           cargo clippy -p op-engine-ffi --features editor --all-targets -- -D warnings
       # Step 1a Phase C Task 4: spec v19 §11 + §12.3 boundary invariants.
       # Linux runner has the full mobile target stdlib (`rustup target add`
@@ -213,6 +234,10 @@ jobs:
       - name: Verify chrome text is measured in its paint family
         if: runner.os == 'Linux'
         run: bash tools/check-text-measure.sh
+
+      - name: Check vendor/jian submodule sync
+        if: runner.os == 'Linux'
+        run: bash tools/check-submodule-sync.sh --strict
 
       - name: Verify op-host-web-server headless boundary (no winit/glutin/GL)
         if: runner.os == 'Linux'

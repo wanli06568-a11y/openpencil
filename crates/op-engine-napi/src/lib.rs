@@ -33,9 +33,15 @@
 //! contract tests.
 
 pub mod action;
+#[cfg(feature = "wgpu-backend")]
+pub mod ohos_a11y;
+#[cfg(all(target_os = "linux", target_env = "ohos", feature = "wgpu-backend"))]
+pub mod ohos_a11y_ndk;
 
 #[cfg(all(target_os = "linux", target_env = "ohos"))]
 pub mod bindings;
+#[cfg(all(target_os = "linux", target_env = "ohos"))]
+pub mod bindings_a11y;
 #[cfg(all(target_os = "linux", target_env = "ohos", feature = "editor"))]
 pub mod bindings_editor;
 #[cfg(all(target_os = "linux", target_env = "ohos", feature = "editor"))]
@@ -59,6 +65,7 @@ pub mod xcomponent;
 pub use module::EngineCallbacks;
 
 pub use action::STATUS_CLOSING;
+pub use op_engine_ffi::MobileBackendKind;
 pub use op_engine_jni::{Dispatch, EngineThread, Registry};
 
 /// Whether the platform bars should use light-colored icons. Any failed read
@@ -196,11 +203,26 @@ mod contract_tests {
         "editorWheel",
         "keyModifiers",
         "setImeConduitAttached",
+        // --- Bidirectional UTF-16 TextInputClient + 7-platform A11y actions ---
+        "textForRange",
+        "textSelectedRange",
+        "textMarkedRange",
+        "textReplaceInRange",
+        "textDeleteSurrounding",
+        "textReplaceAndMark",
+        "textSetComposingRegion",
+        "textBoundsForRange",
+        "a11yDispatchAction",
+        "a11ySetPreferences",
+        "a11yFocusedNode",
+        "registerSceneTemplate",
+        "registerPreviewAsset",
     ];
 
     /// Every source file that may carry a `#[napi]` export.
     const SOURCES: &[&str] = &[
         include_str!("bindings.rs"),
+        include_str!("bindings_a11y.rs"),
         include_str!("bindings_editor.rs"),
         include_str!("bindings_input.rs"),
         include_str!("bindings_media.rs"),
@@ -270,7 +292,7 @@ mod contract_tests {
         assert_eq!(EXPORTED_NAMES[KOTLIN_DERIVED], "setXcomponentListener");
         assert_eq!(EXPORTED_NAMES[0], "create");
         assert_eq!(EXPORTED_NAMES[KOTLIN_DERIVED - 1], "editorLocaleCode");
-        assert_eq!(EXPORTED_NAMES.len(), 86);
+        assert_eq!(EXPORTED_NAMES.len(), 99);
     }
 
     #[test]
@@ -442,6 +464,7 @@ mod contract_tests {
         // A missing gate would drag napi/NDK symbols into the host build.
         for source in [
             include_str!("bindings.rs"),
+            include_str!("bindings_a11y.rs"),
             include_str!("bindings_editor.rs"),
             include_str!("bindings_input.rs"),
             include_str!("bindings_media.rs"),
@@ -449,6 +472,7 @@ mod contract_tests {
             include_str!("callbacks.rs"),
             include_str!("hilog.rs"),
             include_str!("module.rs"),
+            include_str!("ohos_a11y_ndk.rs"),
             include_str!("window.rs"),
             include_str!("xcomponent.rs"),
         ] {
@@ -456,6 +480,29 @@ mod contract_tests {
                 source.contains("#![cfg(all(target_os = \"linux\", target_env = \"ohos\""),
                 "every OHOS module needs its own inner cfg gate"
             );
+        }
+    }
+
+    #[test]
+    fn ohos_ndk_a11y_provider_and_c_header_contracts_are_wired() {
+        const NDK_A11Y: &str = include_str!("ohos_a11y_ndk.rs");
+        for symbol in [
+            "OH_NativeXComponent_GetNativeAccessibilityProvider",
+            "OH_ArkUI_AccessibilityProviderRegisterCallback",
+            "OH_ArkUI_SendAccessibilityAsyncEvent",
+            "OH_ArkUI_AddAndGetAccessibilityElementInfo",
+        ] {
+            assert!(
+                NDK_A11Y.contains(symbol),
+                "ohos_a11y_ndk.rs missing required libace_ndk symbol `{symbol}`"
+            );
+        }
+        for decl in [
+            "OpStatus op_a11y_tree_snapshot_json(",
+            "OpStatus op_a11y_hit_test(",
+            "OpStatus op_a11y_perform_action(",
+        ] {
+            assert!(HEADER.contains(decl), "op_engine.h missing `{decl}`");
         }
     }
 
@@ -468,5 +515,13 @@ mod contract_tests {
                 "`{name}` is exported but absent from the README API table"
             );
         }
+    }
+
+    #[test]
+    fn mobile_backend_seam_matches_compiled_feature_flag() {
+        assert_eq!(
+            crate::MobileBackendKind::active_compiled(),
+            crate::MobileBackendKind::Wgpu
+        );
     }
 }

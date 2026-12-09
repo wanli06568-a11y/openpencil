@@ -48,7 +48,8 @@ mod overlays;
 use builders::generating_label_text;
 pub use hit_test::{
     arc_handle_positions, path_handle_positions, rotate_point, rotation_corner_at_point,
-    selection_handle_at_point, ArcHandle, SelectionHandle, PATH_HANDLE_GHOST_PX,
+    selection_handle_at_point, selection_handle_at_point_for_density, ArcHandle, SelectionHandle,
+    PATH_HANDLE_GHOST_PX,
 };
 pub(super) use overlays::paint_dashed_rect;
 use overlays::paint_drop_indicator;
@@ -142,8 +143,8 @@ pub struct CanvasViewport<'a> {
     /// visually authoritative.
     pub(super) collab_presence: Vec<crate::widgets::canvas_collab_presence::CollabPresencePaint>,
     /// True while a pan/zoom gesture is live — the scene paints in
-    /// interactive-degrade mode (effect layers + sub-pixel leaves
-    /// skip); the host schedules a full-quality repaint on gesture end.
+    /// interactive-degrade mode (blur layers + sub-pixel leaves
+    /// skip; drop shadows keep painting); the host schedules a full-quality repaint on gesture end.
     pub fast_interaction: bool,
     /// Restrict node culling (and thus the painted content) to this
     /// rect instead of the widget rect. The host's pan cache uses it

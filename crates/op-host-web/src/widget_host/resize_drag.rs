@@ -1,5 +1,4 @@
 use op_editor_core::pen_node_ext::PenNodeExt;
-use op_editor_ui::util::resize_bounds;
 use op_editor_ui::widgets::{selection_handle_at_point, SelectionHandle};
 use op_editor_ui::{Point2D, Rect};
 
@@ -73,38 +72,21 @@ impl WidgetHost {
         let Some(drag) = self.handle_drag else {
             return false;
         };
-        let zoom = self.editor_state.viewport.zoom.max(0.0001);
-        let dx = (x - drag.start_screen_x) / zoom;
-        let dy = (y - drag.start_screen_y) / zoom;
-        let new_bounds = resize_bounds(drag.start_bounds, drag.handle, dx, dy);
-        let new_x = drag.handle.moves_left_edge().then(|| {
-            drag.start_authored_x.unwrap_or(0.0)
-                + f64::from(new_bounds.origin.x - drag.start_bounds.origin.x)
-        });
-        let new_y = drag.handle.moves_top_edge().then(|| {
-            drag.start_authored_y.unwrap_or(0.0)
-                + f64::from(new_bounds.origin.y - drag.start_bounds.origin.y)
-        });
-        self.editor_state.resize_selected_bounds(
-            rect_to_doc_rect(new_bounds),
-            drag.handle.resize_axes(),
-            new_x,
-            new_y,
-        );
+        use op_editor_ui::widgets::host_residual_bridge::{HandleResizeParams, HostResidualExt};
+        let params = HandleResizeParams {
+            start_authored_y: drag.start_authored_y,
+            start_authored_x: drag.start_authored_x,
+            start_bounds: drag.start_bounds,
+            start_screen_y: drag.start_screen_y,
+            start_screen_x: drag.start_screen_x,
+            handle: drag.handle,
+        };
+        self.apply_selection_handle_resize_shared(params, x, y);
         self.mark_dirty();
         true
     }
 
     pub(in crate::widget_host) fn release_selection_handle_drag(&mut self) -> bool {
         self.handle_drag.take().is_some()
-    }
-}
-
-fn rect_to_doc_rect(r: Rect) -> op_editor_core::DocRect {
-    op_editor_core::DocRect {
-        x: r.origin.x as f64,
-        y: r.origin.y as f64,
-        w: r.size.x as f64,
-        h: r.size.y as f64,
     }
 }

@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
-# tools/check-wasm-bundle.sh — Step 1b §6 + §7.1 local bundle gate.
+# tools/check-wasm-bundle.sh — pure-Rust wgpu (WebGPU + WebGL2) wasm32 bundle gate.
 #
-# What this script enforces (matches the CanvasKit production bundle gate
-# and the env.* import count guard):
+# What this script enforces (zero CanvasKit, zero Skia, spec §6.1 + §7.1):
 #   1. Required local tools are available: cargo, wasm-bindgen, wasm-opt,
-#      node, python3, and gzip. CanvasKit needs no EMSDK / skia-safe / libc shim.
-#   2. cargo build → wasm-bindgen → wasm-opt -Oz pipeline produces the
-#      served crates/op-host-web/pkg/op_host_web_bg.wasm. `wasm-opt` is invoked
-#      with the core WebAssembly features emitted by current rustc.
-#   3. Post-bindgen bundle has 0 env.* imports
-#      (i.e. all imports come from `./op_host_web_bg.js`,
-#      the wasm-bindgen JS shim). Any env.* import = LinkError at
-#      load time → regression → fail.
-#   4. Post wasm-opt -Oz gzip size ≤ STEP1B_SHELL_WASM_GZIP_LIMIT_BYTES
-#      (default 6 291 456 bytes = 6 MiB for the full CanvasKit app logic).
-#
-# This script is the local counterpart to
-# `.github/workflows/wasm-bundle-build.yml`; keep the two recipes aligned.
+#      node, python3, and gzip.
+#   2. cargo build (default `web` + `wgpu-backend`) -> wasm-bindgen -> wasm-opt -Oz
+#      produces crates/op-host-web/pkg/op_host_web_bg.wasm.
+#   3. Runtime product assets are staged into crates/op-host-web/pkg/assets/.
+#   4. Post-bindgen bundle has 0 env.* imports (LinkError regression guard).
+#   5. Post wasm-opt -Oz gzip -9 size <= STEP1B_SHELL_WASM_GZIP_LIMIT_BYTES
+#      (default 6 815 744 bytes = 6.50 MiB, spec §6.1 zero-CanvasKit budget).
+#   6. Initial UI Latin font subset (Roboto-Regular.ttf) <=
+#      STEP1B_UI_FONT_SUBSET_LIMIT_BYTES (default 153 600 bytes = 150 KiB,
+#      spec §4.5.3) and combined first-load download <= 6.90 MiB (spec §6.1).
 #
 # Exit semantics:
-#   0   all four checks PASS.
+#   0   all checks PASS.
 #   1   any check FAILED — message names which one.
 #   2   prerequisite missing (cargo / wasm-bindgen / wasm-opt / node / python3 / gzip).
 
@@ -29,40 +25,21 @@ CRATE_DIR="crates/op-host-web"
 PKG_DIR="${CRATE_DIR}/pkg"
 WASM_RAW="${PKG_DIR}/op_host_web_bg.wasm"
 WASM_OPT="${PKG_DIR}/op_host_web_bg.opt.wasm"
-# Honour CARGO_TARGET_DIR: a hardcoded `target/` measured a stale bundle
-# whenever the build went to another target directory, so the size gate
-# reported the previous build's numbers.
 TARGET_WASM="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/op_host_web.wasm"
-# The wasm feature flags rustc emits for wasm32-unknown-unknown that wasm-opt
-# must be told to accept. Kept as CANDIDATES because binaryen versions disagree
-# on their spelling: newer binaryen (dev machines, v117+) split bulk-memory into
-# `bulk-memory` (memory.init/data.drop) + `bulk-memory-opt` (memory.copy/fill),
-# while older binaryen (e.g. Ubuntu's apt `binaryen`) predates the split and its
-# single `--enable-bulk-memory` already covers memory.copy/fill. Passing an
-# unknown flag hard-fails wasm-opt ("Unknown option"), so we filter the list
-# down to only the flags the installed wasm-opt actually advertises in --help.
+
 WASM_OPT_CANDIDATE_FEATURES=(
   --enable-bulk-memory
   --enable-bulk-memory-opt
   --enable-nontrapping-float-to-int
 )
 
-# Ceiling for the CanvasKit production bundle's gzipped wasm. It is far above
-# the retired skia raster path's 1 MiB (spec §6) because this bundle carries the
-# FULL app logic absorbed from the skia path (codegen AI pipeline, Figma parser,
-# AI/live-sync, collaboration) plus the remaining embedded product assets —
-# scene-template .op documents, the iconify core catalog, and the AI skill
-# corpus.
-#
-# Re-baselined from 8 MiB to 6 MiB once the ~2.4 MiB of preview JPEGs moved out
-# of the binary and behind the runtime `/pkg/assets/` fetch (step 4 above;
-# `op_editor_core::web_assets`). The bundle measures ~5.35 MiB today, so the
-# ceiling is still a runaway-regression tripwire rather than a budget — but a
-# tripwire 3 MiB above the real number catches nothing, which is why it moves
-# down with the bundle. TODO(perf): the template documents and icon catalog can
-# follow the previews out; code-splitting the codegen + Figma paths is the
-# larger remaining win. Override via env.
-LIMIT="${STEP1B_SHELL_WASM_GZIP_LIMIT_BYTES:-6291456}"
+# Spec §6.1 zero-CanvasKit wgpu wasm32 budget: <= 6.50 MiB gzip (6 815 744 bytes).
+LIMIT="${STEP1B_SHELL_WASM_GZIP_LIMIT_BYTES:-6815744}"
+# Spec §4.5.3 initial UI Latin font subset budget: <= 150 KiB (153 600 bytes).
+UI_FONT_LIMIT="${STEP1B_UI_FONT_SUBSET_LIMIT_BYTES:-153600}"
+# Spec §6.1 combined first-load download budget (wasm gzip + initial UI font): <= 6.90 MiB.
+FIRST_LOAD_LIMIT="${STEP1B_FIRST_LOAD_LIMIT_BYTES:-7235174}"
+UI_FONT_FILE="${PKG_DIR}/assets/fonts/Roboto-Regular.ttf"
 
 step() { printf '\n[step %d/%d] %s\n' "$1" "$2" "$3"; }
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
@@ -75,33 +52,19 @@ need wasm-opt
 need node
 need python3
 need gzip
-# CanvasKit needs NO EMSDK / skia-safe / libc shim — the editor renders through
-# the official CanvasKit skia WASM (loaded separately from /canvaskit/) and the
-# Rust bundle is pure logic. (The retired skia raster path needed EMSDK.)
 
-step 2 7 "Verify CanvasKit bridge scale bucketing"
-node --test crates/op-host-web/tests/op_ck_bridge_scale.test.mjs
-
-# `canvaskit` is the production browser feature set: the editor renders through
-# CanvasKit on the GPU and bundles the full app logic absorbed from the retired
-# skia raster path — daemon-backed AI chat (`web_chat`), live-sync, browser file
-# IO, clipboard/Figma paste, icon search, system fonts, and the codegen pipeline.
-step 3 7 "Build shell-web wasm32-unknown-unknown with --features canvaskit"
+step 2 7 "Build op-host-web wasm32-unknown-unknown (default web + wgpu-backend, zero CanvasKit)"
 cargo build -p op-host-web \
-  --target wasm32-unknown-unknown --no-default-features --features canvaskit --release --locked >/dev/null
+  --target wasm32-unknown-unknown --release --config 'profile.release.opt-level="z"' --locked >/dev/null
 
-step 4 7 "wasm-bindgen --target web → ${PKG_DIR}/"
+step 3 7 "wasm-bindgen --target web -> ${PKG_DIR}/"
+mkdir -p "${PKG_DIR}"
 wasm-bindgen --target web --out-dir "${PKG_DIR}" "${TARGET_WASM}" >/dev/null
 
-step 5 7 "Stage runtime product assets into ${PKG_DIR}/assets/"
-# The wasm bundle no longer embeds the preview JPEGs, template documents, icon
-# catalog, or 13 non-default locale catalogs: the browser fetches each on demand
-# from `/pkg/assets/…`, which the daemon already serves out of the resolved
-# bundle directory. Staging them here is what makes those routes resolve. Keep
-# in sync with `.github/workflows/wasm-bundle-build.yml` and Dockerfile.web-rust.
+step 4 7 "Stage runtime product assets into ${PKG_DIR}/assets/"
 bash tools/stage-web-assets.sh "${PKG_DIR}/assets"
 
-step 6 7 "Verify 0 env.* imports (spec §7.1 import guard)"
+step 5 7 "Verify 0 env.* imports (spec §7.1 import guard)"
 env_count="$(node -e '
 const fs = require("fs");
 const buf = fs.readFileSync(process.argv[1]);
@@ -112,15 +75,11 @@ WebAssembly.compile(buf).then(mod => {
 }).catch(e => { console.error("compile failed:", e); process.exit(1); });
 ' "${WASM_RAW}")"
 if [ "${env_count}" != "0" ]; then
-  fail "env.* import count = ${env_count} (must be 0); the CanvasKit bundle has no libc shim, so an env.* import means a dep pulled non-wasm-clean code — find and gate it out"
+  fail "env.* import count = ${env_count} (must be 0); an env.* import means a dep pulled non-wasm-clean code — find and gate it out"
 fi
 printf '  ✓ 0 env.* imports\n'
 
-step 7 7 "Verify gzip size ≤ ${LIMIT} bytes (spec §6 ceiling)"
-# Keep only the candidate feature flags this wasm-opt understands (see the
-# WASM_OPT_CANDIDATE_FEATURES note) so an older binaryen doesn't hard-fail on
-# `--enable-bulk-memory-opt`. `--enable-bulk-memory` alone still covers
-# memory.copy/fill on those versions.
+step 6 7 "Verify gzip -9 size <= ${LIMIT} bytes (spec §6.1 6.50 MiB ceiling)"
 wasm_opt_help="$(wasm-opt --help 2>&1 || true)"
 WASM_OPT_FEATURES=()
 for flag in "${WASM_OPT_CANDIDATE_FEATURES[@]}"; do
@@ -130,11 +89,27 @@ for flag in "${WASM_OPT_CANDIDATE_FEATURES[@]}"; do
 done
 wasm-opt "${WASM_OPT_FEATURES[@]}" -Oz "${WASM_RAW}" -o "${WASM_OPT}" >/dev/null
 cp "${WASM_OPT}" "${WASM_RAW}"
-gz_bytes="$(gzip -c "${WASM_OPT}" | wc -c | tr -d ' ')"
+gz_bytes="$(gzip -9 -c "${WASM_OPT}" | wc -c | tr -d ' ')"
 if [ "${gz_bytes}" -gt "${LIMIT}" ]; then
-  fail "shell-web wasm gzip size ${gz_bytes} bytes > ceiling ${LIMIT} bytes"
+  fail "op-host-web wasm gzip size ${gz_bytes} bytes > ceiling ${LIMIT} bytes"
 fi
 pct=$(( (gz_bytes * 100) / LIMIT ))
 printf '  ✓ gzip size %s bytes (%d%% of %s ceiling)\n' "${gz_bytes}" "${pct}" "${LIMIT}"
 
-printf '\nAll Step 1b §6 + §7.1 bundle gates PASS.\n'
+step 7 7 "Verify initial UI Latin font subset <= ${UI_FONT_LIMIT} bytes (spec §4.5.3 150 KiB budget)"
+if [ ! -f "${UI_FONT_FILE}" ]; then
+  fail "missing staged initial UI Latin font ${UI_FONT_FILE}"
+fi
+ui_font_bytes="$(wc -c < "${UI_FONT_FILE}" | tr -d ' ')"
+if [ "${ui_font_bytes}" -gt "${UI_FONT_LIMIT}" ]; then
+  fail "initial UI font ${UI_FONT_FILE} is ${ui_font_bytes} bytes > ${UI_FONT_LIMIT} bytes (150 KiB budget)"
+fi
+ui_font_pct=$(( (ui_font_bytes * 100) / UI_FONT_LIMIT ))
+first_load_bytes=$(( gz_bytes + ui_font_bytes ))
+if [ "${first_load_bytes}" -gt "${FIRST_LOAD_LIMIT}" ]; then
+  fail "combined first-load download ${first_load_bytes} bytes > ceiling ${FIRST_LOAD_LIMIT} bytes (6.90 MiB)"
+fi
+printf '  ✓ initial UI font %s bytes (%d%% of %s budget)\n' "${ui_font_bytes}" "${ui_font_pct}" "${UI_FONT_LIMIT}"
+printf '  ✓ combined first-load (wasm gzip + UI font): %s bytes (<= %s ceiling)\n' "${first_load_bytes}" "${FIRST_LOAD_LIMIT}"
+
+printf '\nAll zero-CanvasKit wgpu bundle & font-budget gates PASS.\n'

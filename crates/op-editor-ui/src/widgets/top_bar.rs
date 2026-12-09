@@ -678,22 +678,15 @@ pub(super) fn glyph_top(center_y: f32, size: f32) -> f32 {
 }
 
 /// Paint a top-bar vertical divider with its left edge at `x`,
-/// centred on `center_y` (TS `w-px h-3.5 bg-border/60`).
+/// centred on `center_y`.
 pub(super) fn paint_divider(cx: &mut PaintCx<'_>, theme: &Theme, x: f32, center_y: f32) {
-    let color = Color {
+    let divider_color = Color {
         a: theme.border.a * 0.6,
         ..theme.border
     };
-    jian_widgets::components::separator::Separator {
-        orientation: jian_widgets::components::separator::Orientation::Vertical,
-        thickness: DIVIDER_W,
-    }
-    .paint(
-        cx.backend,
-        Rect {
-            origin: Point2D::new(x, center_y - DIVIDER_H / 2.0),
-            size: Point2D::new(DIVIDER_W, DIVIDER_H),
-        },
-        color,
-    );
+    let rect = Rect {
+        origin: Point2D::new(x, center_y - DIVIDER_H / 2.0),
+        size: Point2D::new(DIVIDER_W, DIVIDER_H),
+    };
+    cx.backend.fill_rect(rect, divider_color);
 }

@@ -12,41 +12,14 @@ use op_editor_ui::widgets::missing_fonts_flow as fonts_flow;
 use op_editor_ui::{Point2D, Rect};
 
 impl WidgetHost {
-    pub(in crate::widget_host) fn try_scroll_missing_fonts_picker(
-        &mut self,
-        x: f32,
-        y: f32,
-        delta_y: f32,
-        viewport_width: f32,
-        viewport_height: f32,
-    ) -> bool {
-        let Some(changed) = fonts_flow::scroll_picker(
-            &mut self.editor_state,
-            x,
-            y,
-            delta_y,
-            viewport_width,
-            viewport_height,
-        ) else {
-            return false;
-        };
-        if changed {
-            self.mark_dirty();
-        }
-        true
-    }
-
     pub(in crate::widget_host) fn dispatch_missing_fonts_press(
         &mut self,
         panel_rect: Rect,
         viewport_rect: Rect,
         point: Point2D,
     ) -> bool {
-        if !fonts_flow::press(&mut self.editor_state, panel_rect, viewport_rect, point) {
-            return false;
-        }
-        self.mark_dirty();
-        true
+        use op_editor_ui::widgets::host_scene_home_flow::HostInteractionExt;
+        self.dispatch_missing_fonts_press_shared(panel_rect, viewport_rect, point)
     }
 
     pub(crate) fn take_missing_fonts_import_row(&mut self) -> Option<usize> {

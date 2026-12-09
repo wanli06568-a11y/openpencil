@@ -58,10 +58,7 @@ jobs:
             runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             cross: false
-          # Native ARM64 hosted runner — no `cross`. The cross 0.2.x aarch64
-          # image (Ubuntu 16.04 / GCC 5 / FreeType 2.6) is too old to link the
-          # modern skia that skia-bindings builds (missing COLR/variable-font
-          # FreeType symbols + libstdc++ ABI mismatch).
+          # Native ARM64 hosted runner — no `cross` (Ubuntu 24.04 toolchain).
           - label: linux-aarch64
             runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
@@ -105,7 +102,7 @@ jobs:
           packages=(
             libxkbcommon-dev libxkbcommon-x11-dev \
             libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
-            libegl1-mesa-dev libgles2-mesa-dev libgbm-dev mesa-utils \
+            libegl1-mesa-dev libgles2-mesa-dev libgbm-dev mesa-utils mesa-vulkan-drivers \
             libfreetype-dev libfontconfig1-dev fonts-noto-cjk \
             pkg-config libssl-dev \
             xvfb
@@ -144,24 +141,42 @@ jobs:
         run: cargo check --workspace --target ${{ matrix.target }}
       - name: Test (host, Linux)
         if: matrix.cross == false && runner.os == 'Linux'
-        # Linux GPU smoke + gpu_chrome_stub_composition now run un-ignored:
-        # Skia loads its GL interface through the provider's
-        # `gl_proc_address` (eglGetProcAddress), closing the old
-        # LINUX_GPU_SKIA_LOADER_TBD gap. On runners without a working
-        # EGL/Mesa stack they soft-skip (INCONCLUSIVE eprintln); set
-        # STEP1A_REQUIRE_GPU=1 on a known-good GPU runner to fail hard.
-        run: cargo test --workspace --target ${{ matrix.target }}
+        env:
+          # Strip DWARF debug info on Linux test builds to prevent disk
+          # exhaustion (`ld terminated with signal 7 [Bus error]`).
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        # Pure-Rust wgpu headless tests use mesa-vulkan-drivers (lavapipe)
+        # installed above on GPU-less Linux runners. Run non-GPU crates in
+        # parallel, then run GPU test crates serially so Lavapipe LLVMpipe JIT
+        # never races across concurrent VkDevices inside one test binary.
+        run: |
+          cargo test --workspace --target ${{ matrix.target }} \
+            --exclude op-host-native \
+            --exclude op-host-desktop \
+            --exclude op-host-services \
+            --exclude op-editor-ui \
+            --exclude op-render-export \
+            --exclude op-host-web \
+            --exclude op-web-sdk \
+            --exclude op-engine-ffi
+          cargo test --target ${{ matrix.target }} \
+            -p op-host-native \
+            -p op-host-desktop \
+            -p op-host-services \
+            -p op-editor-ui \
+            -p op-render-export \
+            -p op-host-web \
+            -p op-web-sdk \
+            -p op-engine-ffi \
+            -- --test-threads=1
       - name: Test (host, macOS — parallel)
         if: matrix.cross == false && matrix.check_only != true && runner.os == 'macOS'
         run: cargo test --workspace --target ${{ matrix.target }}
-      # Windows: skia's FontMgr (DirectWrite) segfaults when a test spawns a
-      # worker thread doing font layout (SkiaMeasure) concurrently with the
-      # main thread — an intra-test race --test-threads=1 can't serialize.
-      # nextest runs each test in its own process so such a crash is isolated
-      # + named. Keep those test processes serial on Windows: DirectWrite/Skia
-      # still aborts in CI when several native text-layout processes run at
-      # once. Doctests run separately (nextest doesn't execute them). Matches
-      # rust-check.yml.
+      # Windows: run tests via cargo-nextest with per-process isolation and
+      # serial execution so platform font/graphics resources never collide on
+      # headless Windows runners. Doctests run separately (nextest doesn't
+      # execute them). Matches rust-check.yml.
       - name: Install cargo-nextest (Windows)
         if: matrix.cross == false && matrix.check_only != true && runner.os == 'Windows'
         uses: taiki-e/install-action@v2
@@ -193,16 +208,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: wasm32
-      # Step 1b wasm32-clean compile guard. The default `web` feature is a
-      # stub mount that validates the canvas and does not paint; it stays here
-      # to prove the public surface remains wasm32-clean without the production
-      # bundle deps. The real deployable renderer is built in
-      # wasm-bundle-build.yml with the `canvaskit` feature and the
-      # tools/check-wasm-bundle.sh gate.
+      # Step 1b wasm32-clean compile guard. Proves the public surface of
+      # op-host-web compiles cleanly for wasm32-unknown-unknown with default
+      # pure-Rust `web` + `wgpu-backend`. The full deployable size-gated
+      # artifact is uploaded by wasm-bundle-build.yml via
+      # tools/check-wasm-bundle.sh.
       - run: cargo build -p op-host-web --target wasm32-unknown-unknown --release --no-default-features --features web
-      # Artifact upload deliberately removed: the stub `.wasm` from this
-      # path would mislead downstream consumers into thinking the shell can
-      # render. The deployable artifact is uploaded by wasm-bundle-build.yml.
+      # Artifact upload deliberately removed: the deployable artifact is
+      # size-gated and uploaded by wasm-bundle-build.yml.
 
   mobile-check:
     name: ${{ matrix.label }} (cargo check only)
@@ -215,20 +228,20 @@ jobs:
           - label: ios-aarch64
             runner: macos-latest
             target: aarch64-apple-ios
-            features: metal,editor
+            features: editor
           - label: ios-aarch64-sim
             runner: macos-latest
             target: aarch64-apple-ios-sim
-            features: metal,editor
+            features: editor
           # Android targets via NDK — Linux runner.
           - label: android-aarch64
             runner: ubuntu-latest
             target: aarch64-linux-android
-            features: gl,editor
+            features: editor
           - label: android-x86_64
             runner: ubuntu-latest
             target: x86_64-linux-android
-            features: gl,editor
+            features: editor
     steps:
       - uses: actions/checkout@v4
         with:
@@ -287,15 +300,12 @@ jobs:
       # Step 1a spec §11 mobile invariants verify on iOS / Android cargo check:
       # - op-editor-ui wasm32/ios/android-clean (no platform deps) — the
       #   widget facade / editor-UI composition crate.
-      # - op-host-native compiles on mobile targets with EaglProvider /
-      #   AndroidEglProvider stubs (`unimplemented!("Step 1f")`); desktop GL
-      #   stack (glutin / winit) is target-gated to desktop in Cargo.toml +
-      #   GlutinProvider source is cfg-gated to desktop OS only. Real SDK
-      #   linking and iOS/Android runtime is Step 1f.
+      # - op-host-native compiles on mobile targets with pure-Rust wgpu
+      #   surfaces; desktop windowing (`casement` / `winit`) is target-gated
+      #   to desktop OSes only in Cargo.toml.
       # - op-engine-ffi (the player C ABI) + op-engine-jni (Android JNI
-      #   marshalling) compile on every mobile target with the platform GPU
-      #   feature plus the full editor integration exercised by the mobile
-      #   shells (metal,editor on iOS; gl,editor on Android).
+      #   marshalling) compile on every mobile target with the default
+      #   pure-Rust wgpu-backend plus the full editor integration (`editor`).
       - run: cargo check -p op-editor-ui --target ${{ matrix.target }}
       - run: cargo check -p op-host-native --target ${{ matrix.target }}
       - run: cargo check -p op-engine-ffi --target ${{ matrix.target }} --features ${{ matrix.features }}

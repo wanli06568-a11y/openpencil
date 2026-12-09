@@ -100,7 +100,7 @@ jobs:
       # The viewer pkg is a generated artifact and is not committed in git.
       - name: Build the OpenPencil viewer wasm pkg
         run: |
-          cargo build -p op-web-sdk --target wasm32-unknown-unknown --features canvaskit --release
+          cargo build -p op-web-sdk --target wasm32-unknown-unknown --release
           wasm-bindgen --target web --out-dir crates/op-web-sdk/pkg target/wasm32-unknown-unknown/release/op_web_sdk.wasm
 
       - name: Sync viewer assets
@@ -152,7 +152,7 @@ jobs:
       - name: Install headless server build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes pkg-config libfreetype-dev libfontconfig1-dev fonts-noto-cjk
+          sudo apt-get install --yes pkg-config libfreetype-dev libfontconfig1-dev fonts-noto-cjk mesa-vulkan-drivers
 
       - name: Test native design planning and MCP tools
         run: >-

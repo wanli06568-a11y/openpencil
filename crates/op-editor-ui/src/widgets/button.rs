@@ -1,6 +1,30 @@
-use crate::{Color, Rect, RenderBackend, Theme};
-use jian_widgets::components::button::{Button, ButtonVariant};
-use jian_widgets::{Density, Tokens};
+//! Shared button chrome and `jian-kit` paint-bridge helpers for `op-editor-ui`.
+
+use crate::{Color, Density, Rect, RenderBackend, Theme};
+use jian_ui::ElementId;
+use jian_widgets::{Density as LegacyDensity, Tokens};
+
+/// Bridge an OpenPencil [`Theme`] to a default-density [`jian_kit::Theme`].
+pub(crate) fn kit_theme(theme: &Theme) -> jian_kit::Theme {
+    theme.to_jian_kit_theme(Density::Default, false)
+}
+
+/// Paint a styled rounded surface directly on the active `RenderBackend` frame.
+pub(crate) fn paint_kit_surface(
+    backend: &mut dyn RenderBackend,
+    _theme: &Theme,
+    rect: Rect,
+    radius: f32,
+    fill: Option<Color>,
+    border: Option<(Color, f32)>,
+) {
+    if let Some(bg) = fill {
+        backend.fill_round_rect(rect, radius, bg);
+    }
+    if let Some((color, width)) = border {
+        backend.stroke_round_rect(rect, radius, color, width);
+    }
+}
 
 pub(crate) fn tokens_from_theme(theme: &Theme) -> Tokens {
     Tokens {
@@ -27,7 +51,7 @@ pub(crate) fn tokens_from_theme(theme: &Theme) -> Tokens {
         row_selected: theme.row_selected,
         row_selected_primary: theme.row_selected_primary,
         radius: 6.0,
-        density: Density::Desktop,
+        density: LegacyDensity::Desktop,
     }
 }
 
@@ -38,22 +62,7 @@ pub(crate) fn paint_ghost_button_feedback(
     hovered: bool,
     pressed: bool,
 ) -> Color {
-    Button {
-        label: "",
-        icon_paths: None,
-        variant: ButtonVariant::Ghost,
-        enabled: true,
-        hovered,
-        pressed,
-        font_size: 0.0,
-    }
-    .paint(backend, rect, &tokens_from_theme(theme));
-
-    if hovered || pressed {
-        theme.foreground
-    } else {
-        theme.muted_foreground
-    }
+    paint_button_feedback_wash(backend, theme, rect, 6.0, hovered, pressed)
 }
 
 pub(crate) fn paint_button_feedback_wash(
@@ -70,11 +79,24 @@ pub(crate) fn paint_button_feedback_wash(
         } else {
             theme.button_hover
         };
-        backend.fill_round_rect(rect, radius, color);
+        paint_kit_surface(backend, theme, rect, radius, Some(color), None);
         theme.foreground
     } else {
         theme.muted_foreground
     }
+}
+
+/// Build a retained `jian-kit` [`jian_kit::Button`] themed from an OpenPencil [`Theme`].
+#[allow(dead_code)]
+pub(crate) fn build_kit_button(
+    id: impl Into<ElementId>,
+    label: impl Into<String>,
+    variant: jian_kit::ButtonVariant,
+    theme: &Theme,
+) -> jian_kit::Button {
+    jian_kit::Button::new(id, label)
+        .variant(variant)
+        .theme(kit_theme(theme))
 }
 
 #[cfg(test)]

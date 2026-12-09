@@ -1,6 +1,8 @@
 //! IME and paste text routing for the web widget host.
 
 use super::WidgetHost;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::{AIChatPlaceholder, PropertyPanel, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
@@ -100,7 +102,7 @@ impl WidgetHost {
     /// Routing therefore covers every `apply_text` focus branch.
     /// Wired in `canvaskit.rs` to the hidden IME input's `compositionend`
     /// (the `canvaskit` build); unused under the `web` compile stub.
-    #[cfg_attr(not(feature = "canvaskit"), allow(dead_code))]
+    #[cfg_attr(not(feature = "web"), allow(dead_code))]
     pub fn apply_ime(&mut self, event: &op_editor_ui::ImeEvent) -> bool {
         if !matches!(event.kind, op_editor_ui::ImeKind::CompositionEnd) {
             return false;
@@ -113,19 +115,9 @@ impl WidgetHost {
     /// list preserves normalized newlines; all other fields retain their
     /// existing single-line and per-character filters.
     pub fn apply_paste_text(&mut self, text: &str) -> bool {
-        if self.editor_state.editor_ui.agent_settings.focus.is_some() {
-            return self.apply_settings_text_payload(text);
-        }
-        if self.editor_state.editor_ui.home_composer_owns_keyboard() {
-            let changed = self
-                .editor_state
-                .editor_ui
-                .home
-                .paste_text(text, self.now_ms);
-            if changed {
-                self.mark_dirty();
-            }
-            return changed;
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        if let Some(handled) = self.apply_settings_or_home_paste_shared(text) {
+            return handled;
         }
         let mut consumed = false;
         for c in text.chars() {

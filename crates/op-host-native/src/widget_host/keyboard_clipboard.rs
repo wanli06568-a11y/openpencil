@@ -69,19 +69,9 @@ impl WidgetHostNative {
             }
             return true;
         }
-        if self.editor_state.editor_ui.agent_settings.focus.is_some() {
-            return self.apply_settings_text_payload(text);
-        }
-        if self.editor_state.editor_ui.home_composer_owns_keyboard() {
-            let changed = self
-                .editor_state
-                .editor_ui
-                .home
-                .paste_text(text, self.now_ms);
-            if changed {
-                self.mark_dirty();
-            }
-            return changed;
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        if let Some(handled) = self.apply_settings_or_home_paste_shared(text) {
+            return handled;
         }
         let mut inserted = false;
         for c in text.chars() {

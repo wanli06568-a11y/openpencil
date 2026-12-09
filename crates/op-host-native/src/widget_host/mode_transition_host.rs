@@ -13,6 +13,8 @@
 //! own transform, and why content never needs its own fade).
 
 use super::WidgetHostNative;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::SlideshowHostExt;
 
 impl WidgetHostNative {
     #[cfg(all(test, not(target_os = "windows")))]
@@ -53,7 +55,7 @@ impl WidgetHostNative {
                 state.ui.active_page_index,
                 state.editor_ui.preserve_authored_geometry,
                 presenting,
-                std::rc::Rc::new(jian_skia::SkiaMeasure::new()),
+                std::rc::Rc::new(op_pen_loader::JianTextMeasure::new()),
                 op_preview_core::EDITOR_PREVIEW_CAPABILITIES,
                 host_motion_preference(state.editor_ui.reduced_motion),
                 now_ms,
@@ -148,17 +150,8 @@ impl WidgetHostNative {
     }
 
     fn prepare_editor_for_preview(&mut self) {
-        if let Some(rename) = self.editor_state.ui.layer_rename.as_mut() {
-            rename.input.commit_composition(self.now_ms);
-        }
-        let _ = self.editor_state.rename_commit();
-        let _ = self.editor_state.text_edit_commit_composition(self.now_ms);
-        let _ = self.editor_state.text_edit_commit();
-        self.editor_state
-            .ui
-            .property_input
-            .commit_composition(self.now_ms);
-        self.commit_property_focus_if_any();
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.commit_preview_entry_drafts_shared();
 
         self.cancel_native_touch_gestures();
         self.cancel_agent_settings_touch_gesture();

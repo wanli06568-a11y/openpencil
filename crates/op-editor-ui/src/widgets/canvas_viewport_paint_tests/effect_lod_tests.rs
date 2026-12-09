@@ -32,6 +32,9 @@ impl RenderBackend for EffectCaptureBackend {
     fn push_backdrop_blur_layer(&mut self, _: f32) {
         self.ops.push("backdrop");
     }
+    fn push_glass_layer(&mut self, _: f32, _: crate::GlassRefraction) {
+        self.ops.push("glass");
+    }
     fn fill_drop_shadow(&mut self, _: Rect, _: f32, _: f32, _: Color) {
         self.ops.push("shadow");
     }
@@ -95,11 +98,13 @@ fn ops_fast(node: SceneNode) -> Vec<&'static str> {
 }
 
 #[test]
-fn fast_interaction_skips_every_effect_layer_at_any_zoom() {
+fn fast_interaction_skips_blur_layers_but_keeps_drop_shadows() {
     // During an active pan/zoom gesture the frame budget matters
-    // more than effect fidelity (Figma-style interactive degrade):
-    // shadows, layer blurs, and backdrop blurs all skip even at
-    // fully visible sizes. Quality returns on gesture end.
+    // more than blur fidelity: layer blurs and backdrop blurs each
+    // break the GPU render pass, so they skip even at fully visible
+    // sizes and return on gesture end. Drop shadows are single
+    // analytic instances, so they keep painting — skipping them made
+    // a shadow-heavy design flash flat for the whole gesture.
     let node = effect_node(vec![
         Effect::DropShadow(DropShadow {
             offset_x: 4.0,
@@ -109,10 +114,13 @@ fn fast_interaction_skips_every_effect_layer_at_any_zoom() {
             inner: false,
         }),
         Effect::Blur(crate::layout_scene::BlurEffect { radius: 12.0 }),
-        Effect::BackgroundBlur { radius: 12.0 },
+        Effect::BackgroundBlur {
+            radius: 12.0,
+            glass: None,
+        },
     ]);
     let ops = ops_fast(node);
-    assert!(!ops.contains(&"shadow"));
+    assert!(ops.contains(&"shadow"));
     assert!(!ops.contains(&"blur"));
     assert!(!ops.contains(&"backdrop"));
 }
@@ -156,7 +164,10 @@ fn subpixel_blur_skips_the_blur_save_layer() {
 
 #[test]
 fn subpixel_backdrop_blur_skips_the_backdrop_layer() {
-    let node = effect_node(vec![Effect::BackgroundBlur { radius: 4.0 }]);
+    let node = effect_node(vec![Effect::BackgroundBlur {
+        radius: 4.0,
+        glass: None,
+    }]);
     assert!(ops_at_zoom(&node, 1.0).contains(&"backdrop"));
     assert!(!ops_at_zoom(&node, 0.05).contains(&"backdrop"));
 }
@@ -188,4 +199,65 @@ fn visible_offset_keeps_the_shadow_even_with_tiny_blur() {
         inner: false,
     })]);
     assert!(ops_at_zoom(&node, 0.05).contains(&"shadow"));
+}
+
+#[test]
+fn backdrop_blur_node_casts_its_shadow_before_the_clipped_backdrop_layer() {
+    // The backdrop layer is clipped to the node silhouette, so a drop
+    // shadow painted inside it would be cut away: it must come first.
+    let shadow = Effect::DropShadow(DropShadow {
+        offset_x: 0.0,
+        offset_y: 8.0,
+        blur: 24.0,
+        color: Color::BLACK,
+        inner: false,
+    });
+    let glass = effect_node(vec![
+        shadow,
+        Effect::BackgroundBlur {
+            radius: 12.0,
+            glass: None,
+        },
+    ]);
+    let ops = ops_at_zoom(&glass, 1.0);
+    let shadow_at = ops.iter().position(|op| *op == "shadow");
+    let backdrop_at = ops.iter().position(|op| *op == "backdrop");
+    assert!(
+        matches!((shadow_at, backdrop_at), (Some(s), Some(b)) if s < b),
+        "ops={ops:?}"
+    );
+    assert_eq!(ops.iter().filter(|op| **op == "shadow").count(), 1);
+
+    // Without a backdrop blur the shadow still paints exactly once.
+    let plain = effect_node(vec![shadow]);
+    assert_eq!(
+        ops_at_zoom(&plain, 1.0)
+            .iter()
+            .filter(|op| **op == "shadow")
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn liquid_glass_pushes_a_glass_layer_instead_of_a_plain_backdrop() {
+    let glass = |radius: f32, refraction: f32| {
+        effect_node(vec![Effect::BackgroundBlur {
+            radius,
+            glass: Some(crate::layout_scene::GlassRefractionEffect {
+                refraction,
+                width: None,
+                dispersion: 0.3,
+            }),
+        }])
+    };
+    // Frosted and refracting, or refracting alone: one glass layer.
+    for node in [glass(12.0, 10.0), glass(0.0, 10.0)] {
+        let ops = ops_at_zoom(&node, 1.0);
+        assert!(ops.contains(&"glass"), "ops={ops:?}");
+        assert!(!ops.contains(&"backdrop"), "ops={ops:?}");
+    }
+    // A sub-pixel refraction drops to the plain frosted backdrop.
+    let ops = ops_at_zoom(&glass(12.0, 10.0), 0.02);
+    assert!(!ops.contains(&"glass"), "ops={ops:?}");
 }

@@ -217,11 +217,9 @@ fn paint_top_bar(
     // sized to the column they stopped short under the right-hand actions.
     cx.backend
         .fill_rect(Rect::xywh(0.0, 0.0, width, HOME_TOPBAR_H), palette.topbar);
-    cx.backend.stroke_line(
-        Point2D::new(0.0, HOME_TOPBAR_H),
-        Point2D::new(width, HOME_TOPBAR_H),
+    cx.backend.fill_rect(
+        Rect::xywh(0.0, HOME_TOPBAR_H, width.max(1.0), 1.0),
         palette.topbar_line,
-        1.0,
     );
     // Windows / Linux run a borderless window whose only window controls
     // are the ones the app paints. Home owns the whole top strip, so it
@@ -257,11 +255,9 @@ fn paint_top_bar(
     );
     let name_w = spaced_width(cx, "OpenPencil", 20.0, -0.7);
     let divider_x = name_x + name_w + 6.0;
-    cx.backend.stroke_line(
-        Point2D::new(divider_x, mark.origin.y + 8.5),
-        Point2D::new(divider_x, mark.origin.y + 25.5),
+    cx.backend.fill_rect(
+        Rect::xywh(divider_x, mark.origin.y + 8.5, 1.0, 17.0),
         palette.divider,
-        1.0,
     );
     text(
         cx,
@@ -306,25 +302,18 @@ fn paint_top_bar(
     ] {
         let hovered = surface.state.hover == Some(hit);
         let pressed = surface.state.pressed == Some(hit);
-        cx.backend.fill_round_rect(
-            button,
-            9.0,
-            if pressed || hovered {
-                palette.button_hover
-            } else {
-                palette.raised
-            },
-        );
-        cx.backend.stroke_round_rect(
-            button,
-            9.0,
-            if hovered {
-                palette.button_hover_line
-            } else {
-                palette.raised_line
-            },
-            1.0,
-        );
+        let surface_fill = if pressed || hovered {
+            palette.button_hover
+        } else {
+            palette.raised
+        };
+        let border_color = if hovered {
+            palette.button_hover_line
+        } else {
+            palette.raised_line
+        };
+        cx.backend.fill_round_rect(button, 9.0, surface_fill);
+        cx.backend.stroke_round_rect(button, 9.0, border_color, 1.0);
         let label_w = cx.backend.measure_text_family(label, 15.0, SANS);
         let icon_x = button.origin.x + (button.size.x - label_w - 17.0 - 9.0) / 2.0;
         draw_icon(

@@ -7,6 +7,7 @@
 //! rest of the document-pipeline deps (`jian-ops-schema`).
 
 use super::WidgetHost;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 
 impl WidgetHost {
     /// Public viewport-fit wrapper — mirrors the native host's
@@ -71,75 +72,7 @@ impl WidgetHost {
         viewport_w: f32,
         viewport_h: f32,
     ) -> bool {
-        use op_editor_core::PenNodeExt;
-        if nodes.is_empty() {
-            return false;
-        }
-        // Union of the incoming roots' own bounds — the paste centres
-        // this box on the canvas viewport centre.
-        let mut min_x = f64::MAX;
-        let mut min_y = f64::MAX;
-        let mut max_x = f64::MIN;
-        let mut max_y = f64::MIN;
-        for node in &nodes {
-            let b = op_editor_core::own_bounds(node);
-            min_x = min_x.min(b.x);
-            min_y = min_y.min(b.y);
-            max_x = max_x.max(b.x + b.w);
-            max_y = max_y.max(b.y + b.h);
-        }
-        if min_x > max_x {
-            min_x = 0.0;
-            min_y = 0.0;
-            max_x = 0.0;
-            max_y = 0.0;
-        }
-        let centre = op_editor_ui::widgets::host_canvas_geometry::canvas_centre_doc_point(
-            &self.editor_state,
-            viewport_w,
-            viewport_h,
-        );
-        let dx = centre.x as f64 - (min_x + max_x) / 2.0;
-        let dy = centre.y as f64 - (min_y + max_y) / 2.0;
-
-        let snap = self.editor_state.snapshot_for_history();
-        let mut taken = self.editor_state.collect_node_ids();
-        let mut new_ids = Vec::with_capacity(nodes.len());
-        // Stage the clones and only commit them once every subtree has its
-        // ids: a mid-loop allocator failure must not leave half the paste
-        // on the page (native parity — `host_requests.rs`).
-        let mut clones = Vec::with_capacity(nodes.len());
-        for node in &nodes {
-            let result = if let Some(allocator) = self.collab_id_allocator.as_mut() {
-                op_editor_core::walkers::deep_clone_with_allocator(node, allocator, &mut taken)
-            } else {
-                Ok(op_editor_core::walkers::deep_clone_with_new_ids(
-                    node,
-                    &mut self.next_node_id,
-                    &mut taken,
-                ))
-            };
-            let mut clone = match result {
-                Ok(clone) => clone,
-                Err(error) => {
-                    self.show_collab_id_error(error);
-                    return true;
-                }
-            };
-            op_editor_core::walkers::translate_subtree(&mut clone, dx, dy);
-            new_ids.push(op_editor_core::NodeId::new(clone.base().id.clone()));
-            clones.push(clone);
-        }
-        self.editor_state.active_children_mut().extend(clones);
-        if let Some(anchor) = new_ids.first().cloned() {
-            self.editor_state.set_single_selection(anchor);
-            for id in new_ids.into_iter().skip(1) {
-                self.editor_state.toggle_selection(id);
-            }
-        }
-        self.editor_state.history_push_past(snap);
-        self.mark_dirty();
-        self.refresh_missing_fonts_after_document_change();
-        true
+        use op_editor_ui::widgets::host_scene_home_flow::HostInteractionExt;
+        self.paste_figma_nodes_shared(&nodes, viewport_w, viewport_h)
     }
 }

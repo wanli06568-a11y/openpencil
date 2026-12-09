@@ -18,7 +18,7 @@ impl WidgetHostNative {
         // the early-out below skips the rebuild and the open document keeps
         // its stale fallback-font layout. Reuses the same generation the
         // scene cache measures against, so the two stay consistent.
-        let font_generation = jian_skia::font_generation();
+        let font_generation = jian_text::font_generation();
         let font_changed = font_generation != self.layout_scene_font_generation;
         if self.editor_state_dirty || font_changed {
             let active_page_index = self
@@ -60,36 +60,23 @@ impl WidgetHostNative {
         }
     }
 
-    pub(in crate::widget_host) fn start_layout_transition_from_scene(
-        &mut self,
-        before: op_editor_ui::layout_scene::LayoutScene,
-    ) {
-        self.refresh_layout_scene();
-        self.layout_transition =
-            bookkeeping::transition_between(&before, &self.layout_scene, self.now_ms);
-    }
-
     pub(in crate::widget_host) fn start_layout_transition_from_scene_excluding(
         &mut self,
         before: op_editor_ui::layout_scene::LayoutScene,
         excluded_id: &op_editor_core::NodeId,
     ) {
-        self.refresh_layout_scene();
-        self.layout_transition = bookkeeping::transition_between_excluding(
-            &before,
-            &self.layout_scene,
-            self.now_ms,
-            excluded_id,
-        );
+        use op_editor_ui::widgets::host_scene_home_flow::HostInteractionExt;
+        self.start_layout_transition_from_scene_excluding_shared(before, excluded_id);
     }
 
+    #[cfg(test)]
     pub(in crate::widget_host) fn start_layout_transition_from_bounds(
         &mut self,
         node_id: &op_editor_core::NodeId,
         bounds: Rect,
     ) {
-        self.layout_transition =
-            bookkeeping::transition_from_single_bounds(node_id, bounds, self.now_ms);
+        use op_editor_ui::widgets::host_scene_home_flow::HostInteractionExt;
+        self.start_layout_transition_from_bounds_shared(node_id, bounds);
     }
 
     /// The layout-resolved render scene for the live `EditorState`.

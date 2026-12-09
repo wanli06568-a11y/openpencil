@@ -7,25 +7,8 @@ impl WidgetHost {
         if self.editor_state.selection.is_empty() {
             return false;
         }
-        let snap = self.editor_state.snapshot_for_history();
-        let result = if let Some(allocator) = self.collab_id_allocator.as_mut() {
-            self.editor_state.group_selected_with_allocator(allocator)
-        } else {
-            Ok(self.editor_state.group_selected(&mut self.next_node_id))
-        };
-        let grouped = match result {
-            Ok(id) => id.is_some(),
-            Err(error) => {
-                self.show_collab_id_error(error);
-                return true;
-            }
-        };
-        if grouped {
-            self.editor_state.history_push_past(snap);
-            self.mark_dirty();
-            return true;
-        }
-        false
+        use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+        self.apply_group_shared()
     }
 
     pub fn apply_boolean_op(&mut self, op: BooleanOp) -> bool {

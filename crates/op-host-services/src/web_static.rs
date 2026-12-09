@@ -4,9 +4,9 @@
 //! - `GET /` (and `/index.html`) — the embedded host page
 //!   (`web_static/index.html`, baked in via `include_str!` so serving works
 //!   from any cwd). The page loads the wasm-bindgen JS glue from `/pkg/`
-//!   and calls `mount_ck('op')`; the hidden IME textarea is created by the
-//!   CanvasKit mount itself, so the page only carries the `<canvas>`.
-//! - `GET /smoke/step-1b.html` — the CanvasKit-only browser smoke harness.
+//!   and calls `mount_web('op')`; the hidden IME textarea is created by the
+//!   pure-Rust `wgpu` WebShell mount itself, so the page only carries `<canvas>`.
+//! - `GET /smoke/step-1b.html` — the pure-Rust `wgpu` browser smoke harness.
 //! - `GET /pkg/<file>` — the wasm-bindgen output files from the resolved
 //!   bundle directory, with correct MIME types (`application/wasm`,
 //!   `text/javascript`).
@@ -33,7 +33,7 @@ const INDEX_HTML: &str = include_str!("web_static/index.html");
 /// 404 help page served when the wasm bundle cannot be found.
 const MISSING_BUNDLE_HTML: &str = include_str!("web_static/missing_bundle.html");
 
-/// CanvasKit-only browser smoke harness. Kept in the web crate next to the
+/// Pure-Rust `wgpu` browser smoke harness. Kept in the web crate next to the
 /// bundle it exercises; embedded here so the daemon can serve it from any cwd.
 const SMOKE_HTML: &str = include_str!("../../op-host-web/smoke/step-1b.html");
 
@@ -52,11 +52,31 @@ pub(crate) const ICONIFY_BRANDS_PATH: &str = op_editor_ui::ICONIFY_BRANDS_ROUTE;
 /// directory as a usable bundle.
 const BUNDLE_ENTRY_JS: &str = "op_host_web.js";
 
-/// A fully-formed static HTTP reply (status + MIME + body bytes).
+/// A fully-formed static HTTP reply (status + MIME + body bytes + optional caching headers).
 pub struct StaticReply {
     pub(crate) status: &'static str,
     pub(crate) content_type: &'static str,
     pub(crate) body: Vec<u8>,
+    pub(crate) cache_control: Option<&'static str>,
+    pub(crate) etag: Option<String>,
+    pub(crate) extra_headers: Vec<(String, String)>,
+}
+
+impl StaticReply {
+    pub(crate) fn no_cache(
+        status: &'static str,
+        content_type: &'static str,
+        body: Vec<u8>,
+    ) -> Self {
+        Self {
+            status,
+            content_type,
+            body,
+            cache_control: None,
+            etag: None,
+            extra_headers: Vec::new(),
+        }
+    }
 }
 
 /// Candidate bundle directories, in resolution priority order (see the
@@ -92,44 +112,6 @@ pub fn resolve_bundle_dir() -> Option<PathBuf> {
     bundle_dir_candidates()
         .into_iter()
         .find(|dir| dir.join(BUNDLE_ENTRY_JS).is_file())
-}
-
-/// Candidate directories holding the vendored CanvasKit artifact
-/// (`canvaskit.{js,wasm}` + LICENSE), served at `/canvaskit/`. The Rust web
-/// shell's `canvaskit` rendering path loads `/canvaskit/canvaskit.js` at
-/// runtime, so the daemon must expose this directory.
-pub(crate) fn canvaskit_dir_candidates() -> Vec<PathBuf> {
-    let mut candidates = Vec::new();
-    if let Some(dir) = std::env::var_os("OPENPENCIL_CANVASKIT_DIR") {
-        candidates.push(PathBuf::from(dir));
-    }
-    if let Some(exe_dir) = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(Path::to_path_buf))
-    {
-        // Deploy layout: shipped next to the executable / inside the bundle.
-        candidates.push(exe_dir.join("web-bundle").join("canvaskit"));
-        candidates.push(exe_dir.join("canvaskit"));
-        // Dev layout: the vendored crate assets two levels under the repo root.
-        candidates.push(
-            exe_dir
-                .join("..")
-                .join("..")
-                .join("crates")
-                .join("op-host-web")
-                .join("assets")
-                .join("canvaskit"),
-        );
-    }
-    candidates
-}
-
-/// First candidate directory that actually contains `canvaskit.js`, or `None`
-/// when the artifact is not deployed anywhere.
-pub(crate) fn resolve_canvaskit_dir() -> Option<PathBuf> {
-    canvaskit_dir_candidates()
-        .into_iter()
-        .find(|dir| dir.join("canvaskit.js").is_file())
 }
 
 /// MIME type for a bundle file, keyed on its extension. `.wasm` MUST be
@@ -194,22 +176,25 @@ fn safe_relative_path(file: &str) -> Option<PathBuf> {
 /// directory is a parameter (already resolved) so the routing is testable
 /// without mutating process-global env.
 pub fn handle_static_request(path: &str, bundle_dir: Option<&Path>) -> Option<StaticReply> {
+    if let Some(reply) = crate::web_font_subset::handle_font_subset_request(path, bundle_dir) {
+        return Some(reply);
+    }
     if path == "/" || path == "/index.html" {
         return Some(match bundle_dir {
-            Some(_) => StaticReply {
-                status: "200 OK",
-                content_type: "text/html; charset=utf-8",
-                body: INDEX_HTML.as_bytes().to_vec(),
-            },
+            Some(_) => StaticReply::no_cache(
+                "200 OK",
+                "text/html; charset=utf-8",
+                INDEX_HTML.as_bytes().to_vec(),
+            ),
             None => missing_bundle_reply(),
         });
     }
     if path == "/smoke/step-1b.html" {
-        return Some(StaticReply {
-            status: "200 OK",
-            content_type: "text/html; charset=utf-8",
-            body: SMOKE_HTML.as_bytes().to_vec(),
-        });
+        return Some(StaticReply::no_cache(
+            "200 OK",
+            "text/html; charset=utf-8",
+            SMOKE_HTML.as_bytes().to_vec(),
+        ));
     }
     if let Some(file) = path.strip_prefix("/pkg/") {
         // Serve flat bundle files AND nested ones: wasm-bindgen with a JS
@@ -223,29 +208,7 @@ pub fn handle_static_request(path: &str, bundle_dir: Option<&Path>) -> Option<St
             return Some(missing_bundle_reply());
         };
         return Some(match std::fs::read(dir.join(&rel)) {
-            Ok(body) => StaticReply {
-                status: "200 OK",
-                content_type: content_type_for(file),
-                body,
-            },
-            Err(_) => not_found_reply(),
-        });
-    }
-    // Vendored CanvasKit artifact (the `canvaskit` web rendering path loads
-    // `/canvaskit/canvaskit.js` then the wasm).
-    if let Some(file) = path.strip_prefix("/canvaskit/") {
-        let Some(rel) = safe_relative_path(file) else {
-            return Some(not_found_reply());
-        };
-        let Some(dir) = resolve_canvaskit_dir() else {
-            return Some(not_found_reply());
-        };
-        return Some(match std::fs::read(dir.join(&rel)) {
-            Ok(body) => StaticReply {
-                status: "200 OK",
-                content_type: content_type_for(file),
-                body,
-            },
+            Ok(body) => StaticReply::no_cache("200 OK", content_type_for(file), body),
             Err(_) => not_found_reply(),
         });
     }
@@ -253,22 +216,22 @@ pub fn handle_static_request(path: &str, bundle_dir: Option<&Path>) -> Option<St
     // keep the wasm first-load small; the client fetches it from here once and
     // registers it via `icon_catalog::set_brand_catalog`.
     if path == ICONIFY_BRANDS_PATH {
-        return Some(StaticReply {
-            status: "200 OK",
-            content_type: "application/json",
-            body: ICONIFY_BRANDS_JSON.as_bytes().to_vec(),
-        });
+        return Some(StaticReply::no_cache(
+            "200 OK",
+            "application/json",
+            ICONIFY_BRANDS_JSON.as_bytes().to_vec(),
+        ));
     }
     None
 }
 
 /// Plain 404 for a file missing from an otherwise-present bundle.
 fn not_found_reply() -> StaticReply {
-    StaticReply {
-        status: "404 Not Found",
-        content_type: "text/plain; charset=utf-8",
-        body: b"Not found in the web bundle.".to_vec(),
-    }
+    StaticReply::no_cache(
+        "404 Not Found",
+        "text/plain; charset=utf-8",
+        b"Not found in the web bundle.".to_vec(),
+    )
 }
 
 /// 404 help page: no bundle anywhere — tell the user how to build one and
@@ -279,13 +242,13 @@ fn missing_bundle_reply() -> StaticReply {
         .map(|p| p.display().to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    StaticReply {
-        status: "404 Not Found",
-        content_type: "text/html; charset=utf-8",
-        body: MISSING_BUNDLE_HTML
+    StaticReply::no_cache(
+        "404 Not Found",
+        "text/html; charset=utf-8",
+        MISSING_BUNDLE_HTML
             .replace("<!--BUNDLE_CANDIDATES-->", &html_escape(&searched))
             .into_bytes(),
-    }
+    )
 }
 
 /// HTML escaping for path text interpolated into the help page. Delegates
@@ -314,11 +277,28 @@ pub fn write_static_response<S: std::io::Write>(
     let cors_line = cors_origin
         .map(|origin| format!("Access-Control-Allow-Origin: {origin}\r\n"))
         .unwrap_or_default();
+    let cache_lines = match reply.cache_control {
+        Some(cc) => format!("Cache-Control: {cc}\r\n"),
+        None => {
+            "Cache-Control: no-store, no-cache, must-revalidate\r\nPragma: no-cache\r\n".to_owned()
+        }
+    };
+    let etag_line = reply
+        .etag
+        .as_deref()
+        .map(|etag| format!("ETag: {etag}\r\n"))
+        .unwrap_or_default();
+    let mut extra_lines = String::new();
+    for (name, value) in &reply.extra_headers {
+        use std::fmt::Write as _;
+        let _ = write!(&mut extra_lines, "{name}: {value}\r\n");
+    }
     let head = format!(
         "HTTP/1.1 {}\r\n\
          {cors_line}\
-         Cache-Control: no-store, no-cache, must-revalidate\r\n\
-         Pragma: no-cache\r\n\
+         {cache_lines}\
+         {etag_line}\
+         {extra_lines}\
          Content-Type: {}\r\n\
          Content-Length: {}\r\nConnection: close\r\n\r\n",
         reply.status,
@@ -403,32 +383,9 @@ mod tests {
     }
 
     #[test]
-    fn canvaskit_route_serves_vendored_assets_and_guards_traversal() {
-        // Owned route: traversal / nested / dot-prefixed names are rejected
-        // without touching the filesystem.
-        for bad in [
-            "/canvaskit/",
-            "/canvaskit/a/b",
-            "/canvaskit/../x",
-            "/canvaskit/.hidden",
-        ] {
-            let reply = handle_static_request(bad, None).expect("canvaskit route is owned");
-            assert_eq!(reply.status, "404 Not Found", "{bad}");
-        }
-        // Positive serve from a resolved dir (via the env override candidate).
-        let dir = std::env::temp_dir().join(format!("op-ck-assets-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("ck dir");
-        std::fs::write(dir.join("canvaskit.js"), b"/* ck */").expect("ck.js");
-        std::fs::write(dir.join("canvaskit.wasm"), [0u8, 0x61, 0x73, 0x6d]).expect("ck.wasm");
-        std::env::set_var("OPENPENCIL_CANVASKIT_DIR", &dir);
-        let js = handle_static_request("/canvaskit/canvaskit.js", None).expect("route");
-        assert_eq!(js.status, "200 OK");
-        assert_eq!(js.content_type, "text/javascript");
-        let wasm = handle_static_request("/canvaskit/canvaskit.wasm", None).expect("route");
-        assert_eq!(wasm.status, "200 OK");
-        assert_eq!(wasm.content_type, "application/wasm");
-        std::env::remove_var("OPENPENCIL_CANVASKIT_DIR");
-        let _ = std::fs::remove_dir_all(&dir);
+    fn legacy_canvaskit_route_is_no_longer_served() {
+        assert!(handle_static_request("/canvaskit/canvaskit.js", None).is_none());
+        assert!(handle_static_request("/canvaskit/canvaskit.wasm", None).is_none());
     }
 
     #[test]
@@ -451,12 +408,12 @@ mod tests {
         assert_eq!(reply.status, "200 OK");
         assert_eq!(reply.content_type, "text/html; charset=utf-8");
         let body = String::from_utf8(reply.body).expect("utf8");
-        // The host page loads the glue and mounts the production CanvasKit
-        // shell on the canvas, which handles sync-reset internally. The page
-        // no longer issues sync-reset directly.
+        // The host page loads the glue and mounts the pure-Rust wgpu WebShell
+        // on the canvas, which handles sync-reset internally. The page no
+        // longer issues sync-reset directly.
         assert!(body.contains("/pkg/op_host_web.js"), "{body}");
         assert!(!body.contains("fetch('/api/mcp/sync-reset'"), "{body}");
-        assert!(body.contains("await mod.mount_ck('op')"), "{body}");
+        assert!(body.contains("await mod.mount_web('op')"), "{body}");
         assert!(body.contains("data-op-smoke"), "{body}");
         assert!(!body.contains("mod.mount('op')"), "{body}");
         assert!(!body.contains("EMSDK"), "{body}");
@@ -487,22 +444,22 @@ mod tests {
             body.contains("sizeCanvasForDisplay(STEADY_CANVAS_PIXEL_BUDGET)"),
             "{body}"
         );
-        assert!(body.contains("await mod.mount_ck('op')"), "{body}");
+        assert!(body.contains("await mod.mount_web('op')"), "{body}");
         assert!(!body.contains("window.__opShell.resize()"), "{body}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn smoke_page_serves_canvaskit_mount_harness() {
+    fn smoke_page_serves_wgpu_mount_harness() {
         let dir = stub_bundle("smoke");
         let reply = handle_static_request("/smoke/step-1b.html", Some(&dir)).expect("static route");
         assert_eq!(reply.status, "200 OK");
         assert_eq!(reply.content_type, "text/html; charset=utf-8");
         let body = String::from_utf8(reply.body).expect("utf8");
-        assert!(body.contains("mod.mount_ck('op')"), "{body}");
+        assert!(body.contains("mod.mount_web('op')"), "{body}");
         assert!(body.contains("data-op-smoke"), "{body}");
-        assert!(body.contains("--features canvaskit"), "{body}");
-        assert!(!body.contains("mod.mount('op')"), "{body}");
+        assert!(body.contains("check-wasm-bundle.sh"), "{body}");
+        assert!(!body.contains("--features canvaskit"), "{body}");
         assert!(!body.contains("EMSDK"), "{body}");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -571,11 +528,7 @@ mod tests {
 
     #[test]
     fn write_static_response_emits_content_type_and_body() {
-        let reply = StaticReply {
-            status: "200 OK",
-            content_type: "application/wasm",
-            body: vec![1, 2, 3],
-        };
+        let reply = StaticReply::no_cache("200 OK", "application/wasm", vec![1, 2, 3]);
         let mut out: Vec<u8> = Vec::new();
         write_static_response(&mut out, &reply, Some("*")).expect("write");
         let text = String::from_utf8_lossy(&out);

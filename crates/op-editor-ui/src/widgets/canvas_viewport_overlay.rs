@@ -6,7 +6,39 @@ pub(super) use super::canvas_text_wrap::{wrap_text_in_family, WrapFont};
 use crate::layout_scene::{SceneGradient, SceneNode, SceneShader, SceneStrokeAlign};
 use crate::theme::Theme;
 use crate::widgets::PaintCx;
-use crate::{Color, Point2D, Rect};
+use crate::{Color, Density, Point2D, Rect};
+use jian_core::render::op_angle_to_screen_deg;
+
+/// Resolve the selection handle hit-test radius from `jian_kit::Density`
+/// (`22.0px` on `Density::Touch`, `8.0px` on desktop/compact).
+pub const fn selection_handle_hit_radius(density: Density) -> f32 {
+    density.to_jian_kit_density().canvas_handle_radius()
+}
+
+/// Paint a 1 px primary-tinted outline around `world_rect` plus
+/// 8 handle anchors sized for the active [`Density`].
+pub fn paint_selection_overlay_for_density(
+    cx: &mut PaintCx<'_>,
+    world_rect: Rect,
+    theme: &Theme,
+    is_container: bool,
+    show_handles: bool,
+    density: Density,
+) {
+    let handle_size = if matches!(density.to_jian_kit_density(), jian_kit::Density::Touch) {
+        (jian_kit::TOUCH_HANDLE_RADIUS_PX * 0.5).max(11.0)
+    } else {
+        7.0
+    };
+    paint_selection_overlay_with_handle_size(
+        cx,
+        world_rect,
+        theme,
+        is_container,
+        show_handles,
+        handle_size,
+    );
+}
 
 // The legacy `paint_pen_rubber_band` (node-stroke-colored straight
 // line) was retired in favor of `canvas_path_overlay.rs`, which ports
@@ -25,6 +57,24 @@ pub fn paint_selection_overlay(
     theme: &Theme,
     is_container: bool,
     show_handles: bool,
+) {
+    paint_selection_overlay_with_handle_size(
+        cx,
+        world_rect,
+        theme,
+        is_container,
+        show_handles,
+        7.0,
+    );
+}
+
+fn paint_selection_overlay_with_handle_size(
+    cx: &mut PaintCx<'_>,
+    world_rect: Rect,
+    theme: &Theme,
+    is_container: bool,
+    show_handles: bool,
+    handle_size: f32,
 ) {
     // Outline — draw as 4 individual stroke_line calls so the
     // skia AA path runs (stroke_rect goes through jian which
@@ -87,7 +137,6 @@ pub fn paint_selection_overlay(
         (left, mid_y),
     ];
 
-    let handle_size = 7.0;
     let half = handle_size / 2.0;
     let radius = 1.0;
     let bg = crate::Color::WHITE;
@@ -317,7 +366,10 @@ fn paint_sided_rect_stroke(
 
 /// Dispatch a [`SceneGradient`] onto the right `RenderBackend`
 /// gradient method. Stops are flattened into `(offset, Color)` pairs
-/// because the trait stays free of scene-specific types.
+/// because the trait stays free of scene-specific types. A linear
+/// gradient's canonical `.op` angle (0° = bottom→top, 90° =
+/// left→right) is converted to the backend's screen angle here, the
+/// same projection SVG / PDF / PPTX export apply.
 pub(crate) fn paint_gradient_rect(
     cx: &mut PaintCx<'_>,
     gradient: &SceneGradient,
@@ -332,16 +384,21 @@ pub(crate) fn paint_gradient_rect(
             stops,
         } => {
             let flat: Vec<(f32, Color)> = stops.iter().map(|s| (s.offset, s.color)).collect();
+            let screen_angle = op_angle_to_screen_deg(*angle_deg);
             if let Some(radii) = corner_radii {
                 cx.backend.fill_round_rect_linear_gradient_per_corner(
-                    rect, radii, &flat, *angle_deg, *opacity,
+                    rect,
+                    radii,
+                    &flat,
+                    screen_angle,
+                    *opacity,
                 );
             } else {
                 cx.backend.fill_round_rect_linear_gradient(
                     rect,
                     corner_radius,
                     &flat,
-                    *angle_deg,
+                    screen_angle,
                     *opacity,
                 );
             }

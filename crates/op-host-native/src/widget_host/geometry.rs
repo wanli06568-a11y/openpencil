@@ -11,6 +11,7 @@ use super::helpers::PANEL_RESIZE_GUTTER;
 use super::{PanelResizeKind, WidgetHostNative};
 use op_editor_ui::widgets::host_canvas_geometry as canvas_geometry;
 use op_editor_ui::widgets::host_overlay_geometry as overlay_geometry;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
 use op_editor_ui::widgets::{AIChatPlaceholder, ChatResizeEdge, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
@@ -114,46 +115,10 @@ impl WidgetHostNative {
     /// Clear hover feedback painted below the collaboration popover while
     /// preserving the popover control resolved for this cursor event.
     pub(in crate::widget_host) fn clear_hover_below_collab_panel(&mut self) -> bool {
-        let mut changed = false;
-        {
-            let ui = &mut self.editor_state.editor_ui;
-            changed |= ui.canvas_hover_node.take().is_some();
-            changed |= ui.hovered_layer_id.take().is_some();
-            changed |= ui.hovered_page_index.take().is_some();
-            changed |= ui.file_menu.hover.take().is_some();
-            changed |= ui.export_quick_menu_hover.take().is_some();
-            changed |= ui.locale_picker.hover.take().is_some();
-            changed |= ui.shape_picker.hover.take().is_some();
-            changed |= ui.fill_type_picker.hover.take().is_some();
-            changed |= ui.compositing_picker.hover.take().is_some();
-            changed |= ui.toolbar_hover.take().is_some();
-            changed |= ui.align_toolbar_hover.take().is_some();
-            changed |= ui.statusbar_hover.take().is_some();
-            changed |= ui.topbar_button_hover.take().is_some();
-            changed |= std::mem::take(&mut ui.topbar_traffic_hover);
-            changed |= ui.chat_model_picker.hover.take().is_some();
-            changed |= ui.chat_header_hover.take().is_some();
-            changed |= ui.chat_tab_hover.take().is_some();
-            changed |= ui.chat_design_block_hover.take().is_some();
-            changed |= ui.chat_footer_hover.take().is_some();
-            changed |= ui.clear_chat_style_chip_hover();
-            changed |= ui.chat_example_hover.take().is_some();
-            changed |= ui.parallel_agents_picker_hover.take().is_some();
-            changed |= ui.export_picker_hover.take().is_some();
-            changed |= ui.variables_panel_hover.take().is_some();
-            changed |= ui.variables_preset_menu_hover.take().is_some();
-            changed |= ui.property_action_hover.take().is_some();
-            changed |= ui.property_tab_hover.take().is_some();
-            let git = &mut ui.git_panel;
-            changed |= git.empty_hovered_card.take().is_some();
-            changed |= std::mem::take(&mut git.branch_button_hovered);
-            changed |= git.button_hover.take().is_some();
-            changed |= git.tracked_picker.hover.take().is_some();
-            changed |= git.branch_picker_menu.hover.take().is_some();
-            changed |= git.overflow_menu.hover.take().is_some();
-        }
-        changed |= self.editor_state.codegen.framework_hover.take().is_some();
-        changed |= self.editor_state.codegen.action_hover.take().is_some();
+        let changed = op_editor_ui::widgets::hover_clear_flow::clear_hover_below_collab_panel(
+            &mut self.editor_state,
+            true,
+        );
         self.last_hover_probe = None;
         if changed {
             self.mark_dirty();
@@ -165,38 +130,15 @@ impl WidgetHostNative {
     /// the picker's own active row.
     pub(in crate::widget_host) fn clear_hover_below_chat_model_picker(&mut self) -> bool {
         let changed = self.clear_lower_overlay_hover_impl(false);
-        // Opening/owning the picker truncates canvas dispatch. Force the first
-        // point after it closes to run a fresh tree walk even when it is within
-        // the canvas hover jitter radius. Resetting the probe is not itself a
-        // visual change, so preserve the helper's repaint result.
         self.last_hover_probe = None;
         changed
     }
 
-    /// Clear hover feedback painted below the ordinary Chat panel while
-    /// preserving every Chat-owned hover resolved for the same cursor event.
-    /// Surfaces painted above Chat (StatusBar, AlignToolbar, property popovers,
-    /// Git/context menus) are intentionally absent from this list.
     pub(in crate::widget_host) fn clear_hover_below_chat_panel(&mut self) -> bool {
-        let mut changed = false;
-        {
-            let ui = &mut self.editor_state.editor_ui;
-            changed |= ui.canvas_hover_node.take().is_some();
-            changed |= ui.hovered_layer_id.take().is_some();
-            changed |= ui.hovered_page_index.take().is_some();
-            changed |= ui.toolbar_hover.take().is_some();
-            changed |= ui.variables_panel_hover.take().is_some();
-            changed |= ui.variables_preset_menu_hover.take().is_some();
-            changed |= ui.property_action_hover.take().is_some();
-            changed |= ui.property_tab_hover.take().is_some();
-            changed |= ui.fill_type_picker.hover.take().is_some();
-            changed |= ui.topbar_button_hover.take().is_some();
-            changed |= std::mem::take(&mut ui.topbar_traffic_hover);
-        }
-        changed |= self.editor_state.codegen.framework_hover.take().is_some();
-        changed |= self.editor_state.codegen.action_hover.take().is_some();
-        // The next point back on canvas must run a fresh tree walk even when it
-        // is less than the 3 px jitter threshold from the pre-Chat probe.
+        let changed = op_editor_ui::widgets::hover_clear_flow::clear_hover_below_chat_panel(
+            &mut self.editor_state,
+            true,
+        );
         self.last_hover_probe = None;
         if changed {
             self.mark_dirty();
@@ -204,76 +146,25 @@ impl WidgetHostNative {
         changed
     }
 
-    /// Clear Chat's own hover feedback plus every surface painted below Chat,
-    /// while preserving the hover owned by whichever higher surface triggered
-    /// the call (StatusBar, AlignToolbar, context/Git, or a property popover).
-    /// This is the transition helper for a single cursor move from Chat into an
-    /// overlapping higher-painted footprint.
     pub(in crate::widget_host) fn clear_chat_and_lower_hover(&mut self) -> bool {
-        let mut changed = false;
-        {
-            let ui = &mut self.editor_state.editor_ui;
-            changed |= ui.collab.panel.hover.take().is_some();
-            changed |= ui.chat_model_picker.hover.take().is_some();
-            changed |= ui.chat_header_hover.take().is_some();
-            changed |= ui.chat_tab_hover.take().is_some();
-            changed |= ui.chat_design_block_hover.take().is_some();
-            changed |= ui.chat_footer_hover.take().is_some();
-            changed |= ui.clear_chat_style_chip_hover();
-            changed |= ui.chat_example_hover.take().is_some();
-            changed |= ui.parallel_agents_picker_hover.take().is_some();
-        }
-        let lower_changed = self.clear_hover_below_chat_panel();
+        let changed = op_editor_ui::widgets::hover_clear_flow::clear_chat_and_lower_hover(
+            &mut self.editor_state,
+            true,
+        );
+        self.last_hover_probe = None;
         if changed {
             self.mark_dirty();
         }
-        changed || lower_changed
+        changed
     }
 
     fn clear_lower_overlay_hover_impl(&mut self, clear_chat_model_picker: bool) -> bool {
-        let mut changed = false;
-        {
-            let ui = &mut self.editor_state.editor_ui;
-            changed |= ui.canvas_hover_node.take().is_some();
-            changed |= ui.hovered_layer_id.take().is_some();
-            changed |= ui.hovered_page_index.take().is_some();
-            changed |= ui.file_menu.hover.take().is_some();
-            changed |= ui.export_quick_menu_hover.take().is_some();
-            changed |= ui.locale_picker.hover.take().is_some();
-            changed |= ui.shape_picker.hover.take().is_some();
-            changed |= ui.fill_type_picker.hover.take().is_some();
-            changed |= ui.compositing_picker.hover.take().is_some();
-            changed |= ui.toolbar_hover.take().is_some();
-            changed |= ui.align_toolbar_hover.take().is_some();
-            changed |= ui.topbar_button_hover.take().is_some();
-            changed |= std::mem::take(&mut ui.topbar_traffic_hover);
-            changed |= ui.collab.panel.hover.take().is_some();
-            if clear_chat_model_picker {
-                changed |= ui.chat_model_picker.hover.take().is_some();
-            }
-            changed |= ui.chat_header_hover.take().is_some();
-            changed |= ui.chat_tab_hover.take().is_some();
-            changed |= ui.chat_design_block_hover.take().is_some();
-            changed |= ui.chat_footer_hover.take().is_some();
-            changed |= ui.clear_chat_style_chip_hover();
-            changed |= ui.chat_example_hover.take().is_some();
-            changed |= ui.parallel_agents_picker_hover.take().is_some();
-            changed |= ui.export_picker_hover.take().is_some();
-            changed |= ui.variables_panel_hover.take().is_some();
-            changed |= ui.variables_preset_menu_hover.take().is_some();
-            // Right-rail panel hovers — cleared so a wash doesn't linger
-            // under a floating panel covering the rail.
-            changed |= ui.property_action_hover.take().is_some();
-            changed |= ui.property_tab_hover.take().is_some();
-            if let Some(menu) = ui.layer_context_menu.as_mut() {
-                changed |= menu.menu.hover.take().is_some();
-            }
-        }
-        if let Some(menu) = self.editor_state.ui.path_anchor_menu.as_mut() {
-            changed |= menu.menu.hover.take().is_some();
-        }
-        changed |= self.editor_state.codegen.framework_hover.take().is_some();
-        changed |= self.editor_state.codegen.action_hover.take().is_some();
+        let changed = op_editor_ui::widgets::hover_clear_flow::clear_lower_overlay_hover(
+            &mut self.editor_state,
+            clear_chat_model_picker,
+            true,
+            false,
+        );
         if changed {
             self.mark_dirty();
         }
@@ -281,10 +172,9 @@ impl WidgetHostNative {
     }
 
     pub(in crate::widget_host) fn clear_layer_panel_hover(&mut self) -> bool {
-        let ui = &mut self.editor_state.editor_ui;
-        let cleared_layer = ui.hovered_layer_id.take().is_some();
-        let cleared_page = ui.hovered_page_index.take().is_some();
-        let changed = cleared_layer || cleared_page;
+        let changed = op_editor_ui::widgets::hover_clear_flow::clear_layer_panel_hover(
+            &mut self.editor_state,
+        );
         if changed {
             self.mark_dirty();
         }
@@ -301,91 +191,36 @@ impl WidgetHostNative {
         y: f32,
         over_topmost: bool,
     ) -> bool {
-        use op_editor_ui::{Point2D, Rect};
+        use op_editor_ui::Point2D;
         if over_topmost
             && !self.over_dropdown_overlay(x, y, self.last_viewport_w, self.last_viewport_h)
         {
             return false;
         }
+        let point = Point2D::new(x, y);
         if self.editor_state.editor_ui.file_menu_open {
-            use op_editor_ui::widgets::file_menu::FileMenu;
-            use op_editor_ui::widgets::top_bar::TopBar;
             self.refresh_layout_scene();
-            let top_bar_rect = Rect {
-                origin: Point2D::new(0.0, 0.0),
-                size: Point2D::new(self.last_viewport_w, op_editor_ui::widgets::TOP_BAR_HEIGHT),
-            };
-            let anchor =
-                TopBar::file_menu_rect(top_bar_rect, self.editor_state.editor_ui.window_fullscreen);
+            let top_bar_rect = overlay_geometry::top_bar_rect(self.last_viewport_w);
+            let anchor = op_editor_ui::widgets::TopBar::file_menu_rect(
+                top_bar_rect,
+                self.editor_state.editor_ui.window_fullscreen,
+            );
             let now_secs = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_secs())
                 .unwrap_or(0);
-            let menu = FileMenu::from_editor_ui(&self.editor_state.editor_ui, now_secs);
-            let panel = menu.rect_at(anchor);
-            let new_hover = menu.hovered_at(panel, Point2D::new(x, y));
-            if new_hover != self.editor_state.editor_ui.file_menu.hover {
-                self.editor_state.editor_ui.file_menu.hover = new_hover;
-                self.mark_dirty();
-                return true;
-            }
-        }
-        if self.editor_state.editor_ui.export_quick_menu_open {
-            use op_editor_ui::widgets::ExportQuickMenu;
-            self.refresh_layout_scene();
-            let panel = self.export_quick_menu_rect(self.last_viewport_w);
-            let menu = ExportQuickMenu::for_editor_ui(&self.editor_state.editor_ui);
-            let new_hover = menu.hovered_at(panel, Point2D::new(x, y));
-            if new_hover != self.editor_state.editor_ui.export_quick_menu_hover {
-                self.editor_state.editor_ui.export_quick_menu_hover = new_hover;
-                self.mark_dirty();
-                return true;
-            }
-        }
-        if self.editor_state.editor_ui.import_menu_open {
-            use op_editor_ui::widgets::ImportMenu;
-            self.refresh_layout_scene();
-            let (anchor, viewport) =
-                self.import_menu_anchor(self.last_viewport_w, self.last_viewport_h);
-            let menu = ImportMenu::for_editor_ui(&self.editor_state.editor_ui);
-            let new_hover = match menu.hit(anchor, viewport, Point2D::new(x, y)) {
-                op_editor_ui::widgets::import_menu::SelectHit::Row(idx) => Some(idx),
-                op_editor_ui::widgets::import_menu::SelectHit::Inside
-                | op_editor_ui::widgets::import_menu::SelectHit::Outside => None,
-            };
-            if new_hover != self.editor_state.editor_ui.import_menu.hover {
-                self.editor_state.editor_ui.import_menu.hover = new_hover;
-                self.mark_dirty();
-                return true;
-            }
-        }
-        if self.editor_state.editor_ui.locale_picker.open
-            && op_editor_ui::widgets::locale_picker::update_locale_picker_hover(
+            if op_editor_ui::widgets::overlay_hover_flow::update_file_menu_hover(
                 &mut self.editor_state,
-                self.last_viewport_w,
-                Point2D::new(x, y),
-            )
-        {
-            self.mark_dirty();
-            return true;
-        }
-        if self.editor_state.editor_ui.shape_picker.open {
-            use op_editor_ui::widgets::shape_picker::ShapePicker;
-            self.refresh_layout_scene();
-            let panel = self.shape_picker_rect(self.last_viewport_w, self.last_viewport_h);
-            let picker = ShapePicker::for_editor_ui(&self.editor_state.editor_ui);
-            let new_hover = match picker.hit_popup(panel, Point2D::new(x, y)) {
-                op_editor_ui::widgets::shape_picker::SelectHit::Row(idx) => Some(idx),
-                op_editor_ui::widgets::shape_picker::SelectHit::Inside
-                | op_editor_ui::widgets::shape_picker::SelectHit::Outside => None,
-            };
-            if new_hover != self.editor_state.editor_ui.shape_picker.hover {
-                self.editor_state.editor_ui.shape_picker.hover = new_hover;
+                anchor,
+                point,
+                now_secs,
+            ) {
                 self.mark_dirty();
                 return true;
             }
         }
-        false
+        use op_editor_ui::widgets::host_scroll_slides_bridge::OverlayPickerHostExt;
+        self.update_shared_dropdown_hovers(point, self.last_viewport_w, self.last_viewport_h)
     }
 
     /// Update the Export-section select-popup row hover from the
@@ -399,19 +234,16 @@ impl WidgetHostNative {
         viewport_h: f32,
         panel: Option<&op_editor_ui::widgets::PropertyPanel>,
     ) -> bool {
-        use op_editor_ui::Point2D;
-        if !self.editor_state.editor_ui.export_scale_picker_open
-            && !self.editor_state.editor_ui.export_format_picker_open
-        {
-            return false;
-        }
         let Some(panel) = panel else {
             return false;
         };
         let property_rect = self.property_rect(viewport_w, viewport_h);
-        let new_hover = panel.export_picker_row_at(property_rect, Point2D::new(x, y));
-        if new_hover != self.editor_state.editor_ui.export_picker_hover {
-            self.editor_state.editor_ui.export_picker_hover = new_hover;
+        if op_editor_ui::widgets::overlay_hover_flow::update_export_picker_hover(
+            &mut self.editor_state,
+            panel,
+            property_rect,
+            Point2D::new(x, y),
+        ) {
             self.mark_dirty();
             true
         } else {
@@ -430,17 +262,16 @@ impl WidgetHostNative {
         viewport_h: f32,
         panel: Option<&op_editor_ui::widgets::PropertyPanel>,
     ) -> bool {
-        use op_editor_ui::Point2D;
-        if !self.editor_state.editor_ui.effect_add_picker_open {
-            return false;
-        }
         let Some(panel) = panel else {
             return false;
         };
         let property_rect = self.property_rect(viewport_w, viewport_h);
-        let new_hover = panel.effect_add_menu_row_at(property_rect, Point2D::new(x, y));
-        if new_hover != self.editor_state.editor_ui.effect_add_menu_hover {
-            self.editor_state.editor_ui.effect_add_menu_hover = new_hover;
+        if op_editor_ui::widgets::overlay_hover_flow::update_effect_add_menu_hover(
+            &mut self.editor_state,
+            panel,
+            property_rect,
+            Point2D::new(x, y),
+        ) {
             self.mark_dirty();
             true
         } else {
@@ -572,6 +403,11 @@ impl WidgetHostNative {
         self.node_drag.is_some()
     }
 
+    /// True while a middle-button / space-drag canvas pan is in flight.
+    pub fn is_panning_canvas(&self) -> bool {
+        self.drag.is_some()
+    }
+
     /// Canvas region (logical px, viewport-relative). The math is
     /// single-sourced with the web host — see the coordinate invariant in
     /// `op_editor_ui::widgets::host_canvas_geometry`.
@@ -595,23 +431,6 @@ impl WidgetHostNative {
             return None;
         }
         canvas_geometry::status_bar_rect(&self.editor_state, viewport_w, viewport_h)
-    }
-
-    /// Step the canvas zoom from a StatusBar `[-]` / `[+]` click,
-    /// anchored at the canvas-region centre so the visible content
-    /// scales in place. `zoom_in` picks the sign; the magnitude maps
-    /// to ≈ ±20 % per click through `Viewport::zoom_at`.
-    /// Step the canvas zoom from a StatusBar `[-]` / `[+]` click.
-    /// Shared with the web host — see
-    /// `op_editor_ui::widgets::host_overlay_geometry::status_bar_zoom`.
-    pub(in crate::widget_host) fn status_bar_zoom(
-        &mut self,
-        zoom_in: bool,
-        viewport_w: f32,
-        viewport_h: f32,
-    ) {
-        overlay_geometry::status_bar_zoom(&mut self.editor_state, zoom_in, viewport_w, viewport_h);
-        self.mark_dirty();
     }
 
     /// Zoom + pan so the active page's content is framed within the
@@ -638,14 +457,7 @@ impl WidgetHostNative {
         viewport_w: f32,
         viewport_h: f32,
     ) -> Option<(String, usize, super::AnchorDragTarget)> {
-        canvas_geometry::path_anchor_hit(
-            &self.editor_state,
-            &self.layout_scene,
-            x,
-            y,
-            viewport_w,
-            viewport_h,
-        )
+        self.path_anchor_hit_shared(x, y, viewport_w, viewport_h)
     }
 
     /// When a single Ellipse is selected with the Select tool,

@@ -12,7 +12,8 @@
 
 use super::press_ctx::PressCtx;
 use super::{PanelResize, PanelResizeKind, WidgetHostNative};
-use op_editor_ui::widgets::press_flow::{self, TopBarPress};
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_surface_bridge::{EditorHostSurfaceExt, SlideshowHostExt};
 use op_editor_ui::widgets::{TopBar, TopBarHit, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
@@ -49,25 +50,9 @@ impl WidgetHostNative {
         // StatusBar controls — Search frames content, `[-]` / `[+]`
         // step the zoom. The bar paints above the canvas / toolbar but below
         // the late PropertyPanel overlay pass.
-        if let Some(r) = self.status_bar_rect(viewport_width, viewport_height) {
-            use op_editor_core::StatusBarButton;
-            let bar = op_editor_ui::widgets::StatusBar::for_editor(&self.editor_state);
-            if let Some(btn) = bar.control_at(r, Point2D::new(x, y)) {
-                self.editor_state.editor_ui.pressed_button =
-                    Some(op_editor_core::ButtonPressTarget::StatusBar(btn));
-                match btn {
-                    StatusBarButton::Search => self.zoom_to_fit(viewport_width, viewport_height),
-                    StatusBarButton::ZoomOut => {
-                        self.status_bar_zoom(false, viewport_width, viewport_height)
-                    }
-                    StatusBarButton::ZoomIn => {
-                        self.status_bar_zoom(true, viewport_width, viewport_height)
-                    }
-                    StatusBarButton::Timeline => self.editor_state.toggle_motion_timeline(),
-                }
-                self.mark_dirty();
-                return Some(true);
-            }
+        let status_rect = self.status_bar_rect(viewport_width, viewport_height);
+        if self.press_status_bar_shared(status_rect, x, y, viewport_width, viewport_height) {
+            return Some(true);
         }
 
         // 0z. Panel-resize gutter — ±4 px from rail edges. The gutter is
@@ -175,38 +160,17 @@ impl WidgetHostNative {
                 self.release_property_keyboard_owner();
             }
             self.close_image_popovers_for_higher_overlay();
-            // A TopBar destination replaces the collaboration Join caret.
-            // Clear even stale focus so reopening Join cannot resurrect it.
-            self.editor_state.editor_ui.blur_collab_join_input();
-            let pressed = op_editor_ui::widgets::editor_state_ext::topbar_button_hover(hit);
-            self.editor_state.editor_ui.pressed_button =
-                Some(op_editor_core::ButtonPressTarget::TopBar(pressed));
-            // Arms whose behaviour is identical on both hosts live in
-            // the shared flow; only the platform ones fall through.
-            match press_flow::apply_shared_top_bar_hit(&mut self.editor_state, hit, self.now_ms) {
-                TopBarPress::Handled => {
-                    self.mark_dirty();
+            use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+            let hit = match self.try_route_top_bar_press_shared(hit) {
+                Ok(toggled_file_menu) => {
+                    if toggled_file_menu {
+                        self.clear_layer_panel_hover();
+                    }
                     return Some(true);
                 }
-                TopBarPress::FileMenuToggled => {
-                    self.clear_layer_panel_hover();
-                    self.mark_dirty();
-                    return Some(true);
-                }
-                TopBarPress::Platform => {}
-            }
+                Err(platform_hit) => platform_hit,
+            };
             match hit {
-                // Handled by the shared flow above.
-                TopBarHit::ToggleSidebar
-                | TopBarHit::ToggleTheme
-                | TopBarHit::ToggleLocale
-                | TopBarHit::OpenAgentSettings
-                | TopBarHit::Collaboration
-                | TopBarHit::ToggleFileMenu
-                | TopBarHit::OpenExportMenu
-                | TopBarHit::OpenAssetCenter
-                | TopBarHit::OpenImportMenu
-                | TopBarHit::Home => return Some(true),
                 TopBarHit::ToggleFullscreen => {
                     // The widget host doesn't own the winit window — raise
                     // an intent the desktop runner consumes next frame.
@@ -260,6 +224,7 @@ impl WidgetHostNative {
                     }
                     return Some(true);
                 }
+                _ => return Some(true),
             }
         }
         if (top_bar_rect).contains(Point2D::new(x, y)) {

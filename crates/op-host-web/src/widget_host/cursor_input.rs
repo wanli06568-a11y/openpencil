@@ -6,6 +6,10 @@
 //! host's `widget_host/input.rs` split).
 
 use op_editor_ui::widgets::cursor_hover_flow as hover_flow;
+use op_editor_ui::widgets::host_dispatch_bridge::ImagePanelHostExt;
+use op_editor_ui::widgets::host_dispatch_bridge::PenHostExt;
+use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
+use op_editor_ui::widgets::host_surface_bridge::ImageCropHostExt;
 use op_editor_ui::widgets::{PropertyPanel, TOP_BAR_HEIGHT};
 use op_editor_ui::{Point2D, Rect};
 
@@ -37,7 +41,7 @@ impl WidgetHost {
         // Comment popover button wash — non-consuming (native parity).
         self.hover_comment_popover(x, y);
         // Route canvas moves to preview when preview mode is active
-        #[cfg(feature = "canvaskit")]
+        #[cfg(feature = "web")]
         if self.editor_state.editor_ui.preview.mode && self.preview.is_some() {
             // Chrome hover first: both switchers maintain their own hover so
             // release can confirm the pointer never left the armed segment.
@@ -78,23 +82,8 @@ impl WidgetHost {
         // Property dropdowns are handled by the overlay dispatcher before the
         // base right-rail hover pass. Cache the construction attempt (including
         // a `None` result) so this cursor event never rebuilds the same panel.
-        let property_dropdown_open = self.editor_state.editor_ui.fill_type_picker.open
-            || self.editor_state.editor_ui.effect_add_picker_open
-            || self.editor_state.editor_ui.export_scale_picker_open
-            || self.editor_state.editor_ui.export_format_picker_open
-            || self.editor_state.editor_ui.interaction_menu_open
-            || self.editor_state.editor_ui.padding_mode_popover_open
-            || self.editor_state.editor_ui.stroke_mode_popover_open
-            || self.editor_state.editor_ui.font_weight_picker_open
-            || self.editor_state.editor_ui.font_picker.open
-            || self
-                .editor_state
-                .editor_ui
-                .property_color_variable_picker_open
-                .is_some()
-            || self.editor_state.editor_ui.image_fill_popover_open
-            || self.editor_state.editor_ui.image_panel.search_open
-            || self.editor_state.editor_ui.image_panel.generate_open;
+        let property_dropdown_open =
+            op_editor_ui::widgets::host_input_flow::any_property_popover_open(&self.editor_state);
         let mut property_panel_probe =
             property_dropdown_open.then(|| PropertyPanel::for_selection(&self.editor_state));
         // Floating-overlay drags + hovers (colour picker, Design-MD /
@@ -756,17 +745,9 @@ impl WidgetHost {
             && matches!(self.editor_state.tool, op_editor_core::Tool::Select)
             && self.over_canvas(x, y, self.last_viewport_w, self.last_viewport_h);
         let new_canvas_hover = if hover_eligible {
-            let (cx0, cy0, cw, ch) = self.canvas_region(self.last_viewport_w, self.last_viewport_h);
-            let canvas_rect = Rect {
-                origin: Point2D::new(cx0, cy0),
-                size: Point2D::new(cw, ch),
-            };
-            hover_flow::canvas_hover_target(
-                &self.editor_state,
-                &self.layout_scene,
-                canvas_rect,
-                Point2D::new(x, y),
-            )
+            use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
+            let region = self.canvas_region(self.last_viewport_w, self.last_viewport_h);
+            self.canvas_hover_target_at_shared(x, y, region)
         } else {
             None
         };
