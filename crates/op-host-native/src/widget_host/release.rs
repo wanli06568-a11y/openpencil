@@ -38,6 +38,14 @@ impl WidgetHostNative {
     }
 
     fn apply_release_with_viewport_inner(&mut self, viewport_w: f32, viewport_h: f32) -> bool {
+        self.editor_state.editor_ui.hint_pointer_down = false;
+        if op_editor_ui::widgets::canvas_prototype_connections::release(
+            &mut self.editor_state,
+            &self.layout_scene,
+        ) {
+            self.mark_dirty();
+            return true;
+        }
         if let Some(consumed) = self.try_release_kit_primary() {
             return consumed;
         }
@@ -95,10 +103,21 @@ impl WidgetHostNative {
         if self.panel_resize.take().is_some() {
             return true;
         }
+        if op_editor_ui::widgets::layer_split_flow::release(&mut self.editor_state) {
+            self.mark_dirty();
+            return true;
+        }
         if self.release_motion_timeline() {
             return true;
         }
-        if self.variables_resize.take().is_some() {
+        if self
+            .editor_state
+            .editor_ui
+            .variables_column_drag
+            .take()
+            .is_some()
+            || self.variables_resize.take().is_some()
+        {
             return true;
         }
         if self.chat_resize.take().is_some() {
@@ -217,6 +236,14 @@ impl WidgetHostNative {
     }
 
     pub fn apply_release(&mut self) -> bool {
+        self.editor_state.editor_ui.hint_pointer_down = false;
+        if op_editor_ui::widgets::canvas_prototype_connections::release(
+            &mut self.editor_state,
+            &self.layout_scene,
+        ) {
+            self.mark_dirty();
+            return true;
+        }
         if let Some(consumed) = self.release_agent_settings_touch_gesture() {
             let pressed_released = self.release_pressed_feedback();
             return consumed || pressed_released;
@@ -239,10 +266,21 @@ impl WidgetHostNative {
         if self.panel_resize.take().is_some() {
             return true;
         }
+        if op_editor_ui::widgets::layer_split_flow::release(&mut self.editor_state) {
+            self.mark_dirty();
+            return true;
+        }
         if self.release_motion_timeline() {
             return true;
         }
-        if self.variables_resize.take().is_some() {
+        if self
+            .editor_state
+            .editor_ui
+            .variables_column_drag
+            .take()
+            .is_some()
+            || self.variables_resize.take().is_some()
+        {
             return true;
         }
         if self.chat_resize.take().is_some() {

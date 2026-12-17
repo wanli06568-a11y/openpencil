@@ -52,11 +52,15 @@ mod layer_panel_hit;
 mod layer_panel_label_tests;
 mod layer_panel_metrics;
 mod layer_panel_paint;
+mod layer_panel_split;
 #[cfg(test)]
 mod layer_panel_tests;
 #[cfg(test)]
 mod layer_panel_touch_tests;
 mod layer_panel_walkers;
+pub mod layer_split_flow;
+#[cfg(test)]
+mod layer_split_tests;
 pub mod path_anchor_context_menu;
 pub mod prompt_center_panel;
 pub use home_surface::{home_enter, HomeEnterBlock, HomeLayout, HomeSurface, HOME_TOPBAR_H};
@@ -212,6 +216,7 @@ pub mod canvas_overlay_transform;
 pub mod canvas_paint_scene;
 pub mod canvas_pan_layer;
 mod canvas_path_overlay;
+pub mod canvas_prototype_connections;
 mod canvas_selection_overlay;
 pub mod canvas_text_edit;
 mod canvas_text_kinsoku;
@@ -398,6 +403,7 @@ pub mod comment_popover;
 pub mod component_browser_flow;
 mod component_browser_kits;
 pub mod component_browser_panel;
+pub mod control_tooltip;
 pub mod deck_boards;
 pub(crate) mod design_md_line_cache;
 pub mod design_md_markdown;

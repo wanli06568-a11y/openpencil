@@ -156,6 +156,8 @@ impl DesktopApp {
             pending_initial_blank_frame_fit: fit_blank_frame,
             cursor_x: 0.0,
             cursor_y: 0.0,
+            #[cfg(target_os = "windows")]
+            title_bar_press: None,
             dpi: 1.0,
             ime_window_sync: ime_window::ImeWindowSync::default(),
             zoom_modifier: false,
@@ -168,6 +170,8 @@ impl DesktopApp {
             last_painted_page: None,
             clock_start: Instant::now(),
             rotate_cursor: None,
+            #[cfg(target_os = "windows")]
+            pan_cursors: [None, None],
             current_path: None,
             save_session: save_session::SaveSession::new(),
             collab_fork_saves: Vec::new(),

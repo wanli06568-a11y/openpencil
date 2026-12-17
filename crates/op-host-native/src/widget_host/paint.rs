@@ -360,6 +360,7 @@ impl WidgetHostNative {
             let status = StatusBar::for_editor(&self.editor_state);
             let mut cx = PaintCx { backend: frame };
             status.paint(&mut cx, status_rect);
+            status.paint_connection_hint(&mut cx, &self.editor_state, status_rect, self.now_ms);
         }
 
         if workspace_visible {
@@ -589,6 +590,12 @@ impl WidgetHostNative {
         }
 
         self.paint_floating_panels(frame, viewport_width, viewport_height);
+        op_editor_ui::widgets::control_tooltip::paint(
+            &mut PaintCx { backend: frame },
+            &self.editor_state.editor_ui,
+            Point2D::new(viewport_width, viewport_height),
+            self.now_ms,
+        );
 
         if self.editor_state.editor_ui.file_drop_active {
             let drop_rect =

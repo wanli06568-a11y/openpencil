@@ -9,7 +9,9 @@ use super::cursor_move_ctx::CursorMoveCtx;
 use super::WidgetHostNative;
 use op_editor_core::codegen::CodeSelection;
 use op_editor_ui::widgets::host_surface_bridge::EditorHostSurfaceExt;
-use op_editor_ui::widgets::{motion_timeline_flow, AIChatHit, AIChatPlaceholder, PropertyPanel};
+use op_editor_ui::widgets::{
+    layer_split_flow, motion_timeline_flow, AIChatHit, AIChatPlaceholder, PropertyPanel,
+};
 use op_editor_ui::{Point2D, Rect};
 
 /// Minimum cursor travel (logical px) from the node-drag press point
@@ -399,6 +401,35 @@ impl WidgetHostNative {
     }
 
     fn apply_cursor_move_inner(&mut self, x: f32, y: f32) -> bool {
+        let changed = self.route_cursor_move(x, y);
+        let flow_changed = op_editor_ui::widgets::canvas_prototype_connections::tooltip::update(
+            &mut self.editor_state,
+            &self.layout_scene,
+            op_editor_ui::Point2D::new(self.last_viewport_w, self.last_viewport_h),
+            op_editor_ui::Point2D::new(x, y),
+            self.now_ms,
+        );
+        let git = self.git_panel_rect(self.last_viewport_w, self.last_viewport_h);
+        op_editor_ui::widgets::control_tooltip::update(
+            &mut self.editor_state,
+            op_editor_ui::Point2D::new(x, y),
+            op_editor_ui::Point2D::new(self.last_viewport_w, self.last_viewport_h),
+            git,
+            self.layer_panel_owner,
+            self.now_ms,
+        ) || flow_changed
+            || changed
+    }
+
+    fn route_cursor_move(&mut self, x: f32, y: f32) -> bool {
+        if op_editor_ui::widgets::canvas_prototype_connections::move_drag(
+            &mut self.editor_state,
+            x,
+            y,
+        ) {
+            self.mark_dirty();
+            return true;
+        }
         if let Some(changed) = self.update_agent_settings_touch_gesture(x, y) {
             return changed;
         }
@@ -473,6 +504,12 @@ impl WidgetHostNative {
         // claim the move (see `cursor_move_panel_resize_tier`).
         if let Some(consumed) = self.cursor_move_panel_resize_tier(x) {
             return consumed;
+        }
+        // The LayerPanel divider drag travels back over the rail's rows
+        // the same way, so it captures the pointer just as early.
+        if layer_split_flow::drag(&mut self.editor_state, point) {
+            self.mark_dirty();
+            return true;
         }
         // Tier 3b — a motion timeline drag holds the pointer until release;
         // Alt turns snapping off.

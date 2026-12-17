@@ -623,6 +623,8 @@ impl EditorUiState {
         self.last_revealed_layer_anchor = None;
         self.last_layer_click = None;
         self.last_canvas_click = None;
+        // A new deck: its slides have not been clicked yet.
+        self.slides_panel.release_arrow_keys();
         self.entered_container = None;
         self.active_guides.clear();
         self.padding_edit_mode = None;
@@ -647,6 +649,8 @@ impl EditorUiState {
         self.variables_search.clear();
         self.variables_search_focus = false;
         self.variables_scroll.offset = 0.0;
+        self.variables_scroll_x = 0.0;
+        self.variables_column_drag = None;
         self.variables_row_menu = None;
         self.design_md_panel.scroll.offset = 0.0;
         self.design_md_panel.generating = false;

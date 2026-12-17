@@ -29,6 +29,12 @@ impl WidgetHost {
     /// Right-click handler — opens the LayerPanel context menu on
     /// a layer or page row.
     pub fn apply_right_press(&mut self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> bool {
+        self.editor_state.editor_ui.control_hint = None;
+        // Same as native: a right-click hands Up / Down back too.
+        self.editor_state
+            .editor_ui
+            .slides_panel
+            .release_arrow_keys();
         self.commit_variable_row_focus_if_any();
         self.close_image_popovers_for_higher_overlay();
         if self.over_topmost_panel(x, y, viewport_w, viewport_h) {
@@ -134,6 +140,8 @@ impl WidgetHost {
         viewport_width: f32,
         viewport_height: f32,
     ) -> bool {
+        self.editor_state.editor_ui.control_hint = None;
+        self.editor_state.editor_ui.hint_pointer_down = true;
         // Cache the viewport dims so `apply_cursor_move(x, y)` (no
         // viewport params in signature) can rebuild the canvas region
         // for the floating align toolbar's hover sync. Mirrors the
@@ -142,6 +150,11 @@ impl WidgetHost {
         self.last_viewport_h = viewport_height;
         self.last_cursor_x = x;
         self.last_cursor_y = y;
+        // Same as native: any press hands Up / Down back to the selection.
+        self.editor_state
+            .editor_ui
+            .slides_panel
+            .release_arrow_keys();
         if let Some(consumed) =
             self.try_press_web_kit_primary(x, y, viewport_width, viewport_height)
         {
