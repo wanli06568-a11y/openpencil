@@ -1,5 +1,5 @@
 #!/bin/sh
-# Wrap the built desktop binary in `OpenPencil.app` and code-sign it
+# Wrap the built desktop binary in `OP Studio.app` and code-sign it
 # with the project's Developer ID so it carries the SAME signing
 # identity as the shipped TS app (`dev.openpencil.app`, Team
 # CYHUA8SZF6).
@@ -14,7 +14,7 @@
 #
 # Usage: tools/bundle-macos.sh   (after `cargo build -p op-host-desktop --release`)
 # Then launch via LaunchServices so the app is its own TCC responsible
-# process:   open target/release/OpenPencil.app
+# process:   open target/release/OP Studio.app
 #
 # Signing identity is configurable:
 #   OPENPENCIL_SIGN_ID="Developer ID Application: ... (TEAMID)"  (default below)
@@ -40,7 +40,7 @@ fi
 BIN="$ROOT/target/release/openpencil-desktop"
 ICON="$ROOT/crates/op-host-desktop/assets/icon.icns"
 ENTITLEMENTS="$ROOT/crates/op-host-desktop/entitlements.plist"
-APP="$ROOT/target/release/OpenPencil.app"
+APP="$ROOT/target/release/OP Studio.app"
 
 # Match the TS app exactly so the two share one TCC designated requirement.
 BUNDLE_ID="dev.openpencil.app"
@@ -62,8 +62,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>OpenPencil</string>
-  <key>CFBundleDisplayName</key><string>OpenPencil</string>
+  <key>CFBundleName</key><string>OP Studio</string>
+  <key>CFBundleDisplayName</key><string>OP Studio</string>
   <key>CFBundleExecutable</key><string>openpencil-desktop</string>
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
   <key>CFBundleAllowMixedLocalizations</key><true/>

@@ -1,4 +1,4 @@
-# OpenPencil relay locator service
+# OP Studio relay locator service
 
 This directory packages the production `POST /v1/locator` control plane. It is
 separate from the blind WebSocket relay. The service verifies a current

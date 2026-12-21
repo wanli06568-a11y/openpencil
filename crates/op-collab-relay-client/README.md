@@ -1,6 +1,6 @@
 # op-collab-relay-client
 
-`op-collab-relay-client` is OpenPencil's open-source, native relay data-plane
+`op-collab-relay-client` is OP Studio's open-source, native relay data-plane
 client. It adapts the existing loopback TCP collaboration transport to a
 public WebSocket relay without terminating or inspecting the inner Noise
 session.

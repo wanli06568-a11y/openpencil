@@ -104,7 +104,7 @@ fn start_document_file_is_minimal_op_when_missing() {
     assert_eq!(
         std::fs::read_to_string(&path).expect("read document"),
         format!(
-            "{{\n  \"version\": \"{}\",\n  \"name\": \"OpenPencil CLI Session\",\n  \"children\": []\n}}\n",
+            "{{\n  \"version\": \"{}\",\n  \"name\": \"OP Studio CLI Session\",\n  \"children\": []\n}}\n",
             env!("CARGO_PKG_VERSION")
         )
     );

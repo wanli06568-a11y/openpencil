@@ -1,10 +1,10 @@
 # op-auth-bridge
 
-`op-auth-bridge` exposes OpenPencil's authentication bridge and collaboration
+`op-auth-bridge` exposes OP Studio's authentication bridge and collaboration
 ticket verification boundary.
 
 The Rust claim types, provider trait, JWKS cache, verifier, deterministic test
-fixture, and source-only fallback are public OpenPencil code licensed under the
+fixture, and source-only fallback are public OP Studio code licensed under the
 workspace [MIT License](../../LICENSE).
 
 Production authentication and ticket issuance are supplied by private security
@@ -18,7 +18,7 @@ Production input is a complete ten-target signed matrix covering desktop, iOS
 device and simulator, and Android arm64 and x86_64. Its signed
 `VERSION` and `openpencil_revision` values identify the artifact release and
 record its original public build context; neither value is a compatibility lock
-to the consuming OpenPencil checkout. Compatibility is instead gated by the
+to the consuming OP Studio checkout. Compatibility is instead gated by the
 signed ABI and runtime handshake.
 
 Private release CI rebuilds an immutable candidate for every supported target,

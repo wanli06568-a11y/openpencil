@@ -45,6 +45,9 @@ pub const DESIGN_TOOLS: &[(&str, &str)] = &[
     ("get_motion", "read"),
     ("apply_motion_preset", "create"),
     ("get_motion_frames", "read"),
+    ("create_3d_scene", "create"),
+    ("get_3d_scene", "read"),
+    ("update_3d_scene", "modify"),
     ("export_nodes", "create"),
     ("spawn_agents", "create"),
     ("ToolSearch", "read"),
@@ -535,6 +538,9 @@ fn tool_search_catalog() -> &'static [&'static str] {
 fn design_tool_registry(state: &EditorState, requested: &str) -> ToolRegistry {
     let mut r = ToolRegistry::default();
     match requested {
+        name if op_mcp::model3d::NAMES.contains(&name) => {
+            r.register(Box::new(op_mcp::model3d::snapshot(state, name).unwrap()))
+        }
         "get_editor_state" => r.register(Box::new(op_mcp::get_editor_state_snapshot(state))),
         "get_guidelines" => r.register(Box::new(op_mcp::get_guidelines_snapshot())),
         "get_style_guide_tags" => r.register(Box::new(op_mcp::get_style_guide_tags_snapshot())),

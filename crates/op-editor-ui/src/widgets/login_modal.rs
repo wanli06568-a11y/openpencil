@@ -591,7 +591,7 @@ mod tests {
         assert!(!paint
             .texts
             .iter()
-            .any(|text| text == "使用 OpenPencil 账户继续"));
+            .any(|text| text == "使用 OP Studio 账户继续"));
         assert!(paint.images.iter().any(|(_, image_id, byte_len)| {
             *image_id == BRAND_LOGO_IMAGE_ID && *byte_len == BRAND_LOGO_PNG.len()
         }));

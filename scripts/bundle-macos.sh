@@ -14,7 +14,7 @@
 # This script:
 #   1. Builds the release binary.
 #   2. Runs cargo-bundle.
-#   3. Renames the produced `.app` to `OpenPencil.app`.
+#   3. Renames the produced `.app` to `OP Studio.app`.
 #   4. Backfills the Info.plist with CFBundleName / CFBundleIdentifier
 #      / CFBundleIconFile / CFBundleShortVersionString /
 #      CFBundleDocumentTypes (with UTI binding) /
@@ -118,14 +118,14 @@ else
   OUT_DIR="$WS_ROOT/target/release/bundle/osx"
 fi
 RAW_APP="$OUT_DIR/op-host-desktop.app"
-APP="$OUT_DIR/OpenPencil.app"
+APP="$OUT_DIR/OP Studio.app"
 
 if [ ! -d "$RAW_APP" ]; then
   echo "error: cargo-bundle did not produce $RAW_APP" >&2
   exit 1
 fi
 
-echo "==> renaming to OpenPencil.app"
+echo "==> renaming to OP Studio.app"
 rm -rf "$APP"
 mv "$RAW_APP" "$APP"
 
@@ -133,8 +133,8 @@ PLIST="$APP/Contents/Info.plist"
 
 echo "==> patching Info.plist (name, identifier, icon, doc-types, UTI)"
 # Set known fields (Set is idempotent).
-/usr/libexec/PlistBuddy -c "Set :CFBundleName OpenPencil"                         "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName OpenPencil"                  "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleName 'OP Studio'"                         "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'OP Studio'"                  "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.zseven-w.openpencil"      "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION"         "$PLIST"
 
@@ -149,7 +149,7 @@ echo "==> patching Info.plist (name, identifier, icon, doc-types, UTI)"
 # Group 0: .op / .pen (canonical OpenPencil documents).
 /usr/libexec/PlistBuddy \
   -c "Add :CFBundleDocumentTypes:0 dict" \
-  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeName string 'OpenPencil Document'" \
+  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeName string 'OP Studio Document'" \
   -c "Add :CFBundleDocumentTypes:0:CFBundleTypeRole string Editor" \
   -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions array" \
   -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions:0 string op" \

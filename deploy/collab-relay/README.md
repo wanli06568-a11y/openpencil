@@ -1,4 +1,4 @@
-# OpenPencil collaboration relay
+# OP Studio collaboration relay
 
 The relay is an untrusted, blind WebSocket byte forwarder. TLS terminates at
 the edge and the Rust process listens on `127.0.0.1:8091` by default. The
@@ -109,7 +109,7 @@ stops answering, and `max_waiting_per_route` still bounds abuse.
 
 ### Mixed-fleet migration
 
-**No client change is required, and none is gated on.** Every OpenPencil relay
+**No client change is required, and none is gated on.** Every OP Studio relay
 client answers a WebSocket ping while it is reading — that is how tungstenite
 behaves — so an already-shipped client renews its lease without knowing the
 lease exists. Enabling the lease makes old clients *more* correct: their

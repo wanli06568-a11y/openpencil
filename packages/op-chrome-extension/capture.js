@@ -1,5 +1,5 @@
 /**
- * Capture pipeline: run the canonical OpenPencil DOM extractor in the active
+ * Capture pipeline: run the canonical OP Studio DOM extractor in the active
  * tab and pull its JSON back into the extension.
  *
  * The extractor (`vendor/snapshot-extractor.js`, a byte-for-byte copy of

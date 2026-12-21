@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>Le plugin DeepSeek Harness pour OpenPencil — prévisualisez, inspectez et modifiez de véritables documents <code>.op</code> directement dans une conversation.</strong><br />
+  <strong>Le plugin DeepSeek Harness pour OP Studio — prévisualisez, inspectez et modifiez de véritables documents <code>.op</code> directement dans une conversation.</strong><br />
   <sub>Aperçus multi-images exacts &bull; Canevas interactif &bull; Éditeur géré &bull; Outils de conception natifs pour agents</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil — aperçu multi-images et éditeur latéral" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio — aperçu multi-images et éditeur latéral" width="100%" />
 </p>
 <p align="center"><sub>Aperçus <code>.op</code> multi-images exacts avec un canevas interactif et l'espace de travail de l'éditeur géré</sub></p>
 
-## Pourquoi DSH OpenPencil
+## Pourquoi DSH OP Studio
 
-DSH OpenPencil connecte [DeepSeek Harness](https://github.com/deepseek-ai/DSH) à [OpenPencil](https://github.com/ZSeven-W/openpencil) afin qu'un agent pilote un véritable canevas de conception modifiable et interactif, au lieu de renvoyer une image générée.
+DSH OP Studio connecte [DeepSeek Harness](https://github.com/deepseek-ai/DSH) à [OP Studio](https://github.com/ZSeven-W/op-studio) afin qu'un agent pilote un véritable canevas de conception modifiable et interactif, au lieu de renvoyer une image générée.
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil connecte [DeepSeek Harness](https://github.com/deepseek-ai/DSH) �
 
 ### 🖼️ Aperçus multi-images exacts
 
-L'exportateur sans interface d'OpenPencil installé produit des aperçus fidèles à la conception : la première image de premier niveau en grand PNG sûr pour la relecture, plus une piste de vignettes défilant horizontalement, la sélection au clic et la navigation précédent/suivant pour les documents multi-images.
+L'exportateur sans interface d'OP Studio installé produit des aperçus fidèles à la conception : la première image de premier niveau en grand PNG sûr pour la relecture, plus une piste de vignettes défilant horizontalement, la sélection au clic et la navigation précédent/suivant pour les documents multi-images.
 
 </td>
 <td width="50%">
 
 ### 🗺️ Canevas interactif
 
-« Ouvrir le canevas interactif » monte paresseusement le SDK web en lecture seule d'OpenPencil avec déplacement, zoom et ajustement — inspectez n'importe quelle page, nœud imbriqué ou page inactive sans quitter la conversation.
+« Ouvrir le canevas interactif » monte paresseusement le SDK web en lecture seule d'OP Studio avec déplacement, zoom et ajustement — inspectez n'importe quelle page, nœud imbriqué ou page inactive sans quitter la conversation.
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ L'exportateur sans interface d'OpenPencil installé produit des aperçus fidèle
 
 ### ✏️ Éditeur géré
 
-Avec `editable: true`, l'action d'édition ouvre l'éditeur géré d'OpenPencil — sélection, calques, propriétés, outils de dessin, annuler/rétablir et sémantique d'enregistrement explicite — dans un espace de travail latéral droit redimensionnable, avec une option plein écran.
+Avec `editable: true`, l'action d'édition ouvre l'éditeur géré d'OP Studio — sélection, calques, propriétés, outils de dessin, annuler/rétablir et sémantique d'enregistrement explicite — dans un espace de travail latéral droit redimensionnable, avec une option plein écran.
 
 </td>
 <td width="50%">
 
 ### 🤖 Outils de conception natifs pour agents
 
-Cinq outils directs de canevas et six outils `openpencil_pipeline_*` permettent à l'agent de créer, inspecter, affiner, publier, modifier et lire un véritable canevas via les runtimes OpenPencil gérés.
+Cinq outils directs de canevas et six outils `openpencil_pipeline_*` permettent à l'agent de créer, inspecter, affiner, publier, modifier et lire un véritable canevas via les runtimes OP Studio gérés.
 
 </td>
 </tr>
@@ -135,7 +135,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> Le plugin OpenPencil est public et ne requiert aucun jeton npm. Si la pré-version DSH elle-même requiert une authentification auprès du registre, conservez cet identifiant dans une configuration npm au niveau utilisateur ou temporaire, hors du dépôt. Ce dépôt ne contient délibérément aucun identifiant de registre.
+> Le plugin OP Studio est public et ne requiert aucun jeton npm. Si la pré-version DSH elle-même requiert une authentification auprès du registre, conservez cet identifiant dans une configuration npm au niveau utilisateur ou temporaire, hors du dépôt. Ce dépôt ne contient délibérément aucun identifiant de registre.
 
 ## Outils de conception
 
@@ -171,33 +171,33 @@ Utilisez `openpencil_create` et `openpencil_edit` uniquement pour un canevas exi
 
 ## Ressources de la visionneuse web
 
-DSH ne sert que `client.js` pour un plugin client ; le SDK ESM d'OpenPencil et son WASM sont donc préparés comme des ressources explicites de même origine :
+DSH ne sert que `client.js` pour un plugin client ; le SDK ESM d'OP Studio et son WASM sont donc préparés comme des ressources explicites de même origine :
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-La commande de synchronisation utilise par défaut le monorepo OpenPencil englobant (`../..`), avec repli sur un dépôt voisin `../openpencil`. Remplacez-la avec `OPENPENCIL_ROOT` ou `--openpencil-root`. Un répertoire de ressources précompilées complet peut être sélectionné avec `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. La recherche au runtime peut être remplacée avec `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
+La commande de synchronisation utilise par défaut le monorepo OP Studio englobant (`../..`), avec repli sur un dépôt voisin `../openpencil`. Remplacez-la avec `OPENPENCIL_ROOT` ou `--openpencil-root`. Un répertoire de ressources précompilées complet peut être sélectionné avec `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. La recherche au runtime peut être remplacée avec `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
 
 Les ressources de la visionneuse sont chargées paresseusement uniquement après que l'utilisateur a ouvert le canevas. Si elles sont absentes ou invalides, l'aperçu PNG reste disponible et aucun bouton de canevas n'est proposé.
 
 ## Éditeur géré
 
-Les sessions modifiables utilisent l'hôte web géré d'OpenPencil — la même architecture que celle d'`op-vscode`. Le plugin ne démarre l'hôte qu'après une action utilisateur autorisée, conserve le jeton du démon en mémoire, valide la source et l'origine de l'iframe, et ferme le processus lorsque la session d'édition se termine. La surface de l'éditeur est sélectionnée progressivement : les détails natifs de l'outil lorsque l'hôte déclare ce point d'intégration, sinon l'espace de travail latéral droit du plugin, avec des contrôles de redimensionnement et de plein écran.
+Les sessions modifiables utilisent l'hôte web géré d'OP Studio — la même architecture que celle d'`op-vscode`. Le plugin ne démarre l'hôte qu'après une action utilisateur autorisée, conserve le jeton du démon en mémoire, valide la source et l'origine de l'iframe, et ferme le processus lorsque la session d'édition se termine. La surface de l'éditeur est sélectionnée progressivement : les détails natifs de l'outil lorsque l'hôte déclare ce point d'intégration, sinon l'espace de travail latéral droit du plugin, avec des contrôles de redimensionnement et de plein écran.
 
-Le démarrage utilise un listening handshake sûr avec les montages lents : les sondes de disponibilité ne commencent qu'après que l'hôte intégré a annoncé son adresse d'écoute. Aucune installation de bureau d'OpenPencil n'est requise.
+Le démarrage utilise un listening handshake sûr avec les montages lents : les sondes de disponibilité ne commencent qu'après que l'hôte intégré a annoncé son adresse d'écoute. Aucune installation de bureau d'OP Studio n'est requise.
 
-Les installations publiées prennent en charge six cibles natives : `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` et `win32-x64` ; les paquets Linux requièrent glibc. Le paquet racine sélectionne le paquet de plateforme adapté au système d'exploitation et au processeur au moyen d'`optionalDependencies` aux versions exactes (par exemple `@zseven-w/dsh-openpencil-darwin-arm64`). Ce paquet fournit `op-host-web-server` et le bundle web de l'éditeur sous la forme d'un même runtime cohérent. L'éditeur géré ne dépend donc ni de `/Applications/OpenPencil.app`, ni d'`openpencil-desktop` dans le `PATH`, ni d'un checkout des sources d'OpenPencil.
+Les installations publiées prennent en charge six cibles natives : `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` et `win32-x64` ; les paquets Linux requièrent glibc. Le paquet racine sélectionne le paquet de plateforme adapté au système d'exploitation et au processeur au moyen d'`optionalDependencies` aux versions exactes (par exemple `@zseven-w/dsh-openpencil-darwin-arm64`). Ce paquet fournit `op-host-web-server` et le bundle web de l'éditeur sous la forme d'un même runtime cohérent. L'éditeur géré ne dépend donc ni de `/Applications/OP Studio.app`, ni d'`openpencil-desktop` dans le `PATH`, ni d'un checkout des sources d'OP Studio.
 
 Si DSH recharge ou décharge le plugin alors que le canevas contient des modifications non enregistrées, l'hôte conserve un brouillon de récupération local opaque pendant sept jours au maximum. Rouvrir la même source demande confirmation avant de la restaurer dans le canevas actif ; la récupération n'écrase jamais le fichier `.op` tant que l'utilisateur n'a pas explicitement enregistré.
 
 Les paquets officiels des six plateformes reçoivent leurs points de terminaison bootstrap de collaboration Chine/Monde pendant le build de release protégé, qui valide les valeurs injectées avant publication. Un build local autonome dépourvu de cette injection peut remplacer le bootstrap avant de démarrer DSH avec `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap` ; la valeur doit utiliser `https` et exactement le chemin `/api/v1/collaboration/bootstrap`.
 
-La synchronisation du canevas entre appareils exige que le runtime natif PC/DSH et l'application mobile soient tous deux mis à jour vers la même ligne de publication OpenPencil contenant le correctif actuel de la file de collaboration. Associer une ancienne application mobile à un runtime PC plus récent peut encore afficher les curseurs distants sans recevoir les commits du canevas.
+La synchronisation du canevas entre appareils exige que le runtime natif PC/DSH et l'application mobile soient tous deux mis à jour vers la même ligne de publication OP Studio contenant le correctif actuel de la file de collaboration. Associer une ancienne application mobile à un runtime PC plus récent peut encore afficher les curseurs distants sans recevoir les commits du canevas.
 
 Pour développer depuis ce dépôt, construisez d'abord le bundle Web de l'éditeur, puis l'hôte natif, et préparez enfin ce runtime cohérent avant de lancer DSH.
 
-`pnpm run build:editor-web` exécute le gate de bundle WASM officiellement pris en charge par OpenPencil. Il nécessite Bash, Cargo/Rust avec la cible `wasm32-unknown-unknown`, la CLI `wasm-bindgen`, `wasm-opt` de Binaryen, Node.js et `gzip` ; le build en Rust pur ne nécessite pas EMSDK. Le build Web n'utilise pas les variables de build du bootstrap de collaboration. Avant `pnpm run build:editor-runtime`, définissez à la fois `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` et `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`. Elles sont utilisées uniquement par le build Cargo natif, qui échoue en mode fail closed si l'une manque. Une fois les deux builds réussis, préparez le runtime avec la dernière commande.
+`pnpm run build:editor-web` exécute le gate de bundle WASM officiellement pris en charge par OP Studio. Il nécessite Bash, Cargo/Rust avec la cible `wasm32-unknown-unknown`, la CLI `wasm-bindgen`, `wasm-opt` de Binaryen, Node.js et `gzip` ; le build en Rust pur ne nécessite pas EMSDK. Le build Web n'utilise pas les variables de build du bootstrap de collaboration. Avant `pnpm run build:editor-runtime`, définissez à la fois `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` et `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`. Elles sont utilisées uniquement par le build Cargo natif, qui échoue en mode fail closed si l'une manque. Une fois les deux builds réussis, préparez le runtime avec la dernière commande.
 
 ```sh
 pnpm run build:editor-web
@@ -244,10 +244,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -282,14 +282,14 @@ Ne validez jamais `.npmrc`, `NPM_TOKEN` ou des identifiants de registre copiés.
 
 ## Écosystème
 
-DSH OpenPencil est le plugin DeepSeek Harness pour **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — le premier outil de conception vectorielle open source et natif IA au monde — et fait partie de la famille **[ZSeven-W](https://github.com/ZSeven-W)** d'outils 100 % Rust et natifs IA.
+DSH OP Studio est le plugin DeepSeek Harness pour **[OP Studio](https://github.com/ZSeven-W/op-studio)** — le premier outil de conception vectorielle open source et natif IA au monde — et fait partie de la famille **[ZSeven-W](https://github.com/ZSeven-W)** d'outils 100 % Rust et natifs IA.
 
 | Projet | Présentation |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | L'outil de conception piloté par ce plugin — génération de canevas à partir d'une invite, équipes d'agents concurrentes, fichiers `.op` au design-as-code et serveur MCP intégré. Les aperçus exacts, le canevas interactif et l'éditeur géré présentés ici sont propulsés par OpenPencil lui-même. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Un runtime asynchrone 100 % Rust pour déployer des agents LLM — multi-fournisseur, capable d'utiliser des outils de bout en bout, permissions structurées, véritable MCP, zéro `unsafe`. Alimente le runtime d'agent intégré d'OpenPencil. |
-| **[jian](https://github.com/ZSeven-W/jian)** | Framework d'interface purement Rust sur GPU-Skia — widgets, disposition, événements et rechargement à chaud dans une seule pile. Le framework d'interface d'OpenPencil, et la source du moteur de rendu de secours de ce plugin. |
-| **[Zode](https://github.com/ZSeven-W/zode)** | Assistant de codage open source et natif IA pour votre terminal — lit votre code, exécute des commandes et pilote OpenPencil via MCP. |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | L'outil de conception piloté par ce plugin — génération de canevas à partir d'une invite, équipes d'agents concurrentes, fichiers `.op` au design-as-code et serveur MCP intégré. Les aperçus exacts, le canevas interactif et l'éditeur géré présentés ici sont propulsés par OP Studio lui-même. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Un runtime asynchrone 100 % Rust pour déployer des agents LLM — multi-fournisseur, capable d'utiliser des outils de bout en bout, permissions structurées, véritable MCP, zéro `unsafe`. Alimente le runtime d'agent intégré d'OP Studio. |
+| **[jian](https://github.com/ZSeven-W/jian)** | Framework d'interface purement Rust sur GPU-Skia — widgets, disposition, événements et rechargement à chaud dans une seule pile. Le framework d'interface d'OP Studio, et la source du moteur de rendu de secours de ce plugin. |
+| **[Zode](https://github.com/ZSeven-W/zode)** | Assistant de codage open source et natif IA pour votre terminal — lit votre code, exécute des commandes et pilote OP Studio via MCP. |
 | **[noema](https://github.com/ZSeven-W/noema)** | Système de mémoire local-first, non vectoriel, pour les agents de codage — une mémoire durable sous forme de fichiers inspectables, fonctionnant sur tous les runtimes. |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | Le plugin de compétence LLM qui apprend aux agents IA à concevoir avec `op` — un compagnon de ce plugin DSH. |
 
@@ -307,7 +307,7 @@ Les contributions sont les bienvenues ! Forkez et clonez, créez une branche, ex
 ## Communauté
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong> Rejoignez notre Discord</strong>
 </a>
 — Posez vos questions, partagez vos créations, proposez des fonctionnalités.

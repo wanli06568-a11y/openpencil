@@ -21,7 +21,7 @@ fn preflight_rejects_malformed_documents_and_accepts_a_valid_one() {
         .expect_err("binary archive must be rejected")
         .to_string();
     assert!(
-        err.contains("is not a valid OpenPencil document"),
+        err.contains("is not a valid OP Studio document"),
         "unexpected error text: {err}"
     );
 
@@ -33,7 +33,7 @@ fn preflight_rejects_malformed_documents_and_accepts_a_valid_one() {
         .expect_err("non-document text must be rejected")
         .to_string();
     assert!(
-        err.contains("is not a valid OpenPencil document"),
+        err.contains("is not a valid OP Studio document"),
         "unexpected error text: {err}"
     );
 

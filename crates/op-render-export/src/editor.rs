@@ -24,6 +24,7 @@ pub enum EditorExportScope {
     /// Use the format, scale, selection, and scenario currently configured on
     /// the editor state.
     Configured,
+    Glb,
     /// Export the clip selected in the motion section of the dialog.
     Motion(MotionExportRequest),
     /// Export only these slide boards as a PDF. The ids are a filter; output
@@ -42,6 +43,7 @@ pub struct ExportArtifact {
 /// Suggested portable name for `scope`.
 pub fn default_export_file_name(state: &EditorState, scope: &EditorExportScope) -> String {
     match scope {
+        EditorExportScope::Glb => op_editor_ui::glb_export::file_name(state),
         EditorExportScope::Configured => {
             op_editor_core::export_name::default_export_file_name(state)
         }
@@ -64,6 +66,12 @@ pub fn export_editor_state(
         EditorExportScope::DeckBoards(boards) => (
             "application/pdf",
             render_deck_pdf_boards_bytes(state, boards)?,
+        ),
+        EditorExportScope::Glb => (
+            op_editor_ui::glb_export::MIME,
+            op_editor_ui::glb_export::selected(state).map_err(|_| ExportError::Encode {
+                format: "GLB (select a visible 3D model)",
+            })?,
         ),
         EditorExportScope::Configured => render_configured(state)?,
         EditorExportScope::Motion(request) => render_motion(state, request)?,

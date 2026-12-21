@@ -101,14 +101,11 @@ impl super::WidgetHostNative {
     /// Hand the device frame's visible window to in-view motion triggers,
     /// which otherwise treat the whole grown page root as visible.
     fn sync_in_view_viewport(&mut self) {
-        let scroll_y = self.preview_scroll_y;
-        let changed = match self.preview.as_mut() {
-            Some(session) => {
-                session.sync_in_view_viewport(self.preview_device_frame.as_ref(), scroll_y)
-            }
-            None => false,
-        };
-        if changed {
+        if crate::preview::PreviewSession::sync_host_viewport(
+            self.preview.as_mut(),
+            self.preview_device_frame.as_ref(),
+            self.preview_scroll_y,
+        ) {
             self.mark_dirty();
         }
     }
@@ -262,48 +259,14 @@ impl super::WidgetHostNative {
             return;
         };
 
-        let active_mode_transition = self
-            .preview_mode_transition
+        let transition = self.preview_mode_transition.as_ref();
+        let interpolated = session.transition_frame(steady_frame, transition, self.now_ms);
+        let (device_frame, chrome_blend) = interpolated
             .as_ref()
-            .filter(|t| t.is_active(self.now_ms));
-        let interpolated;
-        let (device_frame, chrome_blend): (&DeviceFrame, f32) = match active_mode_transition {
-            Some(transition) => {
-                let root_rect = session
-                    .framed_root()
-                    .map(|(_, rect)| rect)
-                    .unwrap_or(steady_frame.frame);
-                interpolated = session.device_frame_geometry(
-                    steady_frame.kind,
-                    transition.canvas_rect_for_frame(self.now_ms),
-                    root_rect,
-                );
-                (&interpolated, transition.chrome_blend(self.now_ms))
-            }
-            None => (steady_frame, 1.0),
-        };
+            .map_or((steady_frame, 1.0), |(frame, blend)| (frame, *blend));
 
         let radius = frame_radius(device_frame.kind) * device_frame.fit;
-        // Line the bezel with the screen's OWN background (falling back
-        // to the host's canvas-surface tone) rather than a hardcoded
-        // white: the device silhouette is a fixed size (`frame_size`)
-        // that doesn't always match the screen's authored width, so a
-        // narrower design shows a thin strip of bezel on each side —
-        // this keeps that strip blending with the design instead of
-        // reading as a stray light seam against a dark theme.
-        let settled_bezel_fill = session
-            .framed_root_fill()
-            .unwrap_or(self.theme.canvas_surface);
-        // Blend toward the ALREADY-PAINTED canvas backdrop
-        // (`theme.canvas_surface`, filled by the caller before this
-        // runs) at the un-settled end of a Track M-1 merge — equivalent
-        // to true alpha blending since the backdrop underneath is a
-        // known solid colour.
-        let bezel_fill = op_editor_ui::widgets::host_scene_home_flow::lerp_preview_bezel_color(
-            self.theme.canvas_surface,
-            settled_bezel_fill,
-            chrome_blend,
-        );
+        let bezel_fill = session.bezel_fill(self.theme.canvas_surface, chrome_blend);
         frame_backend.fill_round_rect(device_frame.frame, radius, bezel_fill);
 
         if let Some((root_id, _)) = session.framed_root() {

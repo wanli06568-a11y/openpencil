@@ -61,15 +61,15 @@ use op_host_services::chat_runtime::{shared_runtime, BlockingRecvIter};
 /// TS error surfaced when ACP is used with the MCP server stopped —
 /// ported verbatim from `apps/web/server/api/ai/agent.ts:506-511`.
 const MCP_NOT_RUNNING_ERROR: &str = "MCP server is not running. Open Settings → MCP and click \
-     \"Start\" to enable ACP agents to access OpenPencil design tools.";
+     \"Start\" to enable ACP agents to access OP Studio design tools.";
 
 /// Dedicated ACP system prompt sent via `_meta.systemPrompt` —
 /// verbatim port of `apps/web/server/api/ai/agent.ts:529-574`
 /// (`acpSystemPrompt`). It overrides the agent's default so it drives
 /// the canvas through MCP tools instead of CLI/skill workflows.
-const ACP_SYSTEM_PROMPT: &str = r##"You are an AI design assistant integrated inside the OpenPencil vector design tool.
+const ACP_SYSTEM_PROMPT: &str = r##"You are an AI design assistant integrated inside the OP Studio vector design tool.
 The user sees a live canvas; your job is to produce polished, visually refined UI designs on it.
-You have direct access to OpenPencil's document via the "openpencil" MCP server.
+You have direct access to OP Studio's document via the "openpencil" MCP server.
 
 ## Tool Usage Rules
 - NEVER use Bash/Terminal to run `op` CLI commands. The CLI is not available here.

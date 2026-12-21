@@ -28,6 +28,77 @@ pub struct PinnedPaint {
 }
 
 impl PreviewSession {
+    /// Give a focused preview text field priority over the space-pan gesture.
+    pub fn space_pan_allowed(
+        preview: Option<&Self>,
+        state: &op_editor_core::EditorState,
+        editor_focused: impl FnOnce() -> bool,
+    ) -> bool {
+        match preview {
+            Some(session) => {
+                op_editor_ui::widgets::host_canvas_geometry::canvas_preview_active(state)
+                    && !session.text_input_focused()
+            }
+            None => !editor_focused(),
+        }
+    }
+
+    /// Keep playback aligned with the editor's current deck position.
+    pub fn sync_slide(
+        preview: Option<&mut Self>,
+        state: &op_editor_core::EditorState,
+        now_ms: u64,
+    ) {
+        if let (Some(session), Some(board)) = (
+            preview,
+            state
+                .preview_slideshow()
+                .and_then(|show| show.current_board()),
+        ) {
+            session.show_slide(board, now_ms);
+        }
+    }
+
+    /// Blend the screen background into the painted canvas as the bezel appears.
+    /// Matching the screen fill avoids seams on narrower authored screens.
+    pub fn bezel_fill(&self, canvas: Color, blend: f32) -> Color {
+        op_editor_ui::widgets::host_scene_home_flow::lerp_preview_bezel_color(
+            canvas,
+            self.framed_root_fill().unwrap_or(canvas),
+            blend,
+        )
+    }
+
+    /// Compute transient frame geometry without cloning the settled frame.
+    pub fn transition_frame(
+        &self,
+        steady: &DeviceFrame,
+        transition: Option<&crate::ModeTransition>,
+        now_ms: u64,
+    ) -> Option<(DeviceFrame, f32)> {
+        let transition = transition.filter(|t| t.is_active(now_ms))?;
+        let root = self
+            .framed_root()
+            .map(|(_, rect)| rect)
+            .unwrap_or(steady.frame);
+        let geometry =
+            self.device_frame_geometry(steady.kind, transition.canvas_rect_for_frame(now_ms), root);
+        Some((geometry, transition.chrome_blend(now_ms)))
+    }
+
+    /// Forward a keyboard event from either editor host to the live runtime.
+    pub fn dispatch_host_key(&mut self, key: &str, shift: bool) -> bool {
+        use jian_core::gesture::pointer::Modifiers;
+        self.dispatch_key(
+            key,
+            if shift {
+                Modifiers::SHIFT
+            } else {
+                Modifiers::empty()
+            },
+        )
+    }
+
     /// The root the device frame presents: schema id + scene-space rect.
     pub fn framed_root(&self) -> Option<(String, Rect)> {
         let page = self.scene.active_page()?;

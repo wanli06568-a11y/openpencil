@@ -378,9 +378,9 @@ impl DesktopApp {
             .and_then(|p| p.file_name())
             .map(|n| n.to_string_lossy().into_owned());
         let title = match (name, self.git_session.current_branch()) {
-            (Some(name), Some(branch)) => format!("{name} ({branch}) — OpenPencil"),
-            (Some(name), None) => format!("{name} — OpenPencil"),
-            (None, _) => "OpenPencil".to_string(),
+            (Some(name), Some(branch)) => format!("{name} ({branch}) — OP Studio"),
+            (Some(name), None) => format!("{name} — OP Studio"),
+            (None, _) => "OP Studio".to_string(),
         };
         window.set_title(&title);
     }

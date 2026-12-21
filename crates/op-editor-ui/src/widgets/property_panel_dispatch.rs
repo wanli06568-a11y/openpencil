@@ -91,7 +91,8 @@ pub struct PropertyActionContext<'a> {
 pub fn updates_document(action: &PropertyPanelAction) -> bool {
     matches!(
         action,
-        PropertyPanelAction::SetNodeBlendMode(_)
+        PropertyPanelAction::Model3d(_)
+            | PropertyPanelAction::SetNodeBlendMode(_)
             | PropertyPanelAction::SetNodeMaskType(_)
             | PropertyPanelAction::SetFillBlendMode { .. }
             | PropertyPanelAction::SetImageFillMode(_)
@@ -452,6 +453,10 @@ pub fn apply_property_action(
             crate::widgets::property_panel_generator::apply_generator_action(state, action);
             Handled
         }
+        A::Model3d(control) => {
+            state.change_selected_model_3d(*control);
+            Handled
+        }
         A::AddVideo => {
             let _ = state.add_selected_video();
             Handled
@@ -628,6 +633,23 @@ pub fn apply_property_action(
             }
             ui.export_format_picker_open = false;
             ui.export_picker_hover = None;
+            Handled
+        }
+        A::ToggleStageMaterial => {
+            state.editor_ui.stage.material_open = !state.editor_ui.stage.material_open;
+            Handled
+        }
+        A::ToggleStageShapes => {
+            state.editor_ui.stage.expanded_shapes = !state.editor_ui.stage.expanded_shapes;
+            Handled
+        }
+        A::OpenStage => {
+            state.editor_ui.stage.layout_for = op_editor_core::NodeId::NONE;
+            state.tool = op_editor_core::Tool::Select;
+            Handled
+        }
+        A::ExportGlb => {
+            state.editor_ui.pending_file_action = Some(op_editor_core::FileAction::ExportGlb);
             Handled
         }
         A::ExportImageNow => {

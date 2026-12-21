@@ -165,9 +165,17 @@ fn item_for(node: &PenNode, cx: &WalkCx<'_>, depth: usize) -> LayerItem {
 pub(super) fn walk(node: &PenNode, cx: &WalkCx<'_>, depth: usize, out: &mut Vec<LayerItem>) {
     let mut stack = vec![(node, depth)];
     while let Some((node, depth)) = stack.pop() {
-        let item = item_for(node, cx, depth);
+        let mut item = item_for(node, cx, depth);
         let collapsed = item.collapsed;
-        out.push(item);
+        if let Some(model) = op_editor_core::model3d::Model3d::read(node) {
+            item.has_children = true;
+            out.push(item.clone());
+            if !collapsed {
+                super::stage_layers::append(&item, &model, cx.ui, out);
+            }
+        } else {
+            out.push(item);
+        }
         if collapsed {
             continue;
         }
@@ -194,9 +202,17 @@ pub(super) fn walk_excluding(
         if node.base().id == excluded.as_str() {
             continue;
         }
-        let item = item_for(node, cx, depth);
+        let mut item = item_for(node, cx, depth);
         let collapsed = item.collapsed;
-        out.push(item);
+        if let Some(model) = op_editor_core::model3d::Model3d::read(node) {
+            item.has_children = true;
+            out.push(item.clone());
+            if !collapsed {
+                super::stage_layers::append(&item, &model, cx.ui, out);
+            }
+        } else {
+            out.push(item);
+        }
         if collapsed {
             continue;
         }
@@ -261,6 +277,14 @@ pub(super) fn kind_label(node: &PenNode) -> &'static str {
     match node {
         PenNode::Frame(_) => "Frame",
         PenNode::Group(_) => "Group",
+        PenNode::Rectangle(n)
+            if n.base
+                .explain
+                .as_deref()
+                .is_some_and(|v| v.starts_with(op_editor_core::model3d::PREFIX)) =>
+        {
+            "3D"
+        }
         PenNode::Rectangle(_) => "Rectangle",
         PenNode::Ellipse(_) => "Ellipse",
         PenNode::Line(_) => "Line",
@@ -291,6 +315,14 @@ pub(super) fn icon_for_node(node: &PenNode) -> Icon {
         PenNode::Ref(_) => Icon::Diamond,
         PenNode::Frame(_) => Icon::Hash,
         PenNode::Group(_) => Icon::Square,
+        PenNode::Rectangle(n)
+            if n.base
+                .explain
+                .as_deref()
+                .is_some_and(|v| v.starts_with(op_editor_core::model3d::PREFIX)) =>
+        {
+            Icon::Package
+        }
         PenNode::Rectangle(_) => Icon::Square,
         PenNode::Ellipse(_) => Icon::Circle,
         PenNode::Polygon(_) => Icon::Triangle,

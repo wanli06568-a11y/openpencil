@@ -1,15 +1,15 @@
 {
   "name": "openpencil-vscode",
-  "displayName": "OpenPencil",
-  "description": "OpenPencil design-as-code integration for VS Code: .op file editing, MCP configuration, AI skills, and code generation.",
+  "displayName": "OP Studio",
+  "description": "OP Studio design-as-code integration for VS Code: .op file editing, MCP configuration, AI skills, and code generation.",
   "version": "0.8.3",
   "publisher": "openpencil",
   "private": true,
   "license": "MIT",
   "icon": "icon.png",
-  "homepage": "https://github.com/ZSeven-W/openpencil",
+  "homepage": "https://github.com/ZSeven-W/op-studio",
   "bugs": {
-    "url": "https://github.com/ZSeven-W/openpencil/issues"
+    "url": "https://github.com/ZSeven-W/op-studio/issues"
   },
   "galleryBanner": {
     "color": "#1a1a1a",
@@ -44,7 +44,7 @@
     "customEditors": [
       {
         "viewType": "openpencil.penEditor",
-        "displayName": "OpenPencil",
+        "displayName": "OP Studio",
         "selector": [
           {
             "filenamePattern": "*.op"
@@ -59,34 +59,34 @@
     "commands": [
       {
         "command": "openpencil.configureMcp",
-        "title": "OpenPencil: Configure MCP"
+        "title": "OP Studio: Configure MCP"
       },
       {
         "command": "openpencil.removeMcp",
-        "title": "OpenPencil: Remove MCP"
+        "title": "OP Studio: Remove MCP"
       },
       {
         "command": "openpencil.installSkill",
-        "title": "OpenPencil: Install Skill"
+        "title": "OP Studio: Install Skill"
       },
       {
         "command": "openpencil.removeSkill",
-        "title": "OpenPencil: Remove Skill"
+        "title": "OP Studio: Remove Skill"
       },
       {
         "command": "openpencil.generateCode",
-        "title": "OpenPencil: Generate Code"
+        "title": "OP Studio: Generate Code"
       }
     ],
     "chatParticipants": [
       {
         "id": "openpencil.assistant",
         "name": "openpencil",
-        "description": "OpenPencil design assistant"
+        "description": "OP Studio design assistant"
       }
     ],
     "configuration": {
-      "title": "OpenPencil",
+      "title": "OP Studio",
       "properties": {
         "openpencil.dev.daemonPath": {
           "type": "string",
@@ -131,7 +131,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ZSeven-W/openpencil.git",
+    "url": "https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-vscode"
   }
 }

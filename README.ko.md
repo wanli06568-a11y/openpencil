@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>세계 최초의 오픈소스 AI 네이티브 벡터 디자인 툴.</strong><br />
+  <strong>AI로 벡터 그래픽, 프로토타입, 편집 가능한 3D 장면을 만드세요.</strong><br />
   <sub>동시 에이전트 팀 &bull; 디자인-애즈-코드 &bull; 내장 MCP 서버 &bull; 멀티 모델 인텔리전스</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — click to watch demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>이미지를 클릭하여 데모 영상 보기</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
-## OpenPencil을 선택하는 이유
+## OP Studio을 선택하는 이유
 
 <table>
 <tr>
@@ -112,7 +114,7 @@ Claude Code, Codex, OpenCode, Kiro 또는 Copilot CLI에 원클릭 설치. 터�
 
 ### 🧩 임베드 가능한 SDK
 
-`op-web-sdk`(vanilla) + `op-web-sdk-react` / `op-web-sdk-vue` 어댑터 — 에디터와 같은 wasm 렌더러로 동작하는 읽기 전용 `.op` 뷰어를 여러분의 앱에 임베드하세요.
+`@zseven-w/op-studio-web-sdk`(vanilla) + `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` 어댑터 — 에디터와 같은 wasm 렌더러로 동작하는 읽기 전용 `.op` 뷰어를 여러분의 앱에 임베드하세요.
 
 </td>
 </tr>
@@ -141,19 +143,19 @@ Claude Code, Codex, OpenCode, Kiro 또는 Copilot CLI에 원클릭 설치. 터�
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
-**Linux / Windows 직접 다운로드:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Linux / Windows 직접 다운로드:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 Windows `.exe` 설치 프로그램, 두 Scoop 패키지, `install-op.ps1` CLI 설치 스크립트는 설치나 업그레이드 때마다 고정된 버전의 Microsoft 서명 Visual C++ v14 런타임을 확인하고 필요하면 복구합니다. Windows 포터블 `.zip` 아카이브와 Windows VSIX 패키지는 관리자 권한 시스템 설치 프로그램을 실행하지 않으므로, 이 산출물을 직접 사용하기 전에 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)를 설치하세요.
 
@@ -164,7 +166,7 @@ Windows `.exe` 설치 프로그램, 두 Scoop 패키지, `install-op.ps1` CLI �
 ```bash
 nix develop
 nix run .                         # 데스크톱 앱 실행
-nix build .#openpencil            # 네이티브 웹 호스트 + CanvasKit 웹 번들
+nix build .#op-studio            # 네이티브 웹 호스트 + wgpu 웹 번들
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 일치하는 upstream 데스크톱 아카이브 사용
 nix build .#prebuilt-cli          # 일치하는 upstream CLI 아카이브 사용
@@ -186,49 +188,38 @@ workflow가 이 manifest를 갱신하는 PR을 엽니다. PR이 merge되기 전�
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 또는 설치 스크립트를 사용하세요 (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-최신 pre-release를 허용하려면:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-최신 pre-release를 허용하려면:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## 복제 (서브모듈 포함)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # 이미 복제했다면 오래된 서브모듈 URL에 .gitmodules 변경사항을 반영하도록 먼저 동기화하세요:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-`vendor/` 아래에는 세 개의 서브모듈이 있습니다. 모두 공개되어 있고 HTTPS로 가져오므로 SSH 키가 필요하지 않습니다: `jian` (GPU-Skia UI 프레임워크 — widget/render/event), `casement` (winit fork), `agent` (`agent-rs` — OP와 Zode가 공유하는 제품 간 Rust agent runtime). `vendor/anthropic-agent-sdk`는 저장소에서 직접 추적되며 서브모듈이 아닙니다.
+`vendor/` 아래에는 세 개의 서브모듈이 있습니다. 모두 공개되어 있고 HTTPS로 가져오므로 SSH 키가 필요하지 않습니다: `jian` (wgpu UI 프레임워크 — widget/render/event), `casement` (winit fork), `agent` (`agent-rs` — OP와 Zode가 공유하는 제품 간 Rust agent runtime). `vendor/anthropic-agent-sdk`는 저장소에서 직접 추적되며 서브모듈이 아닙니다.
 
 ## 빠른 시작
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -254,7 +245,7 @@ cargo run -p op-host-desktop
 
 | 이미지 | 포함 내용 |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, CanvasKit assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle, wgpu assets |
 
 웹 UI는 내장 agent profiles만 노출합니다. Claude/Codex/OpenCode/Copilot CLI 도구는 Docker 이미지에 포함되지 않습니다.
 
@@ -262,7 +253,7 @@ cargo run -p op-host-desktop
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 그런 다음 `http://localhost:3100/`을 여세요.
@@ -270,8 +261,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **로컬 빌드:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI 네이티브 디자인
@@ -320,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew 또는 설치 스크립트로 설치한 뒤 터미널에서 디자인 도구를 제어하세요:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -404,7 +387,7 @@ cat design.dsl | op design - # stdin에서 파이프 입력
 - 씬 템플릿 센터 — 6개 씬에 걸친 58개 템플릿을 둘러볼 수 있는 카탈로그, 파일 ▸ 템플릿에서 새로 만들기로 열기
 - Web, 대시보드, 컴포넌트, 수정 항목과 비주얼 프롬프트 미리보기를 갖춘 프롬프트 센터
 - 에셋 센터 — 듀얼 액션 템플릿과 DESIGN.md 스타일 가져오기를 갖춘 전체 창 반응형 갤러리
-- [Chrome Web 캡처 확장](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 어떤 웹페이지든 충실한 HTML / 레이아웃 캡처로 OpenPencil에 스냅샷; 스냅샷은 허브의 계정 받은 편지함으로 전달되거나, 오프라인에서는 바로 열 수 있는 `.op` 파일로 다운로드
+- [Chrome Web 캡처 확장](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 어떤 웹페이지든 충실한 HTML / 레이아웃 캡처로 OP Studio에 스냅샷; 스냅샷은 허브의 계정 받은 편지함으로 전달되거나, 오프라인에서는 바로 열 수 있는 `.op` 파일로 다운로드
 
 **Git 통합**
 
@@ -427,7 +410,7 @@ cat design.dsl | op design - # stdin에서 파이프 입력
 
 **데스크톱 앱**
 
-- 네이티브 macOS, Windows, Linux — 단일 자급자족 바이너리 (winit + GPU Skia, Electron 없음)
+- 네이티브 macOS, Windows, Linux — 단일 자급자족 바이너리 (winit + wgpu, Electron 없음)
 - `.op` 파일 연결 — 더블 클릭으로 열기, 단일 인스턴스 잠금
 - GitHub Releases 대비 백그라운드 업데이트 확인
 - 다른 이름으로 저장, 최근 항목 열기, 닫을 때 저장되지 않은 변경 사항 대화상자를 지원하는 네이티브 애플리케이션 메뉴
@@ -438,11 +421,11 @@ cat design.dsl | op design - # stdin에서 파이프 입력
 |               |                                                                                |
 | ------------- | ------------------------------------------------------------------------------ |
 | **코어**      | Rust 워크스페이스 (`crates/`) — 에디터 상태, 위젯, 호스트, MCP, AI, 코드젠     |
-| **렌더링**    | 모든 곳에서 GPU Skia — 네이티브는 `skia-safe` (GL), 브라우저는 CanvasKit (WASM/WebGL2) |
-| **UI 프레임워크** | jian — 벤더링된 순수 Rust GPU-Skia UI 프레임워크: 위젯, 레이아웃, 이벤트, 핫 리로드 (`vendor/jian`) |
+| **렌더링**    | Jian · wgpu (Rust / WebAssembly) |
+| **UI 프레임워크** | jian — 벤더링된 순수 Rust wgpu UI 프레임워크: 위젯, 레이아웃, 이벤트, 핫 리로드 (`vendor/jian`) |
 | **윈도잉**    | winit (벤더링된 `casement` 포크)                                               |
 | **데스크톱**  | 네이티브 바이너리 `openpencil-desktop` — 브라우저 엔진 없음                    |
-| **웹 SDK**    | `op-web-sdk` + React 19 / Vue 3 어댑터 — 읽기 전용 `.op` 뷰어 (TypeScript)      |
+| **웹 SDK**    | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 어댑터 — 읽기 전용 `.op` 뷰어 (TypeScript)      |
 | **CLI**       | `op` — 터미널 제어, 배치 디자인 DSL                                            |
 | **AI**        | 내장 Rust 에이전트 런타임 · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **린트**      | clippy · rustfmt (Rust) · oxlint · oxfmt (웹 SDK)                              |
@@ -450,27 +433,27 @@ cat design.dsl | op design - # stdin에서 파이프 입력
 
 ## 에코시스템
 
-OpenPencil은 **[ZSeven-W](https://github.com/ZSeven-W)**의 순수 Rust, AI 네이티브 도구 제품군의 일부입니다. 이들은 서로 맞물려 작동합니다: `jian`이 OpenPencil을 렌더링하고, `agent-rs`가 그 에이전트를 실행하며, `noema`가 기억하고, `zode`가 터미널에서 디자인합니다.
+OP Studio은 **[ZSeven-W](https://github.com/ZSeven-W)**의 순수 Rust, AI 네이티브 도구 제품군의 일부입니다. 이들은 서로 맞물려 작동합니다: `jian`이 OP Studio을 렌더링하고, `agent-rs`가 그 에이전트를 실행하며, `noema`가 기억하고, `zode`가 터미널에서 디자인합니다.
 
 | 프로젝트 | 내용 |
 | ------- | ---------- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | OpenPencil용 DeepSeek Harness 플러그인 — 대화 속에서 정확한 다중 프레임 `.op` 미리보기, 인터랙티브 캔버스, 에이전트 네이티브 디자인 도구를 갖춘 관리형 편집기를 제공합니다. |
-| **[Codex OpenPencil](./packages/op-codex)** | OpenPencil용 Codex 플러그인 — 한 줄 프롬프트 설치, 선택 요소 정밀 수정, 안정적인 `.op` 저장을 지원하는 인터랙티브 Rust/WASM 캔버스를 제공합니다. |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | 터미널을 위한 오픈소스 AI 네이티브 코딩 어시스턴트 — 코드를 읽고, 명령을 실행하고, 파일을 검색하고, git을 관리하는 빠른 Rust TUI(`ratatui`). MCP를 통해 OpenPencil을 구동합니다. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM 에이전트를 배포하기 위한 순수 Rust 비동기 런타임 — 멀티 프로바이더, 엔드투엔드 도구 지원, 구조화된 권한, 진짜 MCP, `unsafe` 제로. OpenPencil의 내장 에이전트 런타임(`vendor/agent`)과 Zode를 구동합니다. |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 순수 Rust GPU-Skia UI 프레임워크 — 위젯, 레이아웃, 이벤트, 핫 리로드를 하나의 스택에. 선언적 `.op` 문서를 JS 런타임도, DOM도, Electron도 없는 네이티브하고 AI로 제어 가능한 앱으로 바꿉니다. OpenPencil의 UI 프레임워크(`vendor/jian`). |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | OP Studio용 DeepSeek Harness 플러그인 — 대화 속에서 정확한 다중 프레임 `.op` 미리보기, 인터랙티브 캔버스, 에이전트 네이티브 디자인 도구를 갖춘 관리형 편집기를 제공합니다. |
+| **[Codex OP Studio](./packages/op-codex)** | OP Studio용 Codex 플러그인 — 한 줄 프롬프트 설치, 선택 요소 정밀 수정, 안정적인 `.op` 저장을 지원하는 인터랙티브 Rust/WASM 캔버스를 제공합니다. |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | 터미널을 위한 오픈소스 AI 네이티브 코딩 어시스턴트 — 코드를 읽고, 명령을 실행하고, 파일을 검색하고, git을 관리하는 빠른 Rust TUI(`ratatui`). MCP를 통해 OP Studio을 구동합니다. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM 에이전트를 배포하기 위한 순수 Rust 비동기 런타임 — 멀티 프로바이더, 엔드투엔드 도구 지원, 구조화된 권한, 진짜 MCP, `unsafe` 제로. OP Studio의 내장 에이전트 런타임(`vendor/agent`)과 Zode를 구동합니다. |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 순수 Rust wgpu UI 프레임워크 — 위젯, 레이아웃, 이벤트, 핫 리로드를 하나의 스택에. 선언적 `.op` 문서를 JS 런타임도, DOM도, Electron도 없는 네이티브하고 AI로 제어 가능한 앱으로 바꿉니다. OP Studio의 UI 프레임워크(`vendor/jian`). |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | 코딩 에이전트를 위한 로컬 우선, 비벡터 메모리 시스템. 검사 가능한 파일로서의 지속적 메모리, 새 항목을 위한 리뷰 큐, 그리고 어휘 기반(임베딩 없는) 회상 — Zode, Codex, Claude Code, MCP 런타임 전반에서 작동합니다. |
 
 ## Rust를 선택한 이유
 
-OpenPencil은 처음부터 **Rust**로 다시 작성되었습니다 ([#129](https://github.com/ZSeven-W/openpencil/issues/129)). 재작성이 완료되었습니다 — TypeScript + Electron 에디터는 `v0.7.5`에서 은퇴했고, 이 저장소의 Rust 워크스페이스가 바로 제품입니다: 단일 네이티브 코어로 크기는 획기적으로 줄고 속도는 빨라지며, 하나의 코드베이스에서 더 많은 플랫폼을 지원합니다.
+OP Studio은 처음부터 **Rust**로 다시 작성되었습니다 ([#129](https://github.com/ZSeven-W/op-studio/issues/129)). 재작성이 완료되었습니다 — TypeScript + Electron 에디터는 `v0.7.5`에서 은퇴했고, 이 저장소의 Rust 워크스페이스가 바로 제품입니다: 단일 네이티브 코어로 크기는 획기적으로 줄고 속도는 빨라지며, 하나의 코드베이스에서 더 많은 플랫폼을 지원합니다.
 
 |                         | TypeScript + Electron (은퇴, `v0.7.5`)                    | Rust (현재)                                                              |
 | ----------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **데스크톱 런타임**     | Electron — Chromium + Node.js 번들                        | 네이티브 윈도우 (`winit` + GPU Skia), 브라우저 엔진 없음                 |
+| **데스크톱 런타임**     | Electron — Chromium + Node.js 번들                        | 네이티브 윈도우 (`winit` + wgpu), 브라우저 엔진 없음                 |
 | **데스크톱 설치 크기**  | 설치마다 전체 Chromium 런타임 포함                        | 단일 자급자족 바이너리 — **55.5 MB**                                     |
 | **웹 페이로드**         | JS + WASM 번들                                            | **8.2 MB** wasm / 전송 시 **2.18 MB** gzip                              |
-| **렌더링**              | 웹에서 CanvasKit/Skia                                     | **모든** 타깃에서 GPU 가속 Skia 백엔드 하나                              |
+| **렌더링**              | 웹에서 CanvasKit/Skia                                     | Jian · wgpu (Rust / WebAssembly) |
 | **메모리**              | JavaScript GC 일시 중단                                   | GC 없음 — Rust 소유권, 예측 가능한 레이턴시                              |
 | **코드베이스**          | 웹 스택 + Electron                    | 단일 Rust 워크스페이스: 에디터 · CLI · MCP · AI · 코드젠 · Figma · Git  |
 | **지원 플랫폼**         | 웹 + 데스크톱, 두 개의 별도 스택                         | 데스크톱 (macOS/Win/Linux) · 모바일 (iOS/Android) · 브라우저 — 코어 하나 |
@@ -481,7 +464,6 @@ OpenPencil은 처음부터 **Rust**로 다시 작성되었습니다 ([#129](http
 - **대용량 문서 확장성** — **10,000-node** 라이브 캔버스(중첩 오토 레이아웃, 4단계 깊이)에서 쓰기, 읽기, 레이아웃 스냅샷을 **패닉 없이 유휴 CPU ~0%**로 처리하며, 10k 노드 전체 레이아웃 스냅샷이 **~0.68 s** 안에 반환됩니다.
 - **빠른 인터랙션** — 팬/줌 시 매 프레임마다 문서를 재직렬화하지 않습니다 (핫 경로 수정 하나로 휠 줌 CPU 사용률이 **~69%에서 ~0%로** 감소). 드래그는 씬을 증분 방식으로 패치하고, 텍스트 측정은 캐시되며, 리페인트는 프레임당 하나로 합산됩니다.
 - **코어 하나로 모든 화면** — 동일한 에디터 상태와 동일한 렌더 백엔드가 WASM을 통해 네이티브 데스크톱, 모바일, 브라우저로 컴파일됩니다 — 동기화가 필요한 별도 구현체가 없습니다.
-- **어디서나 GPU Skia** — 네이티브는 GL 컨텍스트 위의 `skia-safe`로 렌더링하고, 브라우저는 WebGL2 위의 CanvasKit으로 렌더링합니다 — 동일한 드로잉 코드, 동일한 출력.
 - **네이티브 접근성** — 브라우저의 접근성 트리에 의존하는 대신 macOS, Windows, Linux에서는 AccessKit을, 웹에서는 DOM 미러를 사용합니다.
 - **타입 검사된 단일 워크스페이스** — MCP 호스트, CLI, AI 제공자, 코드 생성, Figma 가져오기, Git 통합이 모두 단일 Rust 워크스페이스 안에 있으며, CI에서 `cargo-deny`로 공급망을 검증합니다.
 
@@ -490,7 +472,7 @@ OpenPencil은 처음부터 **Rust**로 다시 작성되었습니다 ([#129](http
 ## 프로젝트 구조
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust 워크스페이스 — 제품 본체
 │   ├── op-editor-core/       정규 `.op` (PenDocument) 에디터 상태 + EditorCommand + 디자인 변수
 │   ├── op-editor-ui/         플랫폼 독립적 위젯 + RenderBackend 파사드 (wasm32-clean)
@@ -498,10 +480,10 @@ openpencil/
 │   ├── op-collab/            개방형 협업 wire 타입, 정규 해시, 정확한 문서 적용
 │   ├── op-collab-transport/  네이티브 Noise/TCP 전송, 제한된 승인, 선택적 LAN 검색
 │   ├── op-collab-smoke/      2-프로세스 인증 협업 복구 매트릭스
-│   ├── op-host-native/       네이티브 호스트 라이브러리 — winit + skia-safe GL (데스크톱 + 모바일)
+│   ├── op-host-native/       네이티브 호스트 라이브러리 — winit + wgpu (데스크톱 + 모바일)
 │   ├── op-engine-ffi/        Player C ABI — iOS / Android 셸에 캔버스 임베드
 │   ├── op-engine-jni/        op-engine-ffi용 Android JNI 마샬링 계층
-│   ├── op-host-web/          브라우저 번들 — wasm32 cdylib, CanvasKit 렌더러
+│   ├── op-host-web/          브라우저 번들 — wasm32 cdylib, wgpu 렌더러
 │   ├── op-host-desktop/      데스크톱 바이너리 `openpencil-desktop`; `--serve-web` 데몬 겸용
 │   ├── op-host-services/     헤드리스 serve-web / MCP 데몬 라이브러리
 │   ├── op-host-web-server/   GL 없는 경량 web-server 바이너리
@@ -516,15 +498,15 @@ openpencil/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 웹 SDK 및 에디터/에이전트 통합
-│   ├── op-web-sdk/           읽기 전용 `.op` 웹 뷰어 SDK (wasm 번들을 래핑)
-│   ├── op-web-sdk-react/     React 19 어댑터
-│   ├── op-web-sdk-vue/       Vue 3 어댑터
+│   ├── op-studio-web-sdk/           읽기 전용 `.op` 웹 뷰어 SDK (wasm 번들을 래핑)
+│   ├── op-studio-web-sdk-react/     React 19 어댑터
+│   ├── op-studio-web-sdk-vue/       Vue 3 어댑터
 │   ├── op-vscode/            `.op` 및 `.fig` 편집용 VS Code 확장
 │   ├── op-chrome-extension/  렌더링된 웹 페이지 캡처용 Chrome 확장
 │   ├── op-dsh/               DeepSeek Harness 플러그인 (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex 플러그인 (`@zseven-w/codex-openpencil`)
 ├── vendor/                   벤더링된 서브시스템 (git submodules)
-│   ├── jian/                 GPU-Skia UI 프레임워크 — 위젯/렌더/이벤트
+│   ├── jian/                 wgpu UI 프레임워크 — 위젯/렌더/이벤트
 │   ├── casement/             winit 포크
 │   └── agent/                제품 공용 Rust 에이전트 런타임 (agent-rs)
 └── .githooks/                pre-commit 버전 드리프트 검사
@@ -592,14 +574,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | 분류 | wasm32 |
 | --- | --- | --- |
-| op-host-web | 브라우저 번들 엔트리 — wasm32 cdylib, CanvasKit으로 렌더링 | ✅ |
-| op-host-native | 네이티브 호스트 라이브러리 — WidgetHostNative + skia-safe GL 백엔드 (데스크톱 + 모바일) | ❌ (네이티브 전용) |
+| op-host-web | 브라우저 번들 엔트리 — wasm32 cdylib, wgpu으로 렌더링 | ✅ |
+| op-host-native | 네이티브 호스트 라이브러리 — WidgetHostNative + wgpu 백엔드 (데스크톱 + 모바일) | ❌ (네이티브 전용) |
 | op-engine-ffi | Player C ABI — 하나의 엔진, 세 가지 셸 (iOS Metal / Android EGL / 호스트 래스터) | ❌ (네이티브 전용) |
 | op-engine-jni | op-engine-ffi용 Android JNI 마샬링 계층 (엔진 스레드, 레지스트리, 콜백) | ❌ (네이티브 전용) |
-| op-host-desktop | 데스크톱 바이너리 `openpencil-desktop` (winit + skia-safe GL) — 웹 번들을 호스팅하는 `--serve-web` 데몬 겸용 | ❌ (네이티브 전용) |
+| op-host-desktop | 데스크톱 바이너리 `openpencil-desktop` (winit + wgpu) — 웹 번들을 호스팅하는 `--serve-web` 데몬 겸용 | ❌ (네이티브 전용) |
 | op-cli | `op` 명령줄 도구 | ❌ (네이티브 전용) |
 
-**공유 라이브러리 crate:** `op-editor-core`(정규 `.op` 상태), `op-editor-ui`(플랫폼 독립 위젯 + `RenderBackend`), `op-editor-host-core`(전송 독립 호스트 상태 머신), `op-collab`(개방형, 전송 독립 협업 프로토콜/해시/정확한 적용), `op-collab-transport`(네이티브 Noise/TCP, 제한된 승인, 선택적 LAN 검색), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — 그리고 `op-collab-smoke`(인증된 2-프로세스 협업/복구 매트릭스)와 `op-smoke`(헤드리스 디자인 턴 테스트 러너). 모바일 플레이어는 `packaging/`(`op-engine-ffi` / `op-engine-jni` 위의 `ios` + `android` 셸)에 있습니다. 브라우저 번들은 공식 CanvasKit skia WASM(별도 로드)으로 렌더링하므로, 폐기된 `skia-safe-op` wasm 포크와 `wasm-libc-shim`은 더 이상 존재하지 않습니다.
+**공유 라이브러리 crate:** `op-editor-core`(정규 `.op` 상태), `op-editor-ui`(플랫폼 독립 위젯 + `RenderBackend`), `op-editor-host-core`(전송 독립 호스트 상태 머신), `op-collab`(개방형, 전송 독립 협업 프로토콜/해시/정확한 적용), `op-collab-transport`(네이티브 Noise/TCP, 제한된 승인, 선택적 LAN 검색), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — 그리고 `op-collab-smoke`(인증된 2-프로세스 협업/복구 매트릭스)와 `op-smoke`(헤드리스 디자인 턴 테스트 러너). 모바일 플레이어는 `packaging/`(`op-engine-ffi` / `op-engine-jni` 위의 `ios` + `android` 셸)에 있습니다.
 
 **서브모듈:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (제품 공용 Rust 에이전트 런타임).
 
@@ -642,13 +624,13 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 ## 기여자
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## 스폰서
 
-OpenPencil은 무료이며 오픈소스입니다. 개발은 이 도구를 유용하게 쓰는 분들의 후원으로 이어집니다 — 캔버스를 열어 두어 주셔서 감사합니다.
+OP Studio은 무료이며 오픈소스입니다. 개발은 이 도구를 유용하게 쓰는 분들의 후원으로 이어집니다 — 캔버스를 열어 두어 주셔서 감사합니다.
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -668,7 +650,7 @@ OpenPencil은 무료이며 오픈소스입니다. 개발은 이 도구를 유용
 
 ## 포크한 서드파티 라이브러리
 
-OpenPencil의 기반이 되는 작업을 제공한 업스트림 관리자분들께 감사드립니다. 아래 사본은 OpenPencil 전용 통합 요구 사항을 위해서만 유지 관리합니다:
+OP Studio의 기반이 되는 작업을 제공한 업스트림 관리자분들께 감사드립니다. 아래 사본은 OP Studio 전용 통합 요구 사항을 위해서만 유지 관리합니다:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — **[winit](https://github.com/rust-windowing/winit)**에서 포크.
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)**에서 벤더링하여 로컬 포크로 유지 관리.

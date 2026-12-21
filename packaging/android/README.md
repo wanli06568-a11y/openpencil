@@ -1,6 +1,6 @@
 # OpenPencilPlayer (Android)
 
-A thin Android host for the OpenPencil engine, consuming `crates/op-engine-jni`'s
+A thin Android host for the OP Studio engine, consuming `crates/op-engine-jni`'s
 `tech.zseven.openpencil.OpNative` C-ABI surface. The engine renders through
 EGL/GLES onto a `SurfaceView`; the shell owns lifecycle, insets, touch, and
 the frame pump. Gestures are interpreted by the engine: single-finger tap
@@ -67,7 +67,7 @@ Debug auth library cannot leak into Release. Production consumes the adopted
 complete ten-target signed matrix under `crates/op-auth-bridge/prebuilt/`. Its
 signatures and source-owned `AUTH-RELEASE-POLICY` pin the exact matrix and private build
 identity; the matrix's signed version and public revision are provenance, not
-requirements that every consuming OpenPencil commit must match.
+requirements that every consuming OP Studio commit must match.
 
 Private release CI rebuilds, audits, and signs all ten immutable candidates
 together for the chosen production ABI (v4 for Hosted): both Android targets,
@@ -173,7 +173,7 @@ permission, although the foreground service remains visible in Task Manager.
 This keeps ordinary Home/app-switcher and lock-screen transitions running, but
 it cannot override Android or vendor power policy. A force-stop, process death,
 device shutdown, OEM task killer, or the Android 15+ `dataSync` quota can still
-end background execution; OpenPencil never claims guaranteed execution across
+end background execution; OP Studio never claims guaranteed execution across
 those terminal OS events.
 
 The full editor starts with a new untitled `.op` document instead of loading

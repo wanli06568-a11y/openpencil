@@ -35,6 +35,10 @@ impl WidgetHost {
     /// pan-drag.
     pub fn apply_release_with_viewport(&mut self, viewport_w: f32, viewport_h: f32) -> bool {
         self.editor_state.editor_ui.hint_pointer_down = false;
+        if self.editor_state.editor_ui.model_orbit.take().is_some() {
+            self.mark_dirty();
+            return true;
+        }
         if op_editor_ui::widgets::canvas_prototype_connections::release(
             &mut self.editor_state,
             &self.layout_scene,
@@ -163,6 +167,10 @@ impl WidgetHost {
     #[allow(dead_code)]
     pub fn apply_release(&mut self) -> bool {
         self.editor_state.editor_ui.hint_pointer_down = false;
+        if self.editor_state.editor_ui.model_orbit.take().is_some() {
+            self.mark_dirty();
+            return true;
+        }
         if op_editor_ui::widgets::canvas_prototype_connections::release(
             &mut self.editor_state,
             &self.layout_scene,

@@ -32,7 +32,7 @@ impl EditorState {
                "stroke":{"thickness":1,"fill":[{"type":"solid","color":"#000000"}]},
                "children":[
                  {"type":"text","id":"n11","name":"Title",
-                  "x":60,"y":60,"width":240,"height":28,"content":"Hello OpenPencil"},
+                  "x":60,"y":60,"width":240,"height":28,"content":"Hello OP Studio"},
                  {"type":"group","id":"n12","name":"Button",
                   "x":60,"y":130,"width":180,"height":36,
                   "children":[

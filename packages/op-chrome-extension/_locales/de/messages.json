@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "OpenPencil",
+    "message": "OP Studio",
     "description": "Extension name shown in Chrome."
   },
   "extDescription": {
-    "message": "Erfasst Seiten als bearbeitbare Designknoten in OpenPencil und extrahiert mit einem Klick einen design.md-Designsystem-Leitfaden.",
+    "message": "Erfasst Seiten als bearbeitbare Designknoten in OP Studio und extrahiert mit einem Klick einen design.md-Designsystem-Leitfaden.",
     "description": "Extension description shown in Chrome."
   },
   "captureButton": {
@@ -20,7 +20,7 @@
     "message": "design.md extrahieren"
   },
   "statusDesignWorking": {
-    "message": "De-identifizierte Stilmerkmale der Seite werden erfasst und an OpenPencil AI gesendet…"
+    "message": "De-identifizierte Stilmerkmale der Seite werden erfasst und an OP Studio AI gesendet…"
   },
   "statusDesignSmartSuccess": {
     "message": "design.md wurde mit der konfigurierten KI erstellt und heruntergeladen."
@@ -29,10 +29,10 @@
     "message": "KI nicht verfügbar. design.md wurde mit dem deterministischen lokalen Fallback erstellt und heruntergeladen: $1"
   },
   "designFallbackPairing": {
-    "message": "OpenPencil hat diese Erweiterung nicht für die KI-Generierung autorisiert; der lokale Fallback wurde verwendet."
+    "message": "OP Studio hat diese Erweiterung nicht für die KI-Generierung autorisiert; der lokale Fallback wurde verwendet."
   },
   "designFallbackOffline": {
-    "message": "OpenPencil unter $1 ist nicht erreichbar."
+    "message": "OP Studio unter $1 ist nicht erreichbar."
   },
   "designFallbackUnsupported": {
     "message": "Diese OpenPencil-Version unterstützt die intelligente Generierung von design.md nicht."
@@ -80,10 +80,10 @@
     "message": "Momentaufnahme wird übertragen ($1)…"
   },
   "statusSending": {
-    "message": "Wird an OpenPencil gesendet…"
+    "message": "Wird an OP Studio gesendet…"
   },
   "statusImported": {
-    "message": "$1 Knoten in OpenPencil importiert."
+    "message": "$1 Knoten in OP Studio importiert."
   },
   "statusSendingAccount": {
     "message": "Wird an dein OpenPencil-Konto gesendet…"
@@ -92,7 +92,7 @@
     "message": "An dein OpenPencil-Konto gesendet: $1"
   },
   "statusSentLocalFallback": {
-    "message": "Deine Kontositzung war abgelaufen, daher ging die Aufnahme an das OpenPencil auf diesem Computer: $1 Knoten importiert."
+    "message": "Deine Kontositzung war abgelaufen, daher ging die Aufnahme an das OP Studio auf diesem Computer: $1 Knoten importiert."
   },
   "statusDownloaded": {
     "message": "$1 gespeichert."
@@ -125,22 +125,22 @@
     "message": "Die Adresse muss eine Loopback-Adresse mit Port sein — 127.0.0.1:3100 oder localhost:3100."
   },
   "errorOffline": {
-    "message": "OpenPencil ist unter $1 nicht erreichbar. Starte die Desktop-App und schalte Einstellungen → MCP → Server ein, oder führe aus: openpencil-desktop --serve-web 3100"
+    "message": "OP Studio ist unter $1 nicht erreichbar. Starte die Desktop-App und schalte Einstellungen → MCP → Server ein, oder führe aus: openpencil-desktop --serve-web 3100"
   },
   "errorTimeout": {
-    "message": "OpenPencil unter $1 hat die Verbindung angenommen, aber innerhalb von $2 s nicht geantwortet. Die App ist möglicherweise beschäftigt oder hängt — prüfe sie und versuche es erneut."
+    "message": "OP Studio unter $1 hat die Verbindung angenommen, aber innerhalb von $2 s nicht geantwortet. Die App ist möglicherweise beschäftigt oder hängt — prüfe sie und versuche es erneut."
   },
   "errorNoIngress": {
-    "message": "Dieser OpenPencil-Build hat keinen Eingang für Erweiterungen ($1). Aktualisiere die App oder nutze „.op herunterladen“ und öffne die Datei in OpenPencil"
+    "message": "Dieser OpenPencil-Build hat keinen Eingang für Erweiterungen ($1). Aktualisiere die App oder nutze „.op herunterladen“ und öffne die Datei in OP Studio"
   },
   "errorTooLarge": {
-    "message": "Diese Erfassung ist größer als $1 MB und wird von OpenPencils Momentaufnahme-Route abgelehnt. Nutze „.op herunterladen“ und öffne dann die Datei in OpenPencil"
+    "message": "Diese Erfassung ist größer als $1 MB und wird von OpenPencils Momentaufnahme-Route abgelehnt. Nutze „.op herunterladen“ und öffne dann die Datei in OP Studio"
   },
   "errorAccountTooLarge": {
     "message": "Diese Erfassung ist größer als $1 MB und wird vom Konto-Posteingang abgelehnt. Sende sie stattdessen an dieses Gerät."
   },
   "errorImport": {
-    "message": "OpenPencil hat die Momentaufnahme abgelehnt: $1"
+    "message": "OP Studio hat die Momentaufnahme abgelehnt: $1"
   },
   "errorDownload": {
     "message": "Download fehlgeschlagen: $1"
@@ -194,7 +194,7 @@
     "message": "Dein OpenPencil-Konto hat die Aufnahme abgelehnt: $1"
   },
   "errorAccountUnavailable": {
-    "message": "Dein OpenPencil-Konto kann derzeit keine Aufnahmen annehmen ($1). Versuche es später erneut oder sende an das OpenPencil auf diesem Computer."
+    "message": "Dein OpenPencil-Konto kann derzeit keine Aufnahmen annehmen ($1). Versuche es später erneut oder sende an das OP Studio auf diesem Computer."
   },
   "regionLabel": {
     "message": "Region"
@@ -209,7 +209,7 @@
     "message": "Senden an"
   },
   "deliveryLocal": {
-    "message": "OpenPencil auf diesem Computer"
+    "message": "OP Studio auf diesem Computer"
   },
   "deliveryAccount": {
     "message": "Mein OpenPencil-Konto"

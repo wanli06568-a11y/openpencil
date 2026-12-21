@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil editor UI — platform-agnostic widget facade + theme + layout-resolved render scene"
+description = "OP Studio editor UI — platform-agnostic widget facade + theme + layout-resolved render scene"
 
 [lib]
 name = "op_editor_ui"
@@ -46,6 +46,7 @@ op-util = { path = "../op-util" }
 # placeholder. Workspace pinned via the same `base64` op-host-desktop
 # uses for the file picker.
 base64 = "0.22"
+png = "0.18"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 
@@ -79,7 +80,7 @@ embedded-previews = []
 #
 # Opt-in, and only `op-host-web` opts in: it has a daemon to fetch the catalog
 # from (`/pkg/assets/iconify-catalog-core.json`) and a frame pump to install it
-# on. Every other consumer — the desktop hosts, and the `op-web-sdk` viewer,
+# on. Every other consumer — the desktop hosts, and the `op-studio-web-sdk` viewer,
 # which renders iconFont nodes but has no daemon behind it — keeps the embed,
 # because for them "not fetched yet" would simply mean "never".
 runtime-icon-catalog = []

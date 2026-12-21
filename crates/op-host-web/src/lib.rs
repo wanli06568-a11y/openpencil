@@ -6,7 +6,7 @@
 //!   (`jian-gpu` + `jian-render` + `jian-text` + `jian-a11y`) via
 //!   [`web_shell::mount_web`] (plus compatibility alias `mount_ck`).
 //! * `wgpu-backend` alone (`--no-default-features --features wgpu-backend`) —
-//!   lightweight pure-Rust GPU renderer consumed by `op-web-sdk` and standalone
+//!   lightweight pure-Rust GPU renderer consumed by `op-studio-web-sdk` and standalone
 //!   `mount_wgpu` mounts without bundling editor chrome / codegen / Figma IO.
 
 // Spatially-positioned ARIA DOM mirror (#57). Pure accesskit + web_sys.

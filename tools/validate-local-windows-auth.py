@@ -193,12 +193,12 @@ def native_windows_architecture():
 
 
 def context(target, environment):
-    require(environment.get("GITHUB_REPOSITORY") == "ZSeven-W/openpencil", "unexpected verification repository")
+    require(environment.get("GITHUB_REPOSITORY") == "ZSeven-W/op-studio", "unexpected verification repository")
     require(environment.get("GITHUB_EVENT_NAME") == "workflow_dispatch", "only explicit dispatch may verify candidates")
     require(environment.get("RUNNER_OS") == "Windows" and environment.get("RUNNER_ARCH") == TARGETS[target][1], "runner architecture mismatch")
     require(hex_value(environment.get("GITHUB_SHA"), 40), "invalid workflow commit")
     workflow_ref = environment.get("GITHUB_WORKFLOW_REF", "")
-    require(workflow_ref.startswith("ZSeven-W/openpencil/.github/workflows/rust-release.yml@refs/heads/"), "unexpected workflow identity")
+    require(workflow_ref.startswith("ZSeven-W/op-studio/.github/workflows/rust-release.yml@refs/heads/"), "unexpected workflow identity")
     for name in ["GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"]:
         require(re.fullmatch(r"[1-9][0-9]{0,19}", environment.get(name, "")) is not None, "invalid run identity")
     require(re.fullmatch(r"[A-Za-z0-9_-]{1,100}", environment.get("GITHUB_JOB", "")) is not None, "invalid job identifier")

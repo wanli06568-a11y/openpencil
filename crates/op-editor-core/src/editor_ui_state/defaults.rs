@@ -164,6 +164,8 @@ impl Default for EditorUiState {
             property_color_variable_picker_open: None,
             image_fill_popover_open: false,
             image_crop_editing: None,
+            stage: Default::default(),
+            model_orbit: None,
             font_picker: jian_widgets::components::select::SelectState::default(),
             font_picker_purpose: None,
             font_picker_import_hover: false,

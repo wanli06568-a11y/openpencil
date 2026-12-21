@@ -1,6 +1,6 @@
 # op-collab-transport
 
-Native, open-source transport for OpenPencil peer-to-peer collaboration.
+Native, open-source transport for OP Studio peer-to-peer collaboration.
 
 The crate owns the M1 TCP record framing, Noise XX handshake, authenticated
 transfer chunking, admission boundary, connection resource limits, device

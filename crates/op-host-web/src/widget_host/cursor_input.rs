@@ -41,11 +41,13 @@ impl WidgetHost {
     fn route_cursor_move(&mut self, x: f32, y: f32) -> bool {
         self.last_cursor_x = x;
         self.last_cursor_y = y;
-        if op_editor_ui::widgets::canvas_prototype_connections::move_drag(
-            &mut self.editor_state,
-            x,
-            y,
-        ) {
+        if self.editor_state.move_model_orbit(x, y)
+            || op_editor_ui::widgets::canvas_prototype_connections::move_drag(
+                &mut self.editor_state,
+                x,
+                y,
+            )
+        {
             self.mark_dirty();
             return true;
         }

@@ -1,6 +1,6 @@
 # op-collab-relay-protocol
 
-Open, transport-independent wire types for OpenPencil's public collaboration
+Open, transport-independent wire types for OP Studio's public collaboration
 relay. The relay is a rendezvous and byte-forwarding service: application
 traffic remains protected by the existing end-to-end Noise session.
 
@@ -62,7 +62,7 @@ edges can forward v2 without learning or deploying its cipher.
 
 Client compatibility is two-phase (readers first, writers later): `open`
 accepts both the legacy BLAKE3-XOF/XOR/MAC v1 envelope published in
-OpenPencil v0.8.4 and the v2 AEAD envelope, while owners continue to *seal*
+OP Studio v0.8.4 and the v2 AEAD envelope, while owners continue to *seal*
 v1 (`seal_legacy_compat`) because fielded v0.8.4 guests reject any other
 version byte at claim time — a v2-sealed publish would mint codes such a
 guest can claim but never open, surfacing as the generic invalid-invite UI

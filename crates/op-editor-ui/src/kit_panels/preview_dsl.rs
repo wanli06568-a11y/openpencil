@@ -16,7 +16,7 @@ pub const PREVIEW_DSL_SAMPLE_V1: &str = r##"{
   "version": "1.0.0",
   "id": "op-kit-preview-dsl",
   "app": {
-    "name": "OpenPencil Live Preview",
+    "name": "OP Studio Live Preview",
     "version": "1.0.0",
     "id": "dev.openpencil.preview",
     "entry": "/"
@@ -38,11 +38,11 @@ pub const PREVIEW_DSL_SAMPLE_V1: &str = r##"{
           "id": "preview-title",
           "x": 20,
           "y": 18,
-          "content": "OpenPencil .op Live Preview (V1)",
+          "content": "OP Studio .op Live Preview (V1)",
           "fill": [{ "type": "solid", "color": "#f8fafc" }],
           "semantics": {
             "role": "heading",
-            "label": "OpenPencil Preview V1"
+            "label": "OP Studio Preview V1"
           }
         },
         {
@@ -92,7 +92,7 @@ pub const PREVIEW_DSL_SAMPLE_V2: &str = r##"{
   "version": "1.0.0",
   "id": "op-kit-preview-dsl",
   "app": {
-    "name": "OpenPencil Live Preview",
+    "name": "OP Studio Live Preview",
     "version": "2.0.0",
     "id": "dev.openpencil.preview",
     "entry": "/"
@@ -114,11 +114,11 @@ pub const PREVIEW_DSL_SAMPLE_V2: &str = r##"{
           "id": "preview-title",
           "x": 20,
           "y": 18,
-          "content": "OpenPencil .op Live Preview (V2)",
+          "content": "OP Studio .op Live Preview (V2)",
           "fill": [{ "type": "solid", "color": "#ecfdf5" }],
           "semantics": {
             "role": "heading",
-            "label": "OpenPencil Preview V2"
+            "label": "OP Studio Preview V2"
           }
         },
         {

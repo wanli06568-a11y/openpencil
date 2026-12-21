@@ -1,6 +1,6 @@
-# Doubao Desktop OpenPencil Connector
+# Doubao Desktop OP Studio Connector
 
-**OpenPencil local `stdio` MCP connector, interactive Rust canvas, and uploadable Skill packager for Doubao Desktop Work Mode / 豆包办公 (`@zseven-w/doubao-openpencil`).**
+**OP Studio local `stdio` MCP connector, interactive Rust canvas, and uploadable Skill packager for Doubao Desktop Work Mode / 豆包办公 (`@zseven-w/doubao-openpencil`).**
 
 [English](./README.md) · [简体中文](./README.zh.md) · [Install Guide](./INSTALL.md) · [Architecture](./docs/architecture.md)
 
@@ -12,7 +12,7 @@
   - `doubao-openpencil print-form` — exact field-by-field values for Doubao Desktop's manual `本地命令 / stdio` connector dialog.
   - `doubao-openpencil pack-skill` — zero-dependency ZIP 2.0 packager that bundles `openpencil-design/SKILL.md` + `references/` (with optional `--flat` root layout) for **我的技能 → 新建 → 上传技能**.
 - **GUI-Safe Node 22+ Launcher**: Privately stores Node 22+ path in `~/.doubao-openpencil/node-path` so Doubao's GUI process launches `mcp-bridge.mjs` cleanly even when `PATH` omits nvm/fnm/volta/Homebrew.
-- **Full Native Design Tools & Guarded Saves**: Proxies all native Rust OpenPencil MCP tools (`get_editor_state`, `batch_design`, `snapshot_layout`, `lint_document`, `get_screenshot`, `codegen_export`, etc.) with isolated recovery drafts under `~/.doubao-openpencil/sessions/` and SHA-256 save guards.
+- **Full Native Design Tools & Guarded Saves**: Proxies all native Rust OP Studio MCP tools (`get_editor_state`, `batch_design`, `snapshot_layout`, `lint_document`, `get_screenshot`, `codegen_export`, etc.) with isolated recovery drafts under `~/.doubao-openpencil/sessions/` and SHA-256 save guards.
 
 ## Quick Start
 
@@ -36,7 +36,7 @@ Then in Doubao Desktop:
 | `doubao-openpencil pack-skill [--skill NAME] [--flat]` | Build an uploadable Doubao Desktop Skill `.zip` |
 | `doubao-openpencil host-check` | Probe `launch-mcp` under a stripped GUI `PATH` |
 | `doubao-openpencil canvas [--file PATH]` | Run the persistent terminal canvas |
-| `doubao-openpencil doctor [--port PORT]` | Check a running OpenPencil desktop MCP server |
+| `doubao-openpencil doctor [--port PORT]` | Check a running OP Studio desktop MCP server |
 | `doubao-openpencil uninstall` | Remove managed entries from optional `--mcp-config` / `--skills-dir` |
 
 ## Development & Verification

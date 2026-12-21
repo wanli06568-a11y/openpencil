@@ -36,6 +36,7 @@ pub struct ControlHint {
 /// One-shot action a toolbar button can dispatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToolbarAction {
+    Create3d,
     Undo,
     Redo,
     ToggleVariablesPanel,

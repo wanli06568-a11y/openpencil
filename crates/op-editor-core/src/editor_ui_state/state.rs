@@ -487,6 +487,8 @@ pub struct EditorUiState {
     /// Image-fill node currently in Figma-style crop editing mode.
     /// `None` keeps ordinary canvas drags moving the node itself.
     pub image_crop_editing: Option<NodeId>,
+    pub stage: crate::model3d::StageState,
+    pub model_orbit: Option<crate::model3d::OrbitDrag>,
     /// Text font-family picker select state.
     pub font_picker: jian_widgets::components::select::SelectState,
     pub font_picker_purpose: Option<FontPickerPurpose>,

@@ -73,7 +73,7 @@ pub fn apply_toolbar_panel_toggle(state: &mut EditorState, action: ToolbarAction
             op_editor_core::comment_ui::toggle_comment_mode(state);
             Some(true)
         }
-        ToolbarAction::Undo | ToolbarAction::Redo => None,
+        ToolbarAction::Create3d | ToolbarAction::Undo | ToolbarAction::Redo => None,
     }
 }
 
@@ -514,6 +514,26 @@ pub trait HostInteractionExt: HostInteractionSurface {
                 return true;
             }
             self.exit_image_crop_edit();
+        }
+        if resolved.is_double && !text_edit_was_active && hit_path.last() == Some(&resolved.primary)
+        {
+            if let Some((id, part)) = super::model3d::orbit_target(
+                self.host_editor_state(),
+                self.host_layout_scene(),
+                hit_path,
+                x,
+                y,
+            ) {
+                if self.host_editor_state_mut().begin_model_orbit(
+                    id,
+                    [x, y],
+                    part,
+                    crate::shader_clock::last_time_seconds(),
+                ) {
+                    self.host_mark_dirty();
+                    return true;
+                }
+            }
         }
         if resolved.is_double
             && !text_edit_was_active

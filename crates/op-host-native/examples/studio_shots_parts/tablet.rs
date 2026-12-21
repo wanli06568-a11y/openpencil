@@ -81,7 +81,7 @@ fn tablet_reader(
     state.editor_ui.theme_mode = op_editor_core::ThemeMode::Light;
     assert!(host.replace_editor_state(state));
     host.set_now_ms(1_000);
-    let brief = "为 OpenPencil 做一份产品介绍 PPT";
+    let brief = "为 OP Studio 做一份产品介绍 PPT";
     host.editor_state_mut()
         .editor_ui
         .open_workspace_for_generation(

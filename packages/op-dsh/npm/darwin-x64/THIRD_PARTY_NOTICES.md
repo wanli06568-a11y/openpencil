@@ -6,7 +6,7 @@ This distribution includes the following third-party components.
 
 - Files: `lib/viewer-assets/sdk.js`, `lib/viewer-assets/op_web_sdk_bg.wasm`
 - Platform packages: `@zseven-w/dsh-openpencil-<platform>` distribute the native headless `op-host-web-server` and its matching editor web bundle together
-- Source: https://github.com/ZSeven-W/openpencil
+- Source: https://github.com/ZSeven-W/op-studio
 - License: MIT
 
 The SDK and platform runtimes are built from the pinned OpenPencil 0.9.0 source. The OpenPencil notice currently distributed by these packages is reproduced below; all other applicable third-party license terms continue to apply.

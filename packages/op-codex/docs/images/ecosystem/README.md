@@ -2,13 +2,13 @@
 
 The PNG assets below are copied without modification from the projects they
 identify. The READMEs request a width of 40 pixels, preserve aspect ratios and
-allow GitHub to shrink the images on narrow layouts. OpenPencil reuses this
+allow GitHub to shrink the images on narrow layouts. OP Studio reuses this
 repository's existing icon,
 [`plugins/openpencil/assets/icon.png`](../../../plugins/openpencil/assets/icon.png).
 
 | File | Source |
 | --- | --- |
-| `dsh-openpencil.png` | [DSH OpenPencil README logo](https://github.com/ZSeven-W/dsh-openpencil/blob/main/docs/images/dsh-openpencil-logo.png) |
+| `dsh-openpencil.png` | [DSH OP Studio README logo](https://github.com/ZSeven-W/dsh-openpencil/blob/main/docs/images/dsh-openpencil-logo.png) |
 | `dsh-crew.png` | [DSH Crew README logo](https://github.com/ZSeven-W/dsh-crew/blob/main/docs/images/dsh-crew-logo.png) |
 | `jian.png` | [jian icon in the Rish ecosystem](https://github.com/ZSeven-W/rish-app/blob/main/docs/images/ecosystem/jian.png) |
 | `zode.png` | [Zode icon in the Rish ecosystem](https://github.com/ZSeven-W/rish-app/blob/main/docs/images/ecosystem/zode.png) |

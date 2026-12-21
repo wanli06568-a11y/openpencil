@@ -124,7 +124,7 @@ pub(crate) static LOADING_PAGE_HTML: std::sync::LazyLock<String> = std::sync::La
     let fallback = op_i18n::translate(op_i18n::Locale::EnUs, "account.openingPopup");
     format!(
         r#"<!doctype html>
-<html><head><meta charset="utf-8"><title>OpenPencil</title><style>
+<html><head><meta charset="utf-8"><title>OP Studio</title><style>
   html,body{{height:100%;margin:0;background:#111113;color:#e4e4e7;
     font:14px/1.6 system-ui,-apple-system,sans-serif}}
   .wrap{{height:100%;display:flex;flex-direction:column;align-items:center;

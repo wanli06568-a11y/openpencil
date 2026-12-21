@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Pure-Rust cross-platform OpenPencil raster, SVG, motion, and vector PDF export core"
+description = "Pure-Rust cross-platform OP Studio raster, SVG, motion, and vector PDF export core"
 
 [lib]
 name = "op_render_export"

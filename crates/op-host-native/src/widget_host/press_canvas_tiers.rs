@@ -49,6 +49,15 @@ impl WidgetHostNative {
             return Some(true);
         }
         self.refresh_layout_scene();
+        let (sx, sy, sw, sh) = self.canvas_region(viewport_width, viewport_height);
+        if op_editor_ui::widgets::stage3d::press(
+            &mut self.editor_state,
+            Rect::xywh(sx, sy, sw, sh),
+            Point2D::new(x, y),
+        ) {
+            self.mark_dirty();
+            return Some(true);
+        }
         if matches!(self.editor_state.tool, Tool::Hand) || self.space_pan {
             self.drag = Some(DragState {
                 last_x: x,

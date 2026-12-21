@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>OpenPencil 用の DeepSeek Harness プラグイン — 会話の中で実際の <code>.op</code> ドキュメントをプレビュー、検査、編集できます。</strong><br />
+  <strong>OP Studio 用の DeepSeek Harness プラグイン — 会話の中で実際の <code>.op</code> ドキュメントをプレビュー、検査、編集できます。</strong><br />
   <sub>正確なマルチフレームプレビュー &bull; インタラクティブキャンバス &bull; マネージドエディター &bull; エージェントネイティブなデザインツール</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil — マルチフレームプレビューとサイドバーエディター" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio — マルチフレームプレビューとサイドバーエディター" width="100%" />
 </p>
 <p align="center"><sub>インタラクティブキャンバスとマネージドエディターワークベンチによる正確なマルチフレーム <code>.op</code> プレビュー</sub></p>
 
-## DSH OpenPencil の特長
+## DSH OP Studio の特長
 
-DSH OpenPencil は [DeepSeek Harness](https://github.com/deepseek-ai/DSH) と [OpenPencil](https://github.com/ZSeven-W/openpencil) を連携させ、生成された画像を返すのではなく、エージェントが実際に編集可能でインタラクティブなデザインキャンバスを操作できるようにします。
+DSH OP Studio は [DeepSeek Harness](https://github.com/deepseek-ai/DSH) と [OP Studio](https://github.com/ZSeven-W/op-studio) を連携させ、生成された画像を返すのではなく、エージェントが実際に編集可能でインタラクティブなデザインキャンバスを操作できるようにします。
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil は [DeepSeek Harness](https://github.com/deepseek-ai/DSH) と [O
 
 ### 🖼️ 正確なマルチフレームプレビュー
 
-インストール済みの OpenPencil ヘッドレスエクスポーターがデザインを忠実に再現したプレビューをレンダリングします。最初のトップレベルフレームは大きなリプレイ安全な PNG として、さらに水平スクロール可能なサムネイルレール、クリックでの選択、マルチフレームドキュメント用の前後ナビゲーションを備えています。
+インストール済みの OP Studio ヘッドレスエクスポーターがデザインを忠実に再現したプレビューをレンダリングします。最初のトップレベルフレームは大きなリプレイ安全な PNG として、さらに水平スクロール可能なサムネイルレール、クリックでの選択、マルチフレームドキュメント用の前後ナビゲーションを備えています。
 
 </td>
 <td width="50%">
 
 ### 🗺️ インタラクティブキャンバス
 
-「インタラクティブキャンバスを開く」は、パン・ズーム・フィット機能を持つ読み取り専用の OpenPencil Web SDK を遅延マウントします。会話から離れることなく、任意のページ、ネストされたノード、非アクティブなページを検査できます。
+「インタラクティブキャンバスを開く」は、パン・ズーム・フィット機能を持つ読み取り専用の OP Studio Web SDK を遅延マウントします。会話から離れることなく、任意のページ、ネストされたノード、非アクティブなページを検査できます。
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ DSH OpenPencil は [DeepSeek Harness](https://github.com/deepseek-ai/DSH) と [O
 
 ### ✏️ マネージドエディター
 
-`editable: true` を指定すると、編集アクションがマネージド OpenPencil エディター（選択、レイヤー、プロパティ、描画ツール、元に戻す/やり直し、明示的な保存セマンティクス）を開きます。リサイズ可能な右側のワークベンチで表示され、全画面オプションも利用できます。
+`editable: true` を指定すると、編集アクションがマネージド OP Studio エディター（選択、レイヤー、プロパティ、描画ツール、元に戻す/やり直し、明示的な保存セマンティクス）を開きます。リサイズ可能な右側のワークベンチで表示され、全画面オプションも利用できます。
 
 </td>
 <td width="50%">
 
 ### 🤖 エージェントネイティブなデザインツール
 
-5つの直接操作ツールと6つの `openpencil_pipeline_*` ツールにより、エージェントはマネージド OpenPencil ランタイム上で実際のキャンバスを作成、検査、洗練、公開、変更、読み取りできます。
+5つの直接操作ツールと6つの `openpencil_pipeline_*` ツールにより、エージェントはマネージド OP Studio ランタイム上で実際のキャンバスを作成、検査、洗練、公開、変更、読み取りできます。
 
 </td>
 </tr>
@@ -135,7 +135,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> OpenPencil プラグインは公開されており、npm トークンは不要です。DSH プレリリース自体にレジストリ認証が必要な場合は、その認証情報をチェックアウト外のユーザーレベルまたは一時的な npm 設定に保持してください。このリポジトリには意図的にレジストリの認証情報が含まれていません。
+> OP Studio プラグインは公開されており、npm トークンは不要です。DSH プレリリース自体にレジストリ認証が必要な場合は、その認証情報をチェックアウト外のユーザーレベルまたは一時的な npm 設定に保持してください。このリポジトリには意図的にレジストリの認証情報が含まれていません。
 
 ## デザインツール
 
@@ -161,7 +161,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 成功した2つのバッチはいずれも、ユーザー向けに正確な PNG プレビューを表示しようとします。ツールが返ったら直ちに `next` に従ってください。`next` が `previewUnavailable` を返しても、スクリプトはすでに live canvas にコミット済みです。バッチを再実行せず、`openpencil_pipeline_inspect` や `read_image` も呼び出さないでください。`openpencil_pipeline_inspect` はユーザーが明示的に要求した診断専用です。
 
-Finish は OpenPencil ネイティブの最終化、lint、コントラスト、レイアウト検査と DSH の決定論的品質ゲートを実行し、正常な同じ呼び出しで正確な最終 PNG をレンダリングしてターゲットをアトミックに公開します。修復を許可するのは、結果に `stage: "needs_correction"`、`canContinue: true`、完全で空でない `repairTargets` と `omitted: 0` が同時にあり、各 target に `operation: "U"`、正確で空でない `nodeId`、空でない `patch` がある場合だけです。全 target を1つの U-only batch でまとめて適用し、説明を挟まず finish を最後に1回だけ呼びます。それ以外の未公開結果、error、`canContinue: false` は terminal です。1回だけ報告し、retry、inspect、image/context の読み取り、abort、代替 draft の開始は行いません。ゲート失敗または `openpencil_pipeline_abort` ではターゲットは作成されません。published result の正確な最終 PNG と live editor はすでに authoritative なので、それを返して直ちに終了します。サイドバーは idle のときだけ自動で開き、明示的な切り替え用に **キャンバスを編集** が常に残ります。
+Finish は OP Studio ネイティブの最終化、lint、コントラスト、レイアウト検査と DSH の決定論的品質ゲートを実行し、正常な同じ呼び出しで正確な最終 PNG をレンダリングしてターゲットをアトミックに公開します。修復を許可するのは、結果に `stage: "needs_correction"`、`canContinue: true`、完全で空でない `repairTargets` と `omitted: 0` が同時にあり、各 target に `operation: "U"`、正確で空でない `nodeId`、空でない `patch` がある場合だけです。全 target を1つの U-only batch でまとめて適用し、説明を挟まず finish を最後に1回だけ呼びます。それ以外の未公開結果、error、`canContinue: false` は terminal です。1回だけ報告し、retry、inspect、image/context の読み取り、abort、代替 draft の開始は行いません。ゲート失敗または `openpencil_pipeline_abort` ではターゲットは作成されません。published result の正確な最終 PNG と live editor はすでに authoritative なので、それを返して直ちに終了します。サイドバーは idle のときだけ自動で開き、明示的な切り替え用に **キャンバスを編集** が常に残ります。
 
 同じ実行中の DSH サービス内では、ブラウザーの切り替えや再読み込み後も、厳密に解析された `openpencil_new` または `openpencil_pipeline_finish` の永続 publication を、正確な PNG と明示的な **キャンバスを編集** 操作として復元できます。履歴カードがサイドバーを自動で開くことはなく、ユーザーがその操作をクリックする必要があります。通常の履歴 `openpencil_render` は読み取り専用のままで、非 loopback 接続にはエディター権限を発行しません。
 
@@ -171,33 +171,33 @@ Finish は OpenPencil ネイティブの最終化、lint、コントラスト、
 
 ## Web ビューアーアセット
 
-DSH はクライアントプラグインに `client.js` のみを配信するため、OpenPencil ESM SDK とその WASM は明示的な同一オリジンのアセットとしてステージングされます:
+DSH はクライアントプラグインに `client.js` のみを配信するため、OP Studio ESM SDK とその WASM は明示的な同一オリジンのアセットとしてステージングされます:
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-同期コマンドは OpenPencil モノレポのルート（`../..`）を優先使用し、隣接する `../openpencil` チェックアウトにフォールバックします。`OPENPENCIL_ROOT` または `--openpencil-root` で上書きできます。ビルド済みの完全なアセットディレクトリは `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` で選択できます。ランタイムの参照先は `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` で上書きできます。
+同期コマンドは OP Studio モノレポのルート（`../..`）を優先使用し、隣接する `../openpencil` チェックアウトにフォールバックします。`OPENPENCIL_ROOT` または `--openpencil-root` で上書きできます。ビルド済みの完全なアセットディレクトリは `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` で選択できます。ランタイムの参照先は `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` で上書きできます。
 
 ビューアーアセットは、ユーザーがキャンバスを開いた後にのみ遅延ロードされます。それらが存在しないか無効な場合、PNG プレビューは引き続き利用可能で、キャンバスボタンは表示されません。
 
 ## マネージドエディター
 
-編集可能なセッションは OpenPencil のマネージド Web ホストを使用します — `op-vscode` と同じアーキテクチャです。プラグインは、認可されたユーザー操作の後にのみホストを起動し、デーモントークンをメモリ内に保持し、iframe のソースとオリジンを検証し、エディターセッションが終了するとプロセスを閉じます。エディターのサーフェスは段階的に選択されます。ホストがそのシームを宣言する場合はネイティブの Tool 詳細、それ以外の場合はリサイズと全画面コントロールを備えたプラグインの右側ワークベンチです。
+編集可能なセッションは OP Studio のマネージド Web ホストを使用します — `op-vscode` と同じアーキテクチャです。プラグインは、認可されたユーザー操作の後にのみホストを起動し、デーモントークンをメモリ内に保持し、iframe のソースとオリジンを検証し、エディターセッションが終了するとプロセスを閉じます。エディターのサーフェスは段階的に選択されます。ホストがそのシームを宣言する場合はネイティブの Tool 詳細、それ以外の場合はリサイズと全画面コントロールを備えたプラグインの右側ワークベンチです。
 
-起動時は低速マウントにも安全な listening handshake を使い、同梱ホストがバインド済みアドレスを通知してから readiness probe を開始します。デスクトップ版 OpenPencil のインストールは不要です。
+起動時は低速マウントにも安全な listening handshake を使い、同梱ホストがバインド済みアドレスを通知してから readiness probe を開始します。デスクトップ版 OP Studio のインストールは不要です。
 
-公開パッケージをインストールすると、`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-arm64`、`win32-x64` の6つのネイティブプラットフォームパッケージから、現在の OS/CPU に対応するものが選択されます。Linux の2パッケージは glibc 向けです。ルートパッケージはこれらを厳密なバージョンの `optionalDependencies` として宣言し、パッケージマネージャーが適切なバリアント（例: `@zseven-w/dsh-openpencil-darwin-arm64`）を選択できるようにします。このパッケージには、互いに対応する `op-host-web-server` とエディターの Web バンドルが1つのランタイムとして同梱されています。そのため、マネージドエディターは `/Applications/OpenPencil.app`、`PATH` 上の `openpencil-desktop`、OpenPencil のソースチェックアウトに依存しません。
+公開パッケージをインストールすると、`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-arm64`、`win32-x64` の6つのネイティブプラットフォームパッケージから、現在の OS/CPU に対応するものが選択されます。Linux の2パッケージは glibc 向けです。ルートパッケージはこれらを厳密なバージョンの `optionalDependencies` として宣言し、パッケージマネージャーが適切なバリアント（例: `@zseven-w/dsh-openpencil-darwin-arm64`）を選択できるようにします。このパッケージには、互いに対応する `op-host-web-server` とエディターの Web バンドルが1つのランタイムとして同梱されています。そのため、マネージドエディターは `/Applications/OP Studio.app`、`PATH` 上の `openpencil-desktop`、OP Studio のソースチェックアウトに依存しません。
 
 キャンバスが未保存の状態で DSH がプラグインをリロードまたはアンロードした場合、ホストは不透明なローカルリカバリードラフトを最大7日間保持します。同じソースを再度開くと、ライブキャンバスへの復元前に確認を求められます。リカバリーはユーザーが明示的に保存するまで `.op` ファイルを上書きしません。
 
 公式の6プラットフォームパッケージでは、保護された release ビルド中に中国向け／グローバル向けのコラボレーション bootstrap エンドポイントが注入および検証され、検証に成功した場合のみ公開されます。この注入を行わないローカルのセルフビルドでは、DSH を起動する前に `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap` で bootstrap を上書きできます。値は `https` を使用し、パスは厳密に `/api/v1/collaboration/bootstrap` でなければなりません。
 
-デバイス間のキャンバス同期には、PC/DSH ネイティブランタイムとモバイルアプリの両方を、現在のコラボレーションキュー修正を含む同じ OpenPencil リリース系列へ更新する必要があります。古いモバイルアプリと新しい PC ランタイムを組み合わせると、リモートカーソルは表示されてもキャンバスのコミットを受信できない場合があります。
+デバイス間のキャンバス同期には、PC/DSH ネイティブランタイムとモバイルアプリの両方を、現在のコラボレーションキュー修正を含む同じ OP Studio リリース系列へ更新する必要があります。古いモバイルアプリと新しい PC ランタイムを組み合わせると、リモートカーソルは表示されてもキャンバスのコミットを受信できない場合があります。
 
 このリポジトリで開発する場合は、DSH を起動する前にエディターの Web bundle、ネイティブホストの順でビルドし、対応するランタイムをステージングします。
 
-`pnpm run build:editor-web` は、OpenPencil が正式にサポートする WASM bundle gate を実行します。Bash、`wasm32-unknown-unknown` target を含む Cargo/Rust、`wasm-bindgen` CLI、Binaryen の `wasm-opt`、Node.js、`gzip` が必要です。純 Rust ビルドのため EMSDK は不要です。Web ビルドはコラボレーション bootstrap のビルド変数を使用しません。`pnpm run build:editor-runtime` の前に `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` と `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL` の両方を設定してください。これらはネイティブ Cargo ビルドだけで使用され、どちらかが未設定なら fail closed で失敗します。両方のビルドが成功した後、最後のコマンドでランタイムをステージングします。
+`pnpm run build:editor-web` は、OP Studio が正式にサポートする WASM bundle gate を実行します。Bash、`wasm32-unknown-unknown` target を含む Cargo/Rust、`wasm-bindgen` CLI、Binaryen の `wasm-opt`、Node.js、`gzip` が必要です。純 Rust ビルドのため EMSDK は不要です。Web ビルドはコラボレーション bootstrap のビルド変数を使用しません。`pnpm run build:editor-runtime` の前に `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` と `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL` の両方を設定してください。これらはネイティブ Cargo ビルドだけで使用され、どちらかが未設定なら fail closed で失敗します。両方のビルドが成功した後、最後のコマンドでランタイムをステージングします。
 
 ```sh
 pnpm run build:editor-web
@@ -244,10 +244,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -282,14 +282,14 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 ## エコシステム
 
-DSH OpenPencil は **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — 世界初のオープンソースの AI ネイティブベクターデザインツール — 用の DeepSeek Harness プラグインであり、純 Rust の AI ネイティブツール群 **[ZSeven-W](https://github.com/ZSeven-W)** ファミリーの一員です。
+DSH OP Studio は **[OP Studio](https://github.com/ZSeven-W/op-studio)** — 世界初のオープンソースの AI ネイティブベクターデザインツール — 用の DeepSeek Harness プラグインであり、純 Rust の AI ネイティブツール群 **[ZSeven-W](https://github.com/ZSeven-W)** ファミリーの一員です。
 
 | プロジェクト | 概要 |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | このプラグインが操作するデザインツール — プロンプトからキャンバスへの生成、並行エージェントチーム、デザイン・アズ・コードの `.op` ファイル、組み込みの MCP サーバー。ここでの正確なプレビュー、インタラクティブキャンバス、マネージドエディターは、すべて OpenPencil 自身によって動作しています。 |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM エージェントを出荷するための純 Rust の非同期ランタイム — マルチプロバイダー、エンドツーエンドのツール対応、構造化された権限、本物の MCP、`unsafe` ゼロ。OpenPencil の組み込みエージェントランタイムを支えています。 |
-| **[jian](https://github.com/ZSeven-W/jian)** | 純 Rust の GPU-Skia UI フレームワーク — ウィジェット、レイアウト、イベント、ホットリロードをひとつのスタックに統合。OpenPencil の UI フレームワークであり、このプラグインのフォールバックレンダラーの源泉です。 |
-| **[Zode](https://github.com/ZSeven-W/zode)** | ターミナル向けのオープンソースの AI ネイティブコーディングアシスタント — コードを読み、コマンドを実行し、MCP 経由で OpenPencil を操作します。 |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | このプラグインが操作するデザインツール — プロンプトからキャンバスへの生成、並行エージェントチーム、デザイン・アズ・コードの `.op` ファイル、組み込みの MCP サーバー。ここでの正確なプレビュー、インタラクティブキャンバス、マネージドエディターは、すべて OP Studio 自身によって動作しています。 |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM エージェントを出荷するための純 Rust の非同期ランタイム — マルチプロバイダー、エンドツーエンドのツール対応、構造化された権限、本物の MCP、`unsafe` ゼロ。OP Studio の組み込みエージェントランタイムを支えています。 |
+| **[jian](https://github.com/ZSeven-W/jian)** | 純 Rust の GPU-Skia UI フレームワーク — ウィジェット、レイアウト、イベント、ホットリロードをひとつのスタックに統合。OP Studio の UI フレームワークであり、このプラグインのフォールバックレンダラーの源泉です。 |
+| **[Zode](https://github.com/ZSeven-W/zode)** | ターミナル向けのオープンソースの AI ネイティブコーディングアシスタント — コードを読み、コマンドを実行し、MCP 経由で OP Studio を操作します。 |
 | **[noema](https://github.com/ZSeven-W/noema)** | コーディングエージェント向けのローカルファーストで非ベクターのメモリシステム — 検査可能なファイルとしての永続的なメモリで、ランタイムをまたいで動作します。 |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | AI エージェントに `op` でのデザイン方法を教える LLM スキルプラグイン — この DSH プラグインのコンパニオンです。 |
 
@@ -307,7 +307,7 @@ DSH OpenPencil は **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — 
 ## コミュニティ
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong>Discord に参加</strong>
 </a>
 — 質問をしたり、デザインを共有したり、機能を提案したりできます。

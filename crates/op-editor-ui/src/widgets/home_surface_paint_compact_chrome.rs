@@ -130,11 +130,11 @@ pub(super) fn paint_top_bar(
     let brand_x = mark.origin.x + mark.size.x + 8.0;
     let brand_width = cx
         .backend
-        .measure_text_family_styled("OpenPencil", 17.0, SANS, 700, false);
+        .measure_text_family_styled("OP Studio", 17.0, SANS, 700, false);
     if brand_x + brand_width + 8.0 <= layout.mode_switch.origin.x {
         text_weighted(
             cx,
-            "OpenPencil",
+            "OP Studio",
             Point2D::new(
                 mark.origin.x + mark.size.x + 8.0,
                 jian_widgets::centered_text_baseline_y(mark, 17.0),

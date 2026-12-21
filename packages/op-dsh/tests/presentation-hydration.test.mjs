@@ -50,7 +50,7 @@ function renderResult(overrides = {}) {
     sha256: IMAGE_SHA,
     sourcePath: '/tmp/design.op',
     renderer: 'openpencil',
-    rendererBinary: '/Applications/OpenPencil.app/Contents/MacOS/openpencil-desktop',
+    rendererBinary: '/Applications/OP Studio.app/Contents/MacOS/openpencil-desktop',
     fidelity: 'exact',
     warnings: [],
     frames: [{

@@ -77,12 +77,12 @@ Unicode true
   !error "VC_REDIST_FILE does not contain readable ProductVersion metadata"
 !endif
 
-!define PRODUCT_NAME "OpenPencil"
+!define PRODUCT_NAME "OP Studio"
 !define EXE_NAME "openpencil-desktop.exe"
 !define CLI_NAME "op.exe"
 !define PROG_ID "OpenPencil.Document"
-!define REG_APP_KEY "Software\${PRODUCT_NAME}"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
+!define REG_APP_KEY "Software\OpenPencil"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenPencil"
 !define VC_RUNTIME_REG_KEY "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\${ARCH}"
 !define VC_REDIST_EXE "vc_redist.${ARCH}.exe"
 !define VC_REDIST_LOG "$TEMP\OpenPencil-vc-redist-${ARCH}.log"
@@ -187,7 +187,7 @@ Function .onInstSuccess
   vc_runtime_no_reboot_exit:
 FunctionEnd
 
-Section "OpenPencil" SecMain
+Section "OP Studio" SecMain
   SectionIn RO
 
   ; Embed the bundled redistributable's ProductVersion as two DWORDs, unpack it
@@ -320,15 +320,15 @@ Section "OpenPencil" SecMain
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${PRODUCT_NAME}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\openpencil.ico"
-  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "OpenPencil contributors"
-  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://github.com/ZSeven-W/openpencil"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "OP Studio contributors"
+  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://github.com/ZSeven-W/op-studio"
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
 
   ; File association: one ProgID claimed by both OpenPencil extensions.
-  WriteRegStr HKCR "${PROG_ID}" "" "OpenPencil Document"
+  WriteRegStr HKCR "${PROG_ID}" "" "OP Studio Document"
   WriteRegStr HKCR "${PROG_ID}\DefaultIcon" "" "$INSTDIR\openpencil.ico"
   WriteRegStr HKCR "${PROG_ID}\shell" "" "open"
   WriteRegStr HKCR "${PROG_ID}\shell\open\command" "" '"$INSTDIR\${EXE_NAME}" "%1"'

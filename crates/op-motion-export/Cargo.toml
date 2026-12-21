@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Portable OpenPencil motion crop, frame clock, and Rust MP4 encoder"
+description = "Portable OP Studio motion crop, frame clock, and Rust MP4 encoder"
 
 [dependencies]
 op-editor-core = { path = "../op-editor-core" }

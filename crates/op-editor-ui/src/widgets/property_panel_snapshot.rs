@@ -120,6 +120,7 @@ pub struct NodeSnapshot {
     pub has_corner_radius: bool,
     pub can_create_component: bool,
     pub is_image_node: bool,
+    pub model3d: Option<op_editor_core::model3d::Model3d>,
     /// Optional video playback metadata carried by an Image node.
     pub video: Option<VideoSummary>,
     /// Program parameters when the selection is a generator frame. Set by

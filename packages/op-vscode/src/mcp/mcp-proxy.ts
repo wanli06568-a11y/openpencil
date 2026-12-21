@@ -16,7 +16,7 @@ interface ActivePool {
   onActiveChanged(cb: () => void): void;
 }
 
-const NO_ACTIVE_MESSAGE = "No active OpenPencil document. Open a .op file in the editor first.";
+const NO_ACTIVE_MESSAGE = "No active OP Studio document. Open a .op file in the editor first.";
 
 export class McpProxy {
   private readonly pool: ActivePool;

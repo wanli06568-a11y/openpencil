@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "OpenPencil",
+    "message": "OP Studio",
     "description": "Extension name shown in Chrome."
   },
   "extDescription": {
-    "message": "Capture páginas como nós de design editáveis no OpenPencil e extraia com um clique um guia de sistema de design em design.md.",
+    "message": "Capture páginas como nós de design editáveis no OP Studio e extraia com um clique um guia de sistema de design em design.md.",
     "description": "Extension description shown in Chrome."
   },
   "captureButton": {
@@ -20,7 +20,7 @@
     "message": "Extrair design.md"
   },
   "statusDesignWorking": {
-    "message": "Coletando evidências de estilo desidentificadas da página e consultando a OpenPencil AI…"
+    "message": "Coletando evidências de estilo desidentificadas da página e consultando a OP Studio AI…"
   },
   "statusDesignSmartSuccess": {
     "message": "design.md foi gerado e baixado com a IA configurada."
@@ -29,13 +29,13 @@
     "message": "A IA está indisponível; design.md foi gerado e baixado com a alternativa local determinística: $1"
   },
   "designFallbackPairing": {
-    "message": "O OpenPencil não autorizou esta extensão para geração por IA; a alternativa local foi usada."
+    "message": "O OP Studio não autorizou esta extensão para geração por IA; a alternativa local foi usada."
   },
   "designFallbackOffline": {
-    "message": "Não foi possível acessar o OpenPencil em $1."
+    "message": "Não foi possível acessar o OP Studio em $1."
   },
   "designFallbackUnsupported": {
-    "message": "Esta versão do OpenPencil não oferece geração inteligente de design.md."
+    "message": "Esta versão do OP Studio não oferece geração inteligente de design.md."
   },
   "designFallbackError": {
     "message": "Falha na geração inteligente: $1"
@@ -62,7 +62,7 @@
     "message": "Esc para cancelar"
   },
   "endpointLabel": {
-    "message": "Endereço do OpenPencil"
+    "message": "Endereço do OP Studio"
   },
   "endpointHint": {
     "message": "Aplicativo de desktop: Configurações → MCP → inicie o servidor (porta padrão 3100)."
@@ -80,19 +80,19 @@
     "message": "Transferindo a captura ($1)…"
   },
   "statusSending": {
-    "message": "Enviando para o OpenPencil…"
+    "message": "Enviando para o OP Studio…"
   },
   "statusImported": {
-    "message": "$1 nós importados para o OpenPencil."
+    "message": "$1 nós importados para o OP Studio."
   },
   "statusSendingAccount": {
-    "message": "Enviando para a sua conta OpenPencil…"
+    "message": "Enviando para a sua conta OP Studio…"
   },
   "statusSentToAccount": {
-    "message": "Enviado para a sua conta OpenPencil: $1"
+    "message": "Enviado para a sua conta OP Studio: $1"
   },
   "statusSentLocalFallback": {
-    "message": "A sessão da sua conta tinha expirado, então isto foi para o OpenPencil deste computador: $1 nós importados."
+    "message": "A sessão da sua conta tinha expirado, então isto foi para o OP Studio deste computador: $1 nós importados."
   },
   "statusDownloaded": {
     "message": "$1 salvo."
@@ -125,22 +125,22 @@
     "message": "O endereço precisa ser de loopback com uma porta — 127.0.0.1:3100 ou localhost:3100."
   },
   "errorOffline": {
-    "message": "Não é possível alcançar o OpenPencil em $1. Abra o aplicativo de desktop e inicie Configurações → MCP → servidor, ou execute: openpencil-desktop --serve-web 3100"
+    "message": "Não é possível alcançar o OP Studio em $1. Abra o aplicativo de desktop e inicie Configurações → MCP → servidor, ou execute: openpencil-desktop --serve-web 3100"
   },
   "errorTimeout": {
-    "message": "O OpenPencil em $1 aceitou a conexão, mas não respondeu em $2 s. Ele pode estar ocupado ou travado — verifique o aplicativo e tente novamente."
+    "message": "O OP Studio em $1 aceitou a conexão, mas não respondeu em $2 s. Ele pode estar ocupado ou travado — verifique o aplicativo e tente novamente."
   },
   "errorNoIngress": {
-    "message": "Esta versão do OpenPencil não tem entrada para extensões ($1). Atualize o aplicativo ou use “Baixar .op” e abra o arquivo no OpenPencil"
+    "message": "Esta versão do OP Studio não tem entrada para extensões ($1). Atualize o aplicativo ou use “Baixar .op” e abra o arquivo no OP Studio"
   },
   "errorTooLarge": {
-    "message": "Esta captura é maior que $1 MB, e a rota de capturas do OpenPencil a recusa. Use “Baixar .op” e abra o arquivo no OpenPencil"
+    "message": "Esta captura é maior que $1 MB, e a rota de capturas do OP Studio a recusa. Use “Baixar .op” e abra o arquivo no OP Studio"
   },
   "errorAccountTooLarge": {
     "message": "Esta captura é maior que $1 MB, e a caixa de entrada da conta a recusa. Envie para este dispositivo em vez disso."
   },
   "errorImport": {
-    "message": "O OpenPencil recusou a captura: $1"
+    "message": "O OP Studio recusou a captura: $1"
   },
   "errorDownload": {
     "message": "Falha no download: $1"
@@ -164,16 +164,16 @@
     "message": "Conclua o login na página que acabou de abrir e reabra esta janela."
   },
   "accountSignedOut": {
-    "message": "Sessão encerrada na sua conta OpenPencil."
+    "message": "Sessão encerrada na sua conta OP Studio."
   },
   "accountSignOutManual": {
     "message": "Conclua a saída na página da conta que acabou de abrir."
   },
   "accountUnavailable": {
-    "message": "Não foi possível acessar sua conta OpenPencil: $1"
+    "message": "Não foi possível acessar sua conta OP Studio: $1"
   },
   "errorAccountSignedOut": {
-    "message": "A sessão da sua conta OpenPencil expirou. Entre novamente e tente outra vez."
+    "message": "A sessão da sua conta OP Studio expirou. Entre novamente e tente outra vez."
   },
   "errorAccountForbidden": {
     "message": "O hub recusou a origem ou o token de sessão deste envio. Entre novamente e tente outra vez. ($1)"
@@ -191,10 +191,10 @@
     "message": "Envios demais para a sua conta. Tente novamente em cerca de $1 segundos."
   },
   "errorAccountRejected": {
-    "message": "A sua conta OpenPencil recusou a captura: $1"
+    "message": "A sua conta OP Studio recusou a captura: $1"
   },
   "errorAccountUnavailable": {
-    "message": "A sua conta OpenPencil não consegue receber capturas agora ($1). Tente mais tarde ou envie para o OpenPencil deste computador."
+    "message": "A sua conta OP Studio não consegue receber capturas agora ($1). Tente mais tarde ou envie para o OP Studio deste computador."
   },
   "regionLabel": {
     "message": "Região"
@@ -209,9 +209,9 @@
     "message": "Enviar para"
   },
   "deliveryLocal": {
-    "message": "OpenPencil neste computador"
+    "message": "OP Studio neste computador"
   },
   "deliveryAccount": {
-    "message": "Minha conta OpenPencil"
+    "message": "Minha conta OP Studio"
   }
 }

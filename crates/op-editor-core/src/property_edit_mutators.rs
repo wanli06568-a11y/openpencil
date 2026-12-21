@@ -72,6 +72,7 @@ impl EditorState {
             return false;
         }
         match focus {
+            PropertyFocus::Stage(field) => return self.edit_stage_field(field, &value.to_string()),
             PropertyFocus::PageBackgroundHex => return false,
             PropertyFocus::ImageTileScale => {
                 return self.set_selected_image_tile_scale(value);
@@ -377,7 +378,8 @@ impl EditorState {
             // TEXT focuses (placeholder / value / label) are likewise
             // committed via the host commit path's string arm, not this
             // numeric one.
-            PropertyFocus::PageBackgroundHex
+            PropertyFocus::Stage(_)
+            | PropertyFocus::PageBackgroundHex
             | PropertyFocus::FillHex(_)
             | PropertyFocus::StrokeHex
             | PropertyFocus::WidgetPlaceholder

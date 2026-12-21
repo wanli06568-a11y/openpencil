@@ -1,4 +1,4 @@
-# OpenPencil Global ingress to CN home relay
+# OP Studio Global ingress to CN home relay
 
 This directory provides a production-oriented, nested-TLS deployment scaffold
 for overseas users connecting to a China home collaboration relay.

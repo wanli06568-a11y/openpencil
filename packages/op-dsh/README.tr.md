@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>OpenPencil için DeepSeek Harness eklentisi — sohbet içinde gerçek <code>.op</code> belgelerini önizleyin, inceleyin ve düzenleyin.</strong><br />
+  <strong>OP Studio için DeepSeek Harness eklentisi — sohbet içinde gerçek <code>.op</code> belgelerini önizleyin, inceleyin ve düzenleyin.</strong><br />
   <sub>Birebir Çok Kareli Önizlemeler &bull; Etkileşimli Tuval &bull; Yönetilen Düzenleyici &bull; Ajan-Yerli Tasarım Araçları</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil — çok kareli önizleme ve kenar çubuğu düzenleyicisi" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio — çok kareli önizleme ve kenar çubuğu düzenleyicisi" width="100%" />
 </p>
 <p align="center"><sub>Etkileşimli tuval ve yönetilen düzenleyici çalışma alanıyla birebir çok kareli <code>.op</code> önizlemeleri</sub></p>
 
-## Neden DSH OpenPencil
+## Neden DSH OP Studio
 
-DSH OpenPencil, [DeepSeek Harness](https://github.com/deepseek-ai/DSH) ile [OpenPencil](https://github.com/ZSeven-W/openpencil)'ı birbirine bağlar; böylece bir Ajan, üretilmiş bir görsel döndürmek yerine gerçek, düzenlenebilir, etkileşimli bir tasarım tuvalini yönetir.
+DSH OP Studio, [DeepSeek Harness](https://github.com/deepseek-ai/DSH) ile [OP Studio](https://github.com/ZSeven-W/op-studio)'ı birbirine bağlar; böylece bir Ajan, üretilmiş bir görsel döndürmek yerine gerçek, düzenlenebilir, etkileşimli bir tasarım tuvalini yönetir.
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil, [DeepSeek Harness](https://github.com/deepseek-ai/DSH) ile [Open
 
 ### 🖼️ Birebir Çok Kareli Önizlemeler
 
-Kurulu OpenPencil başsız dışa aktarıcısı tasarıma sadık önizlemeler üretir: ilk üst düzey kare, oynatıma uygun büyük bir PNG olarak; ayrıca çok kareli belgeler için yatay kaydırılabilir bir küçük resim şeridi, tıklayarak seçme ve önceki/sonraki gezinme.
+Kurulu OP Studio başsız dışa aktarıcısı tasarıma sadık önizlemeler üretir: ilk üst düzey kare, oynatıma uygun büyük bir PNG olarak; ayrıca çok kareli belgeler için yatay kaydırılabilir bir küçük resim şeridi, tıklayarak seçme ve önceki/sonraki gezinme.
 
 </td>
 <td width="50%">
 
 ### 🗺️ Etkileşimli Tuval
 
-"Etkileşimli tuvale aç" seçeneği, salt okunur OpenPencil Web SDK'sını kaydırma, yakınlaştırma ve sığdırma ile tembel olarak yükler — sohbetten çıkmadan herhangi bir sayfayı, iç içe düğümü veya etkin olmayan sayfayı inceleyin.
+"Etkileşimli tuvale aç" seçeneği, salt okunur OP Studio Web SDK'sını kaydırma, yakınlaştırma ve sığdırma ile tembel olarak yükler — sohbetten çıkmadan herhangi bir sayfayı, iç içe düğümü veya etkin olmayan sayfayı inceleyin.
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ Kurulu OpenPencil başsız dışa aktarıcısı tasarıma sadık önizlemeler ü
 
 ### ✏️ Yönetilen Düzenleyici
 
-`editable: true` ile düzenleme eylemi, yönetilen OpenPencil düzenleyicisini — seçim, katmanlar, özellikler, çizim araçları, geri al/yinele ve açık kaydetme semantiği — tam ekran seçeneği olan yeniden boyutlandırılabilir sağ taraftaki çalışma alanında açar.
+`editable: true` ile düzenleme eylemi, yönetilen OP Studio düzenleyicisini — seçim, katmanlar, özellikler, çizim araçları, geri al/yinele ve açık kaydetme semantiği — tam ekran seçeneği olan yeniden boyutlandırılabilir sağ taraftaki çalışma alanında açar.
 
 </td>
 <td width="50%">
 
 ### 🤖 Ajan-Yerli Tasarım Araçları
 
-Beş doğrudan tuval aracı ve altı `openpencil_pipeline_*` aracı, Ajan'ın yönetilen OpenPencil çalışma zamanları üzerinden gerçek bir tuval oluşturmasını, incelemesini, iyileştirmesini, yayımlamasını, değiştirmesini ve okumasını sağlar.
+Beş doğrudan tuval aracı ve altı `openpencil_pipeline_*` aracı, Ajan'ın yönetilen OP Studio çalışma zamanları üzerinden gerçek bir tuval oluşturmasını, incelemesini, iyileştirmesini, yayımlamasını, değiştirmesini ve okumasını sağlar.
 
 </td>
 </tr>
@@ -135,7 +135,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> OpenPencil eklentisi geneldir ve npm belirteci gerektirmez. DSH ön sürümünün kendisi kayıt defteri kimlik doğrulaması gerektiriyorsa, bu kimlik bilgisini çalışma kopyasının dışında kullanıcı düzeyinde veya geçici bir npm yapılandırmasında saklayın. Bu depo bilinçli olarak hiçbir kayıt defteri kimlik bilgisi içermez.
+> OP Studio eklentisi geneldir ve npm belirteci gerektirmez. DSH ön sürümünün kendisi kayıt defteri kimlik doğrulaması gerektiriyorsa, bu kimlik bilgisini çalışma kopyasının dışında kullanıcı düzeyinde veya geçici bir npm yapılandırmasında saklayın. Bu depo bilinçli olarak hiçbir kayıt defteri kimlik bilgisi içermez.
 
 ## Tasarım Araçları
 
@@ -171,33 +171,33 @@ Paketle gelen `openpencil-design` skill'i isteğe bağlı, ince bir başvuru ola
 
 ## Web Görüntüleyici Varlıkları
 
-DSH bir istemci eklentisi için yalnızca `client.js` sunar; bu nedenle OpenPencil ESM SDK'sı ve WASM'ı, açıkça aynı kaynaklı varlıklar olarak hazırlanır:
+DSH bir istemci eklentisi için yalnızca `client.js` sunar; bu nedenle OP Studio ESM SDK'sı ve WASM'ı, açıkça aynı kaynaklı varlıklar olarak hazırlanır:
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-Senkronizasyon komutu varsayılan olarak kapsayan OpenPencil monorepo kökünü (`../..`) kullanır ve kardeş bir `../openpencil` çalışma kopyasına geri döner. `OPENPENCIL_ROOT` veya `--openpencil-root` ile geçersiz kılabilirsiniz. Eksiksiz, önceden derlenmiş bir varlık dizini `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` ile seçilebilir. Çalışma zamanı araması `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` ile geçersiz kılınabilir.
+Senkronizasyon komutu varsayılan olarak kapsayan OP Studio monorepo kökünü (`../..`) kullanır ve kardeş bir `../openpencil` çalışma kopyasına geri döner. `OPENPENCIL_ROOT` veya `--openpencil-root` ile geçersiz kılabilirsiniz. Eksiksiz, önceden derlenmiş bir varlık dizini `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` ile seçilebilir. Çalışma zamanı araması `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` ile geçersiz kılınabilir.
 
 Görüntüleyici varlıkları yalnızca kullanıcı tuvale açtıktan sonra tembel olarak yüklenir. Yoksa veya geçersizse PNG önizlemesi kullanılabilir kalır ve hiçbir tuval düğmesi tanıtılmaz.
 
 ## Yönetilen Düzenleyici
 
-Düzenlenebilir oturumlar, `op-vscode` tarafından kullanılan mimariyle aynı olan OpenPencil'in yönetilen web ana bilgisayarını kullanır. Eklenti ana bilgisayarı yalnızca yetkili bir kullanıcı eyleminin ardından başlatır, arka plan süreci belirtecini bellekte tutar, iframe kaynağını ve kaynağını doğrular ve düzenleyici oturumu sona erdiğinde süreci kapatır. Düzenleyici yüzeyi aşamalı olarak seçilir: ana bilgisayar bu arayüzü bildirdiğinde yerel Araç ayrıntıları, aksi takdirde yeniden boyutlandırma ve tam ekran kontrolleriyle eklentinin sağ taraftaki çalışma alanı.
+Düzenlenebilir oturumlar, `op-vscode` tarafından kullanılan mimariyle aynı olan OP Studio'in yönetilen web ana bilgisayarını kullanır. Eklenti ana bilgisayarı yalnızca yetkili bir kullanıcı eyleminin ardından başlatır, arka plan süreci belirtecini bellekte tutar, iframe kaynağını ve kaynağını doğrular ve düzenleyici oturumu sona erdiğinde süreci kapatır. Düzenleyici yüzeyi aşamalı olarak seçilir: ana bilgisayar bu arayüzü bildirdiğinde yerel Araç ayrıntıları, aksi takdirde yeniden boyutlandırma ve tam ekran kontrolleriyle eklentinin sağ taraftaki çalışma alanı.
 
-Başlatma, yavaş bağlamalarda güvenli bir listening handshake kullanır: hazır olma denetimleri yalnızca paketlenmiş ana bilgisayar bağlı adresini bildirdikten sonra başlar. Masaüstü OpenPencil kurulumu gerekmez.
+Başlatma, yavaş bağlamalarda güvenli bir listening handshake kullanır: hazır olma denetimleri yalnızca paketlenmiş ana bilgisayar bağlı adresini bildirdikten sonra başlar. Masaüstü OP Studio kurulumu gerekmez.
 
-Yayımlanan kurulumlar altı yerel hedefi destekler: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` ve `win32-x64`; Linux paketleri glibc gerektirir. Kök paket, işletim sistemi ve CPU'ya göre tam sürümlü `optionalDependencies` aracılığıyla uygun platform paketini seçer (örneğin `@zseven-w/dsh-openpencil-darwin-arm64`). Bu paket, birbiriyle eşleşen `op-host-web-server` ve düzenleyici web paketini tek bir çalışma zamanı olarak sunar. Bu nedenle yönetilen düzenleyici `/Applications/OpenPencil.app` uygulamasına, `PATH` üzerindeki `openpencil-desktop` dosyasına veya bir OpenPencil kaynak checkout'una bağlı değildir.
+Yayımlanan kurulumlar altı yerel hedefi destekler: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` ve `win32-x64`; Linux paketleri glibc gerektirir. Kök paket, işletim sistemi ve CPU'ya göre tam sürümlü `optionalDependencies` aracılığıyla uygun platform paketini seçer (örneğin `@zseven-w/dsh-openpencil-darwin-arm64`). Bu paket, birbiriyle eşleşen `op-host-web-server` ve düzenleyici web paketini tek bir çalışma zamanı olarak sunar. Bu nedenle yönetilen düzenleyici `/Applications/OP Studio.app` uygulamasına, `PATH` üzerindeki `openpencil-desktop` dosyasına veya bir OP Studio kaynak checkout'una bağlı değildir.
 
 Tuval kirliyken DSH eklentiyi yeniden yükler veya kaldırırsa, ana bilgisayar en fazla yedi gün boyunca opak bir yerel kurtarma taslağı tutar. Aynı kaynağı yeniden açmak, onu canlı tuvale geri yüklemeden önce sorar; kurtarma, kullanıcı açıkça kaydedene kadar `.op` dosyasını asla üzerine yazmaz.
 
 Altı platformun resmi paketleri, korumalı release derlemesi sırasında Çin ve Global iş birliği bootstrap uç noktalarıyla enjekte edilir; enjekte edilen değerler yayımdan önce doğrulanır. Bu enjeksiyon olmadan yerelde oluşturulan bir derleme, DSH başlatılmadan önce bootstrap değerini `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap` ile geçersiz kılabilir. Değer `https` kullanmalı ve yol tam olarak `/api/v1/collaboration/bootstrap` olmalıdır.
 
-Cihazlar arası tuval eşitlemesi için hem PC/DSH yerel çalışma zamanı hem de mobil uygulama, güncel iş birliği kuyruğu düzeltmesini içeren aynı OpenPencil sürüm hattına güncellenmelidir. Eski bir mobil uygulama yeni bir PC çalışma zamanıyla birlikte kullanıldığında uzak imleçler görünse bile tuval commit'leri alınamayabilir.
+Cihazlar arası tuval eşitlemesi için hem PC/DSH yerel çalışma zamanı hem de mobil uygulama, güncel iş birliği kuyruğu düzeltmesini içeren aynı OP Studio sürüm hattına güncellenmelidir. Eski bir mobil uygulama yeni bir PC çalışma zamanıyla birlikte kullanıldığında uzak imleçler görünse bile tuval commit'leri alınamayabilir.
 
 Bu depodan geliştirme yaparken DSH'yi başlatmadan önce sırasıyla düzenleyici Web bundle'ını ve yerel ana bilgisayarı derleyin, ardından birbiriyle eşleşen çalışma zamanını hazırlayın.
 
-`pnpm run build:editor-web`, OpenPencil'ın resmi olarak desteklediği WASM bundle gate'ini çalıştırır. Bash, `wasm32-unknown-unknown` target'ı bulunan Cargo/Rust, `wasm-bindgen` CLI, Binaryen `wasm-opt`, Node.js ve `gzip` gerekir; saf Rust derlemesi için EMSDK gerekmez. Web derlemesi iş birliği bootstrap derleme değişkenlerini kullanmaz. `pnpm run build:editor-runtime` öncesinde hem `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` hem de `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL` ayarlanmalıdır. Bunlar yalnızca yerel Cargo derlemesinde kullanılır ve değişkenlerden biri eksikse derleme fail closed biçiminde durur. Her iki derleme de başarıyla tamamlandıktan sonra son komutla çalışma zamanını hazırlayın.
+`pnpm run build:editor-web`, OP Studio'ın resmi olarak desteklediği WASM bundle gate'ini çalıştırır. Bash, `wasm32-unknown-unknown` target'ı bulunan Cargo/Rust, `wasm-bindgen` CLI, Binaryen `wasm-opt`, Node.js ve `gzip` gerekir; saf Rust derlemesi için EMSDK gerekmez. Web derlemesi iş birliği bootstrap derleme değişkenlerini kullanmaz. `pnpm run build:editor-runtime` öncesinde hem `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` hem de `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL` ayarlanmalıdır. Bunlar yalnızca yerel Cargo derlemesinde kullanılır ve değişkenlerden biri eksikse derleme fail closed biçiminde durur. Her iki derleme de başarıyla tamamlandıktan sonra son komutla çalışma zamanını hazırlayın.
 
 ```sh
 pnpm run build:editor-web
@@ -244,10 +244,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -282,14 +282,14 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 ## Ekosistem
 
-DSH OpenPencil, **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — dünyanın ilk açık kaynaklı, yapay zekâ yerli vektör tasarım aracı — için DeepSeek Harness eklentisidir ve saf Rust, yapay zekâ yerli araçlardan oluşan **[ZSeven-W](https://github.com/ZSeven-W)** ailesinin bir parçasıdır.
+DSH OP Studio, **[OP Studio](https://github.com/ZSeven-W/op-studio)** — dünyanın ilk açık kaynaklı, yapay zekâ yerli vektör tasarım aracı — için DeepSeek Harness eklentisidir ve saf Rust, yapay zekâ yerli araçlardan oluşan **[ZSeven-W](https://github.com/ZSeven-W)** ailesinin bir parçasıdır.
 
 | Proje | Nedir |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | Bu eklentinin yönlendirdiği tasarım aracı — komuttan tuvale üretim, eşzamanlı ajan ekipleri, kod olarak tasarım `.op` dosyaları ve yerleşik bir MCP sunucusu. Buradaki birebir önizlemeler, etkileşimli tuval ve yönetilen düzenleyici, OpenPencil'in kendisi tarafından desteklenir. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM ajanlarını dağıtmak için saf Rust eşzamansız çalışma zamanı — çok sağlayıcılı, uçtan uca araç yetenekli, yapılandırılmış izinler, gerçek MCP, sıfır `unsafe`. OpenPencil'in yerleşik ajan çalışma zamanını destekler. |
-| **[jian](https://github.com/ZSeven-W/jian)** | Saf Rust, GPU-Skia UI çerçevesi — tek bir yığında pencere öğeleri, yerleşim, olaylar ve anında yeniden yükleme. OpenPencil'in UI çerçevesi ve bu eklentinin yedek işleyicisinin kaynağı. |
-| **[Zode](https://github.com/ZSeven-W/zode)** | Terminaliniz için açık kaynaklı, yapay zekâ yerli kodlama asistanı — kodunuzu okur, komutları çalıştırır ve OpenPencil'ı MCP üzerinden yönlendirir. |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | Bu eklentinin yönlendirdiği tasarım aracı — komuttan tuvale üretim, eşzamanlı ajan ekipleri, kod olarak tasarım `.op` dosyaları ve yerleşik bir MCP sunucusu. Buradaki birebir önizlemeler, etkileşimli tuval ve yönetilen düzenleyici, OP Studio'in kendisi tarafından desteklenir. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM ajanlarını dağıtmak için saf Rust eşzamansız çalışma zamanı — çok sağlayıcılı, uçtan uca araç yetenekli, yapılandırılmış izinler, gerçek MCP, sıfır `unsafe`. OP Studio'in yerleşik ajan çalışma zamanını destekler. |
+| **[jian](https://github.com/ZSeven-W/jian)** | Saf Rust, GPU-Skia UI çerçevesi — tek bir yığında pencere öğeleri, yerleşim, olaylar ve anında yeniden yükleme. OP Studio'in UI çerçevesi ve bu eklentinin yedek işleyicisinin kaynağı. |
+| **[Zode](https://github.com/ZSeven-W/zode)** | Terminaliniz için açık kaynaklı, yapay zekâ yerli kodlama asistanı — kodunuzu okur, komutları çalıştırır ve OP Studio'ı MCP üzerinden yönlendirir. |
 | **[noema](https://github.com/ZSeven-W/noema)** | Kodlama ajanları için yerel öncelikli, vektör tabanlı olmayan bellek sistemi — incelenebilir dosyalar olarak kalıcı bellek, çalışma zamanları arasında çalışır. |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | Yapay zekâ ajanlarına `op` ile nasıl tasarım yapılacağını öğreten LLM beceri eklentisi — bu DSH eklentisinin bir eşlikçisi. |
 
@@ -307,7 +307,7 @@ Katkılar memnuniyetle karşılanır! Fork edip kopyalayın, bir dal oluşturun,
 ## Topluluk
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong> Discord'umuza Katılın</strong>
 </a>
 — Sorular sorun, tasarımlarınızı paylaşın, özellikler önerin.

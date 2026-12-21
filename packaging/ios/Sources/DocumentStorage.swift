@@ -24,7 +24,7 @@ enum DocumentStorage {
                 create: true
             )
         } catch {
-            NSLog("OpenPencil could not prepare its documents directory: %@", error.localizedDescription)
+            NSLog("OP Studio could not prepare its documents directory: %@", error.localizedDescription)
             return nil
         }
     }

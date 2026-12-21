@@ -11,18 +11,18 @@ const defaultRepositoryRoot = resolve(defaultPackagesRoot, '..');
 
 const manifestPaths = [
   'package.json',
-  'op-web-sdk/package.json',
-  'op-web-sdk-react/package.json',
-  'op-web-sdk-vue/package.json',
+  'op-studio-web-sdk/package.json',
+  'op-studio-web-sdk-react/package.json',
+  'op-studio-web-sdk-vue/package.json',
 ];
 
 const sdkEntryPaths = [
-  'op-web-sdk/src/index.ts',
-  'op-web-sdk-react/src/index.ts',
-  'op-web-sdk-vue/src/index.ts',
+  'op-studio-web-sdk/src/index.ts',
+  'op-studio-web-sdk-react/src/index.ts',
+  'op-studio-web-sdk-vue/src/index.ts',
 ];
 
-const sdkWorkspaceNames = ['op-web-sdk', 'op-web-sdk-react', 'op-web-sdk-vue'];
+const sdkWorkspaceNames = ['op-studio-web-sdk', 'op-studio-web-sdk-react', 'op-studio-web-sdk-vue'];
 const managedPaths = [...manifestPaths, ...sdkEntryPaths, 'bun.lock'];
 
 export function renderPackageManifest(source, version) {

@@ -251,7 +251,13 @@ impl PropertyPanel {
     ) -> Self {
         let ui = &state.editor_ui;
         let code_tab_available = ui.code_property_tab_available();
-        let property_tab = ui.effective_property_tab();
+        let stage =
+            crate::widgets::property_panel_3d::StageLayout::new(state, snapshot.model3d.as_ref());
+        let property_tab = if stage.is_some() {
+            op_editor_core::PropertyTab::Design
+        } else {
+            ui.effective_property_tab()
+        };
         let color_variables = color_variable_options(state);
         let color_variable_count = color_variables.len();
         let flex_layout = snapshot.flex_layout;
@@ -317,6 +323,7 @@ impl PropertyPanel {
             density_scale,
             color_variable_picker_scroll: ui.property_color_variable_picker_scroll.offset.max(0.0),
             color_variable_picker_hover: ui.property_color_variable_picker_hover,
+            stage,
             snapshot,
             theme: theme_for(ui),
             page_only: false,

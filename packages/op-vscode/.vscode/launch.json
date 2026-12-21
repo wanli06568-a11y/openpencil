@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run OpenPencil Extension",
+      "name": "Run OP Studio Extension",
       "type": "extensionHost",
       "request": "launch",
       "args": [

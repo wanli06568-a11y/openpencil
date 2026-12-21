@@ -16,7 +16,7 @@ doubao-openpencil setup
 ## Install from a monorepo checkout
 
 ```sh
-git clone https://github.com/ZSeven-W/openpencil.git
+git clone https://github.com/ZSeven-W/op-studio.git
 cd openpencil/packages/op-doubao
 npm run build:editor-runtime && npm run stage:editor-runtime
 # Or point at an existing verified runtime root:

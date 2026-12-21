@@ -140,7 +140,7 @@ unless release_env.fetch("OPENPENCIL_RELEASE_REF") == "${{ inputs.release_ref }}
   raise "source gate must validate the explicit release ref"
 end
 unless release_env.fetch("OPENPENCIL_CANONICAL_REMOTE") ==
-    "https://github.com/ZSeven-W/openpencil.git"
+    "https://github.com/ZSeven-W/op-studio.git"
   raise "release ref must be resolved against the canonical public repository"
 end
 release_script = release_step.fetch("run")
@@ -234,7 +234,7 @@ reject_literal 'IOS_USES_NON_EXEMPT_ENCRYPTION' "$workflow"
 reject_literal 'IOS_ENCRYPTION_EXPORT_COMPLIANCE_CODE' "$workflow"
 require_literal 'OPENPENCIL_RELEASE_SHA: ${{ inputs.release_sha }}' "$workflow"
 require_literal 'OPENPENCIL_RELEASE_REF: ${{ inputs.release_ref }}' "$workflow"
-require_literal 'OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/openpencil.git' "$workflow"
+require_literal 'OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/op-studio.git' "$workflow"
 require_literal 'tools/check-op-auth-remote-ref.sh --self-test' "$workflow"
 require_literal 'tools/ios-build-number.sh --self-test' "$workflow"
 require_literal 'build_number=$(tools/ios-build-number.sh)' "$workflow"

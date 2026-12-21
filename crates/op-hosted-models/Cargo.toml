@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil verified Hosted model discovery and transport shared by desktop and mobile"
+description = "OP Studio verified Hosted model discovery and transport shared by desktop and mobile"
 
 [features]
 default = []

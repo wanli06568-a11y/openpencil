@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil ~/.openpencil file-backed config primitives"
+description = "OP Studio ~/.openpencil file-backed config primitives"
 
 [dependencies]
 serde = { workspace = true }

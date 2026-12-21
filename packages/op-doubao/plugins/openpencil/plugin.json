@@ -1,11 +1,11 @@
 {
   "name": "openpencil",
   "version": "0.1.1",
-  "displayName": "OpenPencil",
-  "description": "Editable Rust OpenPencil UI design canvas, native .op design tools, and uploadable Doubao Desktop skills for Doubao Work (豆包办公 / 豆包电脑版).",
+  "displayName": "OP Studio",
+  "description": "Editable Rust OP Studio UI design canvas, native .op design tools, and uploadable Doubao Desktop skills for Doubao Work (豆包办公 / 豆包电脑版).",
   "author": {
     "name": "ZSeven-W",
-    "url": "https://github.com/ZSeven-W/openpencil"
+    "url": "https://github.com/ZSeven-W/op-studio"
   },
   "license": "MIT",
   "keywords": [

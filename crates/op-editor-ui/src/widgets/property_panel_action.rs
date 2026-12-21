@@ -161,6 +161,7 @@ pub enum CodegenAction {
 /// parameter strings.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PropertyPanelAction {
+    Model3d(op_editor_core::model3d::Control3d),
     /// User clicked a tab in the pinned Design / Code strip — the host
     /// switches `editor_ui.property_tab`.
     SetPropertyTab(op_editor_core::PropertyTab),
@@ -269,6 +270,10 @@ pub enum PropertyPanelAction {
     /// `FileAction::ExportImageConfirm` so the document exports at
     /// the chosen scale + format (pops the native Save dialog).
     ExportImageNow,
+    ExportGlb,
+    OpenStage,
+    ToggleStageShapes,
+    ToggleStageMaterial,
     /// User clicked the Effects section's "+" — host toggles the
     /// three-kind add-menu.
     ToggleEffectAddPicker,

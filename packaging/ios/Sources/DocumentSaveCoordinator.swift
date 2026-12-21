@@ -86,7 +86,7 @@ final class DocumentSaveCoordinator: NSObject {
         do {
             staged = try makeStagedFileURL(filename: filename)
         } catch {
-            NSLog("OpenPencil could not prepare a save file: %@", error.localizedDescription)
+            NSLog("OP Studio could not prepare a save file: %@", error.localizedDescription)
             fail()
             return
         }
@@ -176,7 +176,7 @@ final class DocumentSaveCoordinator: NSObject {
                     self.commit(handle: handle, displayName: name.isEmpty ? filename : name)
                 case .failure(let error):
                     NSLog(
-                        "OpenPencil could not rewrite the bound save destination: %@",
+                        "OP Studio could not rewrite the bound save destination: %@",
                         error.localizedDescription
                     )
                     self.presentPicker(for: staged)
@@ -358,7 +358,7 @@ final class DocumentSaveCoordinator: NSObject {
         } catch {
             if (error as NSError).code != NSFileNoSuchFileError {
                 NSLog(
-                    "OpenPencil could not remove save staging directory: %@",
+                    "OP Studio could not remove save staging directory: %@",
                     error.localizedDescription
                 )
             }
@@ -415,7 +415,7 @@ final class DocumentSaveCoordinator: NSObject {
         let alert = UIAlertController(
             title: NSLocalizedString("Unable to Save Document", comment: "Save failure title"),
             message: NSLocalizedString(
-                "OpenPencil could not save this document.",
+                "OP Studio could not save this document.",
                 comment: "Save failure message"
             ),
             preferredStyle: .alert

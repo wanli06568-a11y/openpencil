@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish    = false
-description = "OpenHarmony (OHOS) NAPI marshalling layer for the OpenPencil engine player (op-engine-ffi)"
+description = "OpenHarmony (OHOS) NAPI marshalling layer for the OP Studio engine player (op-engine-ffi)"
 
 [lib]
 # The ArkTS import specifier IS the library file name

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil desktop host — winit + wgpu binary that drives the Rust editor on macOS / Linux / Windows"
+description = "OP Studio desktop host — winit + wgpu binary that drives the Rust editor on macOS / Linux / Windows"
 
 # The shipped executable keeps the stable `openpencil-desktop` name so
 # release artifacts + external CLI integrations are unaffected by the
@@ -45,18 +45,18 @@ dev-op-auth-abi-v2 = [
 # OS launches this binary with the document path in argv, which
 # `main.rs` opens at startup (see `src/main.rs` argv handling).
 [package.metadata.bundle]
-name = "OpenPencil"
+name = "OP Studio"
 identifier = "com.zseven-w.openpencil"
 icon = ["assets/icon.icns"]
 
 [[package.metadata.bundle.file_associations]]
 ext = "op"
-name = "OpenPencil Document"
+name = "OP Studio Document"
 role = "Editor"
 
 [[package.metadata.bundle.file_associations]]
 ext = "pen"
-name = "OpenPencil Document"
+name = "OP Studio Document"
 role = "Editor"
 
 # Figma `.fig` binary exports — routes through the desktop's

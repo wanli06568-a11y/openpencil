@@ -3,7 +3,7 @@
 # directory.
 #
 # Mirrors the workspace's other wasm gates (`tools/check-wasm-bundle.sh` for
-# op-host-web, `crates/op-web-sdk/tools/build-wasm.sh` for the web SDK):
+# op-host-web, `crates/op-studio-web-sdk/tools/build-wasm.sh` for the web SDK):
 # cargo build → wasm-bindgen → wasm-opt, no wasm-pack (0.13.1 is broken on
 # stable Rust, and pinning the CLI from Cargo.lock is the only version story
 # that holds).
@@ -30,7 +30,7 @@
 #
 # The extension loads the copy in `wasm/`, which is a build product and is
 # gitignored (same policy as `crates/op-host-web/pkg/` and
-# `packages/op-web-sdk/wasm/`). Run this before "Load unpacked", and again
+# `packages/op-studio-web-sdk/wasm/`). Run this before "Load unpacked", and again
 # after changing anything under `crates/op-chrome-extension-core/`.
 #
 # Exit semantics:

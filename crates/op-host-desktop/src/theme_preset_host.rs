@@ -108,7 +108,7 @@ fn export_preset_dialog(state: &EditorState) {
         sanitize_preset_file_stem(THEME_PRESET_EXPORT_NAME)
     );
     let Some(path) = rfd::FileDialog::new()
-        .add_filter("OpenPencil Theme Preset", &["optheme"])
+        .add_filter("OP Studio Theme Preset", &["optheme"])
         .set_file_name(&file_name)
         .save_file()
     else {
@@ -134,7 +134,7 @@ fn export_preset_dialog(state: &EditorState) {
 /// `null`); the Rust host logs it. One undo step per import.
 fn import_preset_dialog(host: &mut WidgetHostNative) {
     let Some(path) = rfd::FileDialog::new()
-        .add_filter("OpenPencil Theme Preset", &["optheme"])
+        .add_filter("OP Studio Theme Preset", &["optheme"])
         .pick_file()
     else {
         return;

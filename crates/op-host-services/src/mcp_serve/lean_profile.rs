@@ -26,7 +26,7 @@ use super::tool_catalog::LEAN_TOOLS;
 use super::tool_profile::schema_name;
 
 /// The loop every lean description is anchored to.
-const WORKFLOW: &str = "OpenPencil lean profile — loop: get_editor_state → get_guidelines → \
+const WORKFLOW: &str = "OP Studio lean profile — loop: get_editor_state → get_guidelines → \
 batch_design → snapshot_layout / get_screenshot → finalize_design.";
 
 fn lean_description(tool: &str) -> String {
@@ -65,7 +65,7 @@ fn lean_description(tool: &str) -> String {
              for visual QA. With a single nodeId, pass format (png|jpeg|webp|pdf) to EXPORT base64 bytes."
         }
         "finalize_design" => {
-            "STEP 5 · FINISH. Run OpenPencil's deterministic post-generation repair passes \
+            "STEP 5 · FINISH. Run OP Studio's deterministic post-generation repair passes \
              (layout, contrast, overflow, chrome dedupe, image slots, …) and save. Call ONCE \
              after your batch_design calls succeed and BEFORE presenting the result. Returns a \
              repair summary, complete, blockingAdvisoryCount and advisories. You MUST NOT \

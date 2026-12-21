@@ -770,7 +770,7 @@ mod lazy_chunk_tests {
 
     #[test]
     fn collects_cjk_chunks_and_preserves_selection_across_reflow() {
-        let raw = r#"{"version":"0.8.0","children":[{"type":"text","id":"t-cjk","name":"H","x":0,"y":0,"width":200,"height":40,"content":"OpenPencil 设计，你好","fontFamily":"Noto Sans SC"}]}"#;
+        let raw = r#"{"version":"0.8.0","children":[{"type":"text","id":"t-cjk","name":"H","x":0,"y":0,"width":200,"height":40,"content":"OP Studio 设计，你好","fontFamily":"Noto Sans SC"}]}"#;
         let mut state =
             op_editor_core::EditorState::from_document(serde_json::from_str(raw).unwrap());
         let chunks = collect_document_cjk_chunks(&state);

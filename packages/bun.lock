@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@zseven-w/openpencil-packages",
+      "name": "@zseven-w/op-studio-packages",
       "devDependencies": {
         "@iconify-json/feather": "^1.2.1",
         "@iconify-json/lucide": "^1.2.93",
@@ -28,9 +28,9 @@
         "typescript": "^5",
       },
     },
-    "op-web-sdk": {
-      "name": "@zseven-w/op-web-sdk",
-      "version": "0.9.4",
+    "op-studio-web-sdk": {
+      "name": "@zseven-w/op-studio-web-sdk",
+      "version": "0.10.0",
       "devDependencies": {
         "jsdom": "^25.0.0",
         "tsup": "^8.0.0",
@@ -38,11 +38,11 @@
         "vitest": "^3.0.0",
       },
     },
-    "op-web-sdk-react": {
-      "name": "@zseven-w/op-web-sdk-react",
-      "version": "0.9.4",
+    "op-studio-web-sdk-react": {
+      "name": "@zseven-w/op-studio-web-sdk-react",
+      "version": "0.10.0",
       "dependencies": {
-        "@zseven-w/op-web-sdk": "workspace:*",
+        "@zseven-w/op-studio-web-sdk": "workspace:*",
       },
       "devDependencies": {
         "@testing-library/react": "^16.0.0",
@@ -60,11 +60,11 @@
         "react-dom": "^19.0.0",
       },
     },
-    "op-web-sdk-vue": {
-      "name": "@zseven-w/op-web-sdk-vue",
-      "version": "0.9.4",
+    "op-studio-web-sdk-vue": {
+      "name": "@zseven-w/op-studio-web-sdk-vue",
+      "version": "0.10.0",
       "dependencies": {
-        "@zseven-w/op-web-sdk": "workspace:*",
+        "@zseven-w/op-studio-web-sdk": "workspace:*",
       },
       "devDependencies": {
         "@vitejs/plugin-vue": "^5.0.0",
@@ -545,11 +545,11 @@
 
     "@vue/test-utils": ["@vue/test-utils@2.4.11", "", { "dependencies": { "js-beautify": "^1.14.9", "vue-component-type-helpers": "^3.0.0" }, "peerDependencies": { "@vue/compiler-dom": "3.x", "@vue/server-renderer": "3.x", "vue": "3.x" }, "optionalPeers": ["@vue/server-renderer"] }, "sha512-GDqaqZsA6m2E5vNzej0aYiIb6BX8xV9pNSbbbXKOfEYwg7ZNblVX8suyqmUBThq8VIrgAJNxn+z72hVtUeiWHA=="],
 
-    "@zseven-w/op-web-sdk": ["@zseven-w/op-web-sdk@workspace:op-web-sdk"],
+    "@zseven-w/op-studio-web-sdk": ["@zseven-w/op-studio-web-sdk@workspace:op-studio-web-sdk"],
 
-    "@zseven-w/op-web-sdk-react": ["@zseven-w/op-web-sdk-react@workspace:op-web-sdk-react"],
+    "@zseven-w/op-studio-web-sdk-react": ["@zseven-w/op-studio-web-sdk-react@workspace:op-studio-web-sdk-react"],
 
-    "@zseven-w/op-web-sdk-vue": ["@zseven-w/op-web-sdk-vue@workspace:op-web-sdk-vue"],
+    "@zseven-w/op-studio-web-sdk-vue": ["@zseven-w/op-studio-web-sdk-vue@workspace:op-studio-web-sdk-vue"],
 
     "abbrev": ["abbrev@2.0.0", "", {}, "sha512-6/mh1E2u2YgEsCHdY0Yx5oW+61gZU+1vXaoiHHrpKeuRNNgFvS+/jrwHiQhB5apAf5oB7UB7E19ol2R2LKH8hQ=="],
 

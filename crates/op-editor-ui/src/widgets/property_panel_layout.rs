@@ -181,6 +181,9 @@ pub fn property_panel_content_height(
     fills: &[FillSummary],
     interactions: &InteractionSummary,
 ) -> f32 {
+    if let Some(stage) = visible.stage {
+        return TAB_HEIGHT + stage.height();
+    }
     let actions = action_button_rects_with_fill_picker(
         panel_rect,
         visible,
@@ -235,6 +238,10 @@ pub fn action_button_rects_with_fill_picker(
 
     let mut y = panel_rect.origin.y;
     y += TAB_HEIGHT;
+    if let Some(stage) = visible.stage {
+        super::property_panel_3d::actions(&mut out, x0, y, w, Some(stage));
+        return out;
+    }
     y += HEADER_HEIGHT;
     if visible.create_component {
         out.extend(crate::widgets::property_panel_instance::action_rects(
@@ -263,6 +270,10 @@ pub fn action_button_rects_with_fill_picker(
     }
     y += SECTION_GAP;
 
+    if visible.model3d {
+        super::property_panel_3d::actions(&mut out, x0, y, w, None);
+        y += super::property_panel_3d::SUMMARY_HEIGHT;
+    }
     if visible.flex_layout {
         y += SECTION_HEADER_HEIGHT;
         crate::widgets::property_panel_flex::push_flex_action_rects(

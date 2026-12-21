@@ -83,7 +83,7 @@ step 6 7 "Verify gzip -9 size <= ${LIMIT} bytes (spec §6.1 6.50 MiB ceiling)"
 wasm_opt_help="$(wasm-opt --help 2>&1 || true)"
 WASM_OPT_FEATURES=()
 for flag in "${WASM_OPT_CANDIDATE_FEATURES[@]}"; do
-  if printf '%s\n' "${wasm_opt_help}" | grep -qF -- "${flag}"; then
+  if grep -F -- "${flag}" <<< "${wasm_opt_help}" >/dev/null; then
     WASM_OPT_FEATURES+=("${flag}")
   fi
 done

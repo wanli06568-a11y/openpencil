@@ -99,7 +99,7 @@ final class ChatAttachmentCoordinator: NSObject {
                 }
                 if prepared == nil {
                     NSLog(
-                        "OpenPencil could not prepare chat attachment (%@): %@",
+                        "OP Studio could not prepare chat attachment (%@): %@",
                         typeIdentifier,
                         error?.localizedDescription ?? "undecodable or too large"
                     )

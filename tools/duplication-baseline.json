@@ -97,7 +97,7 @@
     "op-host-services <-> op-pen-loader": 13,
     "op-host-services <-> op-smoke": 23,
     "op-host-web <-> op-i18n": 26,
-    "op-host-web <-> op-web-sdk": 63,
+    "op-host-web <-> op-studio-web-sdk": 63,
     "op-mcp <-> op-orchestrator": 181,
     "op-mcp <-> op-smoke": 20,
     "op-motion-export <-> op-render-export": 30,

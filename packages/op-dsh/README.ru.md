@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>Плагин DeepSeek Harness для OpenPencil — просматривайте, изучайте и редактируйте настоящие документы <code>.op</code> прямо в диалоге.</strong><br />
+  <strong>Плагин DeepSeek Harness для OP Studio — просматривайте, изучайте и редактируйте настоящие документы <code>.op</code> прямо в диалоге.</strong><br />
   <sub>Точные превью нескольких кадров &bull; Интерактивный холст &bull; Управляемый редактор &bull; Дизайн-инструменты, созданные для агентов</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil — превью нескольких кадров и редактор в боковой панели" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio — превью нескольких кадров и редактор в боковой панели" width="100%" />
 </p>
 <p align="center"><sub>Точные превью <code>.op</code> нескольких кадров с интерактивным холстом и рабочей областью управляемого редактора</sub></p>
 
-## Зачем нужен DSH OpenPencil
+## Зачем нужен DSH OP Studio
 
-DSH OpenPencil связывает [DeepSeek Harness](https://github.com/deepseek-ai/DSH) с [OpenPencil](https://github.com/ZSeven-W/openpencil), чтобы агент управлял настоящим, редактируемым, интерактивным дизайн-холстом, а не возвращал сгенерированное изображение.
+DSH OP Studio связывает [DeepSeek Harness](https://github.com/deepseek-ai/DSH) с [OP Studio](https://github.com/ZSeven-W/op-studio), чтобы агент управлял настоящим, редактируемым, интерактивным дизайн-холстом, а не возвращал сгенерированное изображение.
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil связывает [DeepSeek Harness](https://github.com/deepseek
 
 ### 🖼️ Точные превью нескольких кадров
 
-Установленный headless-экспортёр OpenPencil формирует точные превью: первый верхнеуровневый кадр — как крупный PNG, пригодный для воспроизведения, плюс горизонтально прокручиваемая лента миниатюр с выбором по клику и навигацией «предыдущий/следующий» для документов с несколькими кадрами.
+Установленный headless-экспортёр OP Studio формирует точные превью: первый верхнеуровневый кадр — как крупный PNG, пригодный для воспроизведения, плюс горизонтально прокручиваемая лента миниатюр с выбором по клику и навигацией «предыдущий/следующий» для документов с несколькими кадрами.
 
 </td>
 <td width="50%">
 
 ### 🗺️ Интерактивный холст
 
-«Открыть интерактивный холст» лениво монтирует доступный только для чтения Web SDK OpenPencil с панорамированием, масштабированием и подгонкой под размер — изучайте любую страницу, вложенный узел или неактивную страницу, не покидая диалог.
+«Открыть интерактивный холст» лениво монтирует доступный только для чтения Web SDK OP Studio с панорамированием, масштабированием и подгонкой под размер — изучайте любую страницу, вложенный узел или неактивную страницу, не покидая диалог.
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ DSH OpenPencil связывает [DeepSeek Harness](https://github.com/deepseek
 
 ### ✏️ Управляемый редактор
 
-С параметром `editable: true` действие «редактировать» открывает управляемый редактор OpenPencil — выделение, слои, свойства, инструменты рисования, отмена/повтор и явную семантику сохранения — в изменяемой по размеру правой боковой рабочей области с опцией полноэкранного режима.
+С параметром `editable: true` действие «редактировать» открывает управляемый редактор OP Studio — выделение, слои, свойства, инструменты рисования, отмена/повтор и явную семантику сохранения — в изменяемой по размеру правой боковой рабочей области с опцией полноэкранного режима.
 
 </td>
 <td width="50%">
 
 ### 🤖 Дизайн-инструменты, созданные для агентов
 
-Пять инструментов прямой работы с холстом и шесть инструментов `openpencil_pipeline_*` позволяют агенту создавать, проверять, дорабатывать, публиковать, изменять и читать настоящий холст через управляемые среды OpenPencil.
+Пять инструментов прямой работы с холстом и шесть инструментов `openpencil_pipeline_*` позволяют агенту создавать, проверять, дорабатывать, публиковать, изменять и читать настоящий холст через управляемые среды OP Studio.
 
 </td>
 </tr>
@@ -135,7 +135,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> Плагин OpenPencil публичный и не требует npm-токена. Если сам пререлиз DSH требует аутентификации в реестре, храните эти учётные данные в пользовательском или временном npm-конфиге вне этого чекаута. Этот репозиторий намеренно не содержит учётных данных реестра.
+> Плагин OP Studio публичный и не требует npm-токена. Если сам пререлиз DSH требует аутентификации в реестре, храните эти учётные данные в пользовательском или временном npm-конфиге вне этого чекаута. Этот репозиторий намеренно не содержит учётных данных реестра.
 
 ## Дизайн-инструменты
 
@@ -161,7 +161,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 Оба успешных батча пытаются показать пользователю точное PNG-превью. После возврата инструмента сразу следуйте `next`. Если `next` сообщает `previewUnavailable`, скрипт уже закоммичен в live canvas: не запускайте батч повторно и не вызывайте `openpencil_pipeline_inspect` или `read_image`. `openpencil_pipeline_inspect` предназначен только для диагностики, явно запрошенной пользователем.
 
-Finish выполняет нативные финализацию OpenPencil, lint, проверки контраста и макета, а также детерминированные гейты качества DSH; затем в том же здоровом вызове рендерит точный финальный PNG и атомарно публикует цель. Ремонт разрешён только если результат одновременно содержит `stage: "needs_correction"`, `canContinue: true`, полный непустой `repairTargets` с `omitted: 0`, а каждая цель — `operation: "U"`, точный непустой `nodeId` и непустой `patch`. Примените все цели вместе ровно в одном U-only батче, затем без пояснений вызовите finish ровно один последний раз. Любой другой неопубликованный результат, ошибка или `canContinue: false` терминальны: сообщите один раз и не повторяйте, не инспектируйте, не читайте image/context, не вызывайте abort и не создавайте заменяющий draft. При провале гейта или вызове `openpencil_pipeline_abort` цель не создаётся. Точный финальный PNG и live editor в published result уже авторитетны: верните результат и немедленно завершите работу. Боковая панель автоматически открывается только когда свободна, а **Редактировать холст** остаётся для явного переключения.
+Finish выполняет нативные финализацию OP Studio, lint, проверки контраста и макета, а также детерминированные гейты качества DSH; затем в том же здоровом вызове рендерит точный финальный PNG и атомарно публикует цель. Ремонт разрешён только если результат одновременно содержит `stage: "needs_correction"`, `canContinue: true`, полный непустой `repairTargets` с `omitted: 0`, а каждая цель — `operation: "U"`, точный непустой `nodeId` и непустой `patch`. Примените все цели вместе ровно в одном U-only батче, затем без пояснений вызовите finish ровно один последний раз. Любой другой неопубликованный результат, ошибка или `canContinue: false` терминальны: сообщите один раз и не повторяйте, не инспектируйте, не читайте image/context, не вызывайте abort и не создавайте заменяющий draft. При провале гейта или вызове `openpencil_pipeline_abort` цель не создаётся. Точный финальный PNG и live editor в published result уже авторитетны: верните результат и немедленно завершите работу. Боковая панель автоматически открывается только когда свободна, а **Редактировать холст** остаётся для явного переключения.
 
 В пределах того же работающего сервиса DSH после смены браузера или перезагрузки строго разобранную долговечную публикацию от `openpencil_new` или `openpencil_pipeline_finish` можно восстановить как точный PNG с явным действием **Редактировать холст**. Историческая карточка никогда не открывает боковую панель автоматически — пользователь должен нажать это действие. Обычный исторический `openpencil_render` остаётся только для чтения, а соединения не через loopback никогда не получают редакторский грант.
 
@@ -171,33 +171,33 @@ Finish выполняет нативные финализацию OpenPencil, li
 
 ## Ассеты веб-просмотрщика
 
-DSH обслуживает только `client.js` для клиентского плагина, поэтому ESM SDK OpenPencil и его WASM подготавливаются как явные ассеты с тем же источником:
+DSH обслуживает только `client.js` для клиентского плагина, поэтому ESM SDK OP Studio и его WASM подготавливаются как явные ассеты с тем же источником:
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-Команда синхронизации по умолчанию использует корневой монорепозиторий OpenPencil (`../..`), с резервным переходом на соседний чекаут `../openpencil`. Переопределите его с помощью `OPENPENCIL_ROOT` или `--openpencil-root`. Полный каталог предсобранных ассетов можно выбрать с помощью `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. Поиск во время выполнения можно переопределить с помощью `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
+Команда синхронизации по умолчанию использует корневой монорепозиторий OP Studio (`../..`), с резервным переходом на соседний чекаут `../openpencil`. Переопределите его с помощью `OPENPENCIL_ROOT` или `--openpencil-root`. Полный каталог предсобранных ассетов можно выбрать с помощью `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. Поиск во время выполнения можно переопределить с помощью `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
 
 Ассеты просмотрщика загружаются лениво только после того, как пользователь откроет холст. Если они отсутствуют или невалидны, превью PNG остаётся доступным, а кнопка холста не предлагается.
 
 ## Управляемый редактор
 
-Редактируемые сессии используют управляемый веб-хост OpenPencil — ту же архитектуру, что и `op-vscode`. Плагин запускает хост только после авторизованного действия пользователя, держит токен демона в памяти, проверяет источник и происхождение iframe и закрывает процесс при завершении сессии редактирования. Поверхность редактора выбирается постепенно: нативные детали инструмента, когда хост объявляет такой шов, в противном случае — правая боковая рабочая область плагина с изменением размера и полноэкранным управлением.
+Редактируемые сессии используют управляемый веб-хост OP Studio — ту же архитектуру, что и `op-vscode`. Плагин запускает хост только после авторизованного действия пользователя, держит токен демона в памяти, проверяет источник и происхождение iframe и закрывает процесс при завершении сессии редактирования. Поверхность редактора выбирается постепенно: нативные детали инструмента, когда хост объявляет такой шов, в противном случае — правая боковая рабочая область плагина с изменением размера и полноэкранным управлением.
 
-При запуске используется listening handshake, безопасный для медленных монтирований: проверки готовности начинаются только после того, как встроенный хост сообщит связанный адрес. Установка настольного OpenPencil не требуется.
+При запуске используется listening handshake, безопасный для медленных монтирований: проверки готовности начинаются только после того, как встроенный хост сообщит связанный адрес. Установка настольного OP Studio не требуется.
 
-Опубликованная версия поддерживает шесть нативных целей: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` и `win32-x64`; пакетам Linux требуется glibc. Корневой пакет выбирает подходящий платформенный пакет по ОС и CPU через `optionalDependencies` с точными версиями (например, `@zseven-w/dsh-openpencil-darwin-arm64`). Этот пакет поставляет совместимые друг с другом `op-host-web-server` и веб-бандл редактора как единый runtime. Поэтому управляемый редактор не зависит от `/Applications/OpenPencil.app`, `openpencil-desktop` в `PATH` или checkout исходного кода OpenPencil.
+Опубликованная версия поддерживает шесть нативных целей: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64` и `win32-x64`; пакетам Linux требуется glibc. Корневой пакет выбирает подходящий платформенный пакет по ОС и CPU через `optionalDependencies` с точными версиями (например, `@zseven-w/dsh-openpencil-darwin-arm64`). Этот пакет поставляет совместимые друг с другом `op-host-web-server` и веб-бандл редактора как единый runtime. Поэтому управляемый редактор не зависит от `/Applications/OP Studio.app`, `openpencil-desktop` в `PATH` или checkout исходного кода OP Studio.
 
 Если DSH перезагружает или выгружает плагин, пока холст «грязный», хост сохраняет непрозрачный локальный черновик восстановления на срок до семи дней. При повторном открытии того же источника плагин спрашивает, прежде чем восстановить его на живом холсте; восстановление никогда не перезаписывает файл `.op`, пока пользователь явно не сохранит.
 
 Официальные пакеты для всех шести платформ получают bootstrap-эндпоинты совместной работы для Китая и глобального региона во время защищённой release-сборки; внедрённые значения проверяются до публикации. Локальная самостоятельная сборка без такого внедрения может переопределить bootstrap до запуска DSH через `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap`; значение должно использовать `https`, а путь должен быть строго `/api/v1/collaboration/bootstrap`.
 
-Для синхронизации холста между устройствами нативный runtime PC/DSH и мобильное приложение должны быть обновлены до одной и той же линии выпуска OpenPencil, содержащей текущее исправление очереди совместной работы. При сочетании старого мобильного приложения с новым runtime PC удалённые курсоры могут отображаться, но коммиты холста не поступать.
+Для синхронизации холста между устройствами нативный runtime PC/DSH и мобильное приложение должны быть обновлены до одной и той же линии выпуска OP Studio, содержащей текущее исправление очереди совместной работы. При сочетании старого мобильного приложения с новым runtime PC удалённые курсоры могут отображаться, но коммиты холста не поступать.
 
 При разработке из этого репозитория перед запуском DSH сначала соберите веб-бандл редактора, затем нативный хост, после чего подготовьте единый согласованный runtime.
 
-`pnpm run build:editor-web` запускает официально поддерживаемый OpenPencil gate для WASM-бандла. Требуются Bash, Cargo/Rust с target `wasm32-unknown-unknown`, CLI `wasm-bindgen`, `wasm-opt` из Binaryen, Node.js и `gzip`; для сборки на чистом Rust EMSDK не нужен. Веб-сборка не использует переменные сборки bootstrap совместной работы. Перед `pnpm run build:editor-runtime` задайте одновременно `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` и `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`. Они используются только нативной Cargo-сборкой, которая завершается по принципу fail closed при отсутствии любой из них. После успешного завершения обеих сборок подготовьте runtime последней командой.
+`pnpm run build:editor-web` запускает официально поддерживаемый OP Studio gate для WASM-бандла. Требуются Bash, Cargo/Rust с target `wasm32-unknown-unknown`, CLI `wasm-bindgen`, `wasm-opt` из Binaryen, Node.js и `gzip`; для сборки на чистом Rust EMSDK не нужен. Веб-сборка не использует переменные сборки bootstrap совместной работы. Перед `pnpm run build:editor-runtime` задайте одновременно `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` и `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`. Они используются только нативной Cargo-сборкой, которая завершается по принципу fail closed при отсутствии любой из них. После успешного завершения обеих сборок подготовьте runtime последней командой.
 
 ```sh
 pnpm run build:editor-web
@@ -244,10 +244,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -282,14 +282,14 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 ## Экосистема
 
-DSH OpenPencil — это плагин DeepSeek Harness для **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — первого в мире открытого ИИ-нативного инструмента векторного дизайна — и часть семейства **[ZSeven-W](https://github.com/ZSeven-W)** чистых Rust-инструментов с ИИ-нативностью.
+DSH OP Studio — это плагин DeepSeek Harness для **[OP Studio](https://github.com/ZSeven-W/op-studio)** — первого в мире открытого ИИ-нативного инструмента векторного дизайна — и часть семейства **[ZSeven-W](https://github.com/ZSeven-W)** чистых Rust-инструментов с ИИ-нативностью.
 
 | Проект | Что это |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | Инструмент дизайна, которым управляет этот плагин: генерация от промпта к холсту, параллельные команды агентов, файлы `.op` как дизайн-код и встроенный MCP-сервер. Точные превью, интерактивный холст и управляемый редактор здесь работают на самом OpenPencil. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Чистый Rust-асинхронный рантайм для запуска LLM-агентов: мульти-провайдерный, с инструментами на всём пути, структурированными разрешениями, настоящим MCP и нулём `unsafe`. Обеспечивает встроенный агентный рантайм OpenPencil. |
-| **[jian](https://github.com/ZSeven-W/jian)** | Чистый Rust UI-фреймворк на GPU-Skia: виджеты, раскладка, события и горячая перезагрузка в одном стеке. UI-фреймворк OpenPencil и источник фолбэк-рендерера этого плагина. |
-| **[Zode](https://github.com/ZSeven-W/zode)** | Открытый ИИ-нативный ассистент кодинга для вашего терминала: читает ваш код, выполняет команды и управляет OpenPencil через MCP. |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | Инструмент дизайна, которым управляет этот плагин: генерация от промпта к холсту, параллельные команды агентов, файлы `.op` как дизайн-код и встроенный MCP-сервер. Точные превью, интерактивный холст и управляемый редактор здесь работают на самом OP Studio. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Чистый Rust-асинхронный рантайм для запуска LLM-агентов: мульти-провайдерный, с инструментами на всём пути, структурированными разрешениями, настоящим MCP и нулём `unsafe`. Обеспечивает встроенный агентный рантайм OP Studio. |
+| **[jian](https://github.com/ZSeven-W/jian)** | Чистый Rust UI-фреймворк на GPU-Skia: виджеты, раскладка, события и горячая перезагрузка в одном стеке. UI-фреймворк OP Studio и источник фолбэк-рендерера этого плагина. |
+| **[Zode](https://github.com/ZSeven-W/zode)** | Открытый ИИ-нативный ассистент кодинга для вашего терминала: читает ваш код, выполняет команды и управляет OP Studio через MCP. |
 | **[noema](https://github.com/ZSeven-W/noema)** | Локальная, не векторная система памяти для агентов кодинга: долговечная память в виде обозримых файлов, работает в разных рантаймах. |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | Плагин-скилл для LLM, обучающий ИИ-агентов проектировать с помощью `op`, — компаньон этого DSH-плагина. |
 
@@ -307,7 +307,7 @@ DSH OpenPencil — это плагин DeepSeek Harness для **[OpenPencil](ht
 ## Сообщество
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong> Присоединяйтесь к нашему Discord</strong>
 </a>
 — Задавайте вопросы, делитесь дизайнами, предлагайте фичи.

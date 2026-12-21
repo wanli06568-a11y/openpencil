@@ -76,7 +76,7 @@ impl ApplicationHandler for BasicWindowApp {
             return;
         }
         let attrs = Window::default_attributes()
-            .with_title("OpenPencil — basic_window (wgpu)")
+            .with_title("OP Studio — basic_window (wgpu)")
             .with_inner_size(winit::dpi::LogicalSize::new(800u32, 600u32));
         let window = match event_loop.create_window(attrs) {
             Ok(w) => w,

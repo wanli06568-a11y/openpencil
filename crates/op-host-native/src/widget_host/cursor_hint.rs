@@ -272,6 +272,11 @@ impl WidgetHostNative {
         if self.space_pan {
             return CursorHint::Grab;
         }
+        if self.editor_state.editor_ui.stage.tool == op_editor_core::model3d::StageTool::Pat
+            && self.editor_state.stage_active()
+        {
+            return CursorHint::Pointer;
+        }
         let (cx0, cy0, cw, ch) = self.canvas_region(viewport_w, viewport_h);
         let canvas_local = Point2D::new(x - cx0, y - cy0);
         let doc_point = self.editor_state.viewport.to_document(canvas_local);

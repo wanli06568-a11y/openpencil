@@ -229,7 +229,7 @@ fn reading_host(family: HomeFamily, count: usize, w: u32, h: u32) -> WidgetHostN
         .editor_ui
         .open_workspace_for_generation(
             family,
-            "为 OpenPencil 做一份产品介绍",
+            "为 OP Studio 做一份产品介绍",
             TaskDraft::default(),
             0,
             1_000,
@@ -504,7 +504,7 @@ fn retry_resends_the_stored_brief() {
     let state = host.editor_state();
     assert_eq!(state.editor_ui.workspace.phase, WorkspacePhase::Generating);
     let sent = state.chat.pending_send.as_deref().expect("brief re-sent");
-    assert!(sent.contains("为 OpenPencil 做一份产品介绍"), "{sent}");
+    assert!(sent.contains("为 OP Studio 做一份产品介绍"), "{sent}");
 }
 
 #[test]

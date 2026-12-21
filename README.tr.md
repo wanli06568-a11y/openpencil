@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>Dünyanın ilk açık kaynaklı AI-yerel vektör tasarım aracı.</strong><br />
+  <strong>Yapay zekâ ile vektör grafikleri, prototipler ve düzenlenebilir 3B sahneler tasarlayın.</strong><br />
   <sub>Eşzamanlı Ajan Ekipleri &bull; Kod Olarak Tasarım &bull; Yerleşik MCP Sunucusu &bull; Çoklu Model Zekası</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — demo videosunu izlemek için tıklayın" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Demo videosunu izlemek için görsele tıklayın</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
-## Neden OpenPencil
+## Neden OP Studio
 
 <table>
 <tr>
@@ -112,7 +114,7 @@ Tek bir `.op` dosyasından React + Tailwind, HTML + CSS, Vue, Svelte, Flutter, S
 
 ### 🧩 Gömülebilir SDK
 
-`op-web-sdk` (vanilla) + `op-web-sdk-react` / `op-web-sdk-vue` adaptörleri — editörle aynı wasm oluşturucusuyla çalışan salt okunur bir `.op` görüntüleyiciyi kendi uygulamanıza gömün.
+`@zseven-w/op-studio-web-sdk` (vanilla) + `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` adaptörleri — editörle aynı wasm oluşturucusuyla çalışan salt okunur bir `.op` görüntüleyiciyi kendi uygulamanıza gömün.
 
 </td>
 </tr>
@@ -141,19 +143,19 @@ Genel aktarıcı ve yerleşik bölgesel hub'larla kimliği doğrulanmış eşler
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
-**Linux / Windows doğrudan indirme:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Linux / Windows doğrudan indirme:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 Windows `.exe` yükleyicisi, iki Scoop paketi ve `install-op.ps1` CLI yükleyicisi her kurulum veya yükseltmede sabitlenmiş, Microsoft imzalı Visual C++ v14 çalışma zamanını denetler ve gerekirse onarır. Taşınabilir Windows `.zip` arşivleri ve Windows VSIX paketleri yükseltilmiş bir sistem yükleyicisi çalıştırmaz; bu yapıtları doğrudan kullanmadan önce Microsoft'un [desteklenen en son Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) paketini kurun.
 
@@ -164,7 +166,7 @@ Windows `.exe` yükleyicisi, iki Scoop paketi ve `install-op.ps1` CLI yükleyici
 ```bash
 nix develop
 nix run .                         # masaüstü uygulamasını başlat
-nix build .#openpencil            # yerel web host + CanvasKit web paketi
+nix build .#op-studio            # yerel web host + wgpu web paketi
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # eşleşen upstream masaüstü arşivini kullan
 nix build .#prebuilt-cli          # eşleşen upstream CLI arşivini kullan
@@ -187,49 +189,38 @@ zaman checkout edilmiş kaynağı kullanır.
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Ya da kurulum betiğini kullanın (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-En yeni ön sürüme izin vermek için:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-En yeni ön sürüme izin vermek için:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Klonlama (alt modüllerle)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Zaten klonladıysanız eski alt modül URL'lerinin .gitmodules değişikliklerini alması için önce eşitleyin:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-`vendor/` altında üç alt modül bulunur; hepsi herkese açıktır ve HTTPS üzerinden alınır (SSH anahtarı gerekmez): `jian` (GPU-Skia UI framework'ü — widget/render/event), `casement` (winit fork'u) ve `agent` (`agent-rs` — OP ile Zode tarafından paylaşılan ürünler arası Rust agent çalışma zamanı). `vendor/anthropic-agent-sdk` doğrudan repository içinde izlenir ve alt modül değildir.
+`vendor/` altında üç alt modül bulunur; hepsi herkese açıktır ve HTTPS üzerinden alınır (SSH anahtarı gerekmez): `jian` (wgpu UI framework'ü — widget/render/event), `casement` (winit fork'u) ve `agent` (`agent-rs` — OP ile Zode tarafından paylaşılan ürünler arası Rust agent çalışma zamanı). `vendor/anthropic-agent-sdk` doğrudan repository içinde izlenir ve alt modül değildir.
 
 ## Hızlı Başlangıç
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -255,7 +246,7 @@ Etiketli Rust sürümleri tek bir web host görüntüsü yayımlar. AI CLI'ları
 
 | Görüntü | İçerik |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle ve CanvasKit varlıkları |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle ve wgpu varlıkları |
 
 Web UI yalnızca yerleşik agent profillerini gösterir; Claude/Codex/OpenCode/Copilot CLI araçları Docker görüntülerine dahil değildir.
 
@@ -263,7 +254,7 @@ Web UI yalnızca yerleşik agent profillerini gösterir; Claude/Codex/OpenCode/C
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Ardından `http://localhost:3100/` adresini açın.
@@ -271,8 +262,8 @@ Ardından `http://localhost:3100/` adresini açın.
 **Yerel olarak derle:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI Destekli Tasarım
@@ -321,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew veya kurulum betiğiyle yükleyin, ardından tasarım aracını terminalinizden kontrol edin:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -405,7 +388,7 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 - Sahne şablonu merkezi — altı sahnede 58 şablonluk göz atılabilir bir katalog, Dosya ▸ Şablondan Yeni ile açılır
 - Web, gösterge paneli, bileşen ve değiştirme girdileri ile görsel prompt önizlemeleri içeren prompt merkezi
 - Varlık merkezi — çift eylemli şablonlar ve DESIGN.md stil içe aktarımı içeren tam pencere duyarlı galeri
-- [Chrome web yakalama uzantısı](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — sadık HTML / düzen yakalamayla herhangi bir web sayfasını OpenPencil'a anlık görüntü olarak alın; anlık görüntüler hub'daki hesabınızın gelen kutusuna teslim edilir veya çevrimdışıyken açılmaya hazır bir `.op` dosyası olarak indirilir
+- [Chrome web yakalama uzantısı](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — sadık HTML / düzen yakalamayla herhangi bir web sayfasını OP Studio'a anlık görüntü olarak alın; anlık görüntüler hub'daki hesabınızın gelen kutusuna teslim edilir veya çevrimdışıyken açılmaya hazır bir `.op` dosyası olarak indirilir
 
 **Git Entegrasyonu**
 
@@ -428,7 +411,7 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 
 **Masaüstü Uygulaması**
 
-- Yerel macOS, Windows ve Linux desteği — tek bir bağımsız ikili (winit + GPU Skia, Electron yok)
+- Yerel macOS, Windows ve Linux desteği — tek bir bağımsız ikili (winit + wgpu, Electron yok)
 - `.op` dosya ilişkilendirmesi — açmak için çift tıklayın, tekli örnek kilidi
 - GitHub Releases'e karşı arka planda güncelleme kontrolü
 - Farklı Kaydet, Son Kullanılanları Aç ve kapatırken kaydedilmemiş değişiklikler iletişim kutusu içeren yerel uygulama menüsü
@@ -439,11 +422,11 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 |                         |                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------- |
 | **Çekirdek**            | Rust çalışma alanı (`crates/`) — editör durumu, widget'lar, host'lar, MCP, AI, codegen |
-| **Görüntü İşleme**      | Her yerde GPU Skia — yerelde `skia-safe` (GL), tarayıcıda CanvasKit (WASM/WebGL2) |
-| **UI çatısı**           | jian — vendored saf Rust GPU-Skia UI çatısı: widget'lar, düzen, olaylar, hot reload (`vendor/jian`) |
+| **Görüntü İşleme**      | Jian · wgpu (Rust / WebAssembly) |
+| **UI çatısı**           | jian — vendored saf Rust wgpu UI çatısı: widget'lar, düzen, olaylar, hot reload (`vendor/jian`) |
 | **Pencere Yönetimi**    | winit (vendored `casement` çatalı)                                               |
 | **Masaüstü**            | Yerel ikili `openpencil-desktop` — tarayıcı motoru yok                           |
-| **Web SDK**             | `op-web-sdk` + React 19 / Vue 3 adaptörleri — salt okunur `.op` görüntüleyici (TypeScript) |
+| **Web SDK**             | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 adaptörleri — salt okunur `.op` görüntüleyici (TypeScript) |
 | **CLI**                 | `op` — terminal kontrolü, toplu tasarım DSL                                      |
 | **AI**                  | Yerleşik Rust ajan çalışma ortamı · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**                | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                               |
@@ -451,27 +434,27 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 
 ## Ekosistem
 
-OpenPencil, **[ZSeven-W](https://github.com/ZSeven-W)** tarafından geliştirilen saf Rust, AI-yerel araçlardan oluşan bir ailenin parçasıdır. Birbirini tamamlarlar: `jian` OpenPencil'ı işler, `agent-rs` ajanlarını çalıştırır, `noema` hatırlar ve `zode` terminalden tasarlar.
+OP Studio, **[ZSeven-W](https://github.com/ZSeven-W)** tarafından geliştirilen saf Rust, AI-yerel araçlardan oluşan bir ailenin parçasıdır. Birbirini tamamlarlar: `jian` OP Studio'ı işler, `agent-rs` ajanlarını çalıştırır, `noema` hatırlar ve `zode` terminalden tasarlar.
 
 | Proje | Nedir |
 | ----- | ----- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | OpenPencil için DeepSeek Harness eklentisi — bir sohbetin içinde tam çoklu çerçeve `.op` önizlemeleri, etkileşimli bir tuval ve ajan-yerel tasarım araçlarına sahip yönetilen bir düzenleyici. |
-| **[Codex OpenPencil](./packages/op-codex)** | OpenPencil için Codex eklentisi — tek komutlu kurulum, seçime göre iyileştirme ve güvenilir `.op` kaydı sunan etkileşimli Rust/WASM tuvali. |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Terminaliniz için açık kaynaklı, AI-yerel kodlama asistanı — kodunuzu okuyan, komutları çalıştıran, dosyaları arayan ve git'i yöneten hızlı bir Rust TUI'si (`ratatui`). OpenPencil'ı MCP üzerinden sürer. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM ajanlarını sevk etmek için saf Rust asenkron çalışma ortamı — çoklu sağlayıcı, uçtan uca araç yetenekli, yapılandırılmış izinler, gerçek MCP ve sıfır `unsafe`. OpenPencil'ın yerleşik ajan çalışma ortamını (`vendor/agent`) ve Zode'u güçlendirir. |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Saf Rust, GPU-Skia UI çatısı — tek bir yığında widget'lar, düzen, olaylar ve hot reload. Bildirimsel bir `.op` belgesini JS çalışma ortamı, DOM ve Electron olmadan yerel, AI ile kontrol edilebilir bir uygulamaya dönüştürür. OpenPencil'ın UI çatısı (`vendor/jian`). |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | OP Studio için DeepSeek Harness eklentisi — bir sohbetin içinde tam çoklu çerçeve `.op` önizlemeleri, etkileşimli bir tuval ve ajan-yerel tasarım araçlarına sahip yönetilen bir düzenleyici. |
+| **[Codex OP Studio](./packages/op-codex)** | OP Studio için Codex eklentisi — tek komutlu kurulum, seçime göre iyileştirme ve güvenilir `.op` kaydı sunan etkileşimli Rust/WASM tuvali. |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Terminaliniz için açık kaynaklı, AI-yerel kodlama asistanı — kodunuzu okuyan, komutları çalıştıran, dosyaları arayan ve git'i yöneten hızlı bir Rust TUI'si (`ratatui`). OP Studio'ı MCP üzerinden sürer. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM ajanlarını sevk etmek için saf Rust asenkron çalışma ortamı — çoklu sağlayıcı, uçtan uca araç yetenekli, yapılandırılmış izinler, gerçek MCP ve sıfır `unsafe`. OP Studio'ın yerleşik ajan çalışma ortamını (`vendor/agent`) ve Zode'u güçlendirir. |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Saf Rust, wgpu UI çatısı — tek bir yığında widget'lar, düzen, olaylar ve hot reload. Bildirimsel bir `.op` belgesini JS çalışma ortamı, DOM ve Electron olmadan yerel, AI ile kontrol edilebilir bir uygulamaya dönüştürür. OP Studio'ın UI çatısı (`vendor/jian`). |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | Kodlama ajanları için yerel öncelikli, vektörsüz bellek sistemi. İncelenebilir dosyalar olarak kalıcı bellek, yeni girdiler için bir inceleme kuyruğu ve sözcüksel (gömme içermeyen) geri çağırma — Zode, Codex, Claude Code ve MCP çalışma ortamlarında çalışır. |
 
 ## Neden Rust
 
-OpenPencil, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com/ZSeven-W/openpencil/issues/129)). Yeniden yazım tamamlandı — TypeScript + Electron editörü `v0.7.5` sürümünde kullanımdan kaldırıldı ve bu depodaki Rust çalışma alanı artık ürünün kendisidir: tek bir doğal çekirdek, çok daha küçük, çok daha hızlı ve tek bir kod tabanından daha fazla platformda çalışır.
+OP Studio, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com/ZSeven-W/op-studio/issues/129)). Yeniden yazım tamamlandı — TypeScript + Electron editörü `v0.7.5` sürümünde kullanımdan kaldırıldı ve bu depodaki Rust çalışma alanı artık ürünün kendisidir: tek bir doğal çekirdek, çok daha küçük, çok daha hızlı ve tek bir kod tabanından daha fazla platformda çalışır.
 
 |                          | TypeScript + Electron (kullanımdan kaldırıldı, `v0.7.5`) | Rust (bugün)                                                             |
 | ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Masaüstü çalışma ortamı** | Electron — Chromium + Node.js içerir           | Yerel pencere (`winit` + GPU Skia), tarayıcı motoru yok                  |
+| **Masaüstü çalışma ortamı** | Electron — Chromium + Node.js içerir           | Yerel pencere (`winit` + wgpu), tarayıcı motoru yok                  |
 | **Masaüstü boyutu**      | Kurulum başına tam Chromium çalışma ortamı        | Tek, bağımsız ikili — **55.5 MB**                                        |
 | **Web yükü**             | JS + WASM paketi                                  | **8.2 MB** wasm / **2.18 MB** gzip ile transfer                          |
-| **Görüntü işleme**       | Web'de CanvasKit/Skia                             | **Her** hedefte tek GPU hızlandırmalı Skia arka ucu                      |
+| **Görüntü işleme**       | Web'de CanvasKit/Skia                             | Jian · wgpu (Rust / WebAssembly) |
 | **Bellek**               | JavaScript GC duraklamaları                       | GC yok — Rust sahiplik modeli, öngörülebilir gecikme                     |
 | **Kod tabanı**           | Web yığını + Electron             | Tek Rust çalışma alanı: editör · CLI · MCP · AI · codegen · Figma · Git  |
 | **Hedefler**             | Web + masaüstü, iki ayrı yığın                   | Masaüstü (macOS/Win/Linux) · mobil (iOS/Android) · tarayıcı — tek çekirdek |
@@ -482,7 +465,6 @@ OpenPencil, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com
 - **Büyük belgelere ölçeklenir** — dört seviye derinliğinde iç içe otomatik düzen içeren **10,000 düğümlü** canlı bir kanvas; **panik olmadan ve ~0% boşta CPU** kullanımıyla yazar, okur ve düzeni anlık görüntüler; tüm 10k düğümün tam düzen anlık görüntüsü **~0.68 saniyede** döner.
 - **Hızlı etkileşim** — kaydırma/yakınlaştırma artık her karede belgeyi yeniden serileştirmiyor (tek bir sıcak yol düzeltmesiyle tekerlek yakınlaştırma CPU kullanımı **~69%'dan ~0%'a** düştü); sürükleme işlemleri sahneyi artımlı olarak günceller, metin ölçümü önbelleğe alınır ve yeniden boyamalar kare başına birleştirilir.
 - **Tek çekirdek, her ekran** — aynı editör durumu ve aynı görüntü işleme arka ucu; yerel masaüstüne, mobil cihazlara ve WASM aracılığıyla tarayıcıya derlenir — senkronda tutulacak paralel yeniden uygulama yoktur.
-- **Her yerde GPU Skia** — yerel, bir GL bağlamında `skia-safe` üzerinden; tarayıcı ise WebGL2 üzerinde CanvasKit aracılığıyla görüntü işler — aynı çizim kodu, aynı çıktı.
 - **Yerel erişilebilirlik** — tarayıcının a11y ağacına güvenmek yerine macOS, Windows ve Linux'ta AccessKit; web'de ise bir DOM aynası.
 - **Tek tip denetimli çalışma alanı** — MCP sunucusu, CLI, AI sağlayıcıları, kod üretimi, Figma içe aktarma ve Git entegrasyonu; CI'da `cargo-deny` tedarik zinciri denetimi ile tek bir Rust çalışma alanında bulunur.
 
@@ -491,7 +473,7 @@ OpenPencil, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com
 ## Proje Yapısı
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust çalışma alanı — ürünün kendisi
 │   ├── op-editor-core/       Standart `.op` (PenDocument) editör durumu + EditorCommand + tasarım değişkenleri
 │   ├── op-editor-ui/         Platformdan bağımsız widget'lar + RenderBackend arayüzü (wasm32 uyumlu)
@@ -499,10 +481,10 @@ openpencil/
 │   ├── op-collab/            Açık iş birliği wire türleri, kanonik özetler ve kesin belge uygulama
 │   ├── op-collab-transport/  Yerel Noise/TCP aktarımı, sınırlı kabul ve isteğe bağlı LAN keşfi
 │   ├── op-collab-smoke/      İki süreçli kimliği doğrulanmış iş birliği kurtarma matrisi
-│   ├── op-host-native/       Yerel host kütüphanesi — winit + skia-safe GL (masaüstü + mobil)
+│   ├── op-host-native/       Yerel host kütüphanesi — winit + wgpu (masaüstü + mobil)
 │   ├── op-engine-ffi/        Oynatıcı C ABI — tuvali iOS / Android kabuklarına gömer
 │   ├── op-engine-jni/        op-engine-ffi için Android JNI sıralama katmanı
-│   ├── op-host-web/          Tarayıcı paketi — wasm32 cdylib, CanvasKit işleyici
+│   ├── op-host-web/          Tarayıcı paketi — wasm32 cdylib, wgpu işleyici
 │   ├── op-host-desktop/      Masaüstü ikili dosyası `openpencil-desktop`; ayrıca `--serve-web` daemon'ı
 │   ├── op-host-services/     Headless serve-web / MCP daemon kütüphanesi
 │   ├── op-host-web-server/   GL içermeyen ince web sunucusu ikili dosyası
@@ -517,15 +499,15 @@ openpencil/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK ve editör/ajan entegrasyonları
-│   ├── op-web-sdk/           Salt okunur `.op` web görüntüleyici SDK'sı (wasm paketini sarmalar)
-│   ├── op-web-sdk-react/     React 19 adaptörü
-│   ├── op-web-sdk-vue/       Vue 3 adaptörü
+│   ├── op-studio-web-sdk/           Salt okunur `.op` web görüntüleyici SDK'sı (wasm paketini sarmalar)
+│   ├── op-studio-web-sdk-react/     React 19 adaptörü
+│   ├── op-studio-web-sdk-vue/       Vue 3 adaptörü
 │   ├── op-vscode/            `.op` ve `.fig` düzenleme için VS Code uzantısı
 │   ├── op-chrome-extension/  Oluşturulmuş web sayfalarını yakalamak için Chrome uzantısı
 │   ├── op-dsh/               DeepSeek Harness eklentisi (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex eklentisi (`@zseven-w/codex-openpencil`)
 ├── vendor/                   Vendored alt sistemler (git submodule'ları)
-│   ├── jian/                 GPU-Skia UI çatısı — widget/render/event
+│   ├── jian/                 wgpu UI çatısı — widget/render/event
 │   ├── casement/             winit çatalı
 │   └── agent/                Ürünler arası Rust ajan çalışma ortamı (agent-rs)
 └── .githooks/                Ön-commit sürüm sapması denetimi
@@ -593,14 +575,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Kategori | wasm32 |
 | --- | --- | --- |
-| op-host-web | Tarayıcı paketi girişi — wasm32 cdylib, CanvasKit ile oluşturur | ✅ |
-| op-host-native | Yerel ana bilgisayar kütüphanesi — WidgetHostNative + skia-safe GL arka ucu (masaüstü + mobil) | ❌ (yalnızca yerel) |
+| op-host-web | Tarayıcı paketi girişi — wasm32 cdylib, wgpu ile oluşturur | ✅ |
+| op-host-native | Yerel ana bilgisayar kütüphanesi — WidgetHostNative + wgpu arka ucu (masaüstü + mobil) | ❌ (yalnızca yerel) |
 | op-engine-ffi | Oynatıcı C ABI — tek motor, üç kabuk (iOS Metal / Android EGL / ana bilgisayar raster) | ❌ (yalnızca yerel) |
 | op-engine-jni | op-engine-ffi için Android JNI sıralama katmanı (motor iş parçacığı, kayıt, geri çağrılar) | ❌ (yalnızca yerel) |
-| op-host-desktop | Masaüstü ikilisi `openpencil-desktop` (winit + skia-safe GL) — web paketini sunan `--serve-web` arka plan hizmeti de odur | ❌ (yalnızca yerel) |
+| op-host-desktop | Masaüstü ikilisi `openpencil-desktop` (winit + wgpu) — web paketini sunan `--serve-web` arka plan hizmeti de odur | ❌ (yalnızca yerel) |
 | op-cli | `op` komut satırı aracı | ❌ (yalnızca yerel) |
 
-**Paylaşılan kütüphane crate'leri:** `op-editor-core` (kanonik `.op` durumu), `op-editor-ui` (platformdan bağımsız bileşenler + `RenderBackend`), `op-editor-host-core` (aktarımdan bağımsız ana bilgisayar durum makineleri), `op-collab` (açık, aktarımdan bağımsız iş birliği protokolü/özet/kesin uygulama), `op-collab-transport` (yerel Noise/TCP, sınırlı kabul ve isteğe bağlı LAN keşfi), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ayrıca `op-collab-smoke` (kimliği doğrulanmış iki süreçli iş birliği/kurtarma matrisi) ve `op-smoke` (başsız tasarım turu test çalıştırıcısı). Mobil oynatıcılar `packaging/` altındadır (`op-engine-ffi` / `op-engine-jni` üzerindeki `ios` + `android` kabukları). Tarayıcı paketi resmi CanvasKit skia WASM (ayrıca yüklenir) ile oluşturulur; bu nedenle emekliye ayrılan `skia-safe-op` wasm çatalı ve `wasm-libc-shim` artık mevcut değildir.
+**Paylaşılan kütüphane crate'leri:** `op-editor-core` (kanonik `.op` durumu), `op-editor-ui` (platformdan bağımsız bileşenler + `RenderBackend`), `op-editor-host-core` (aktarımdan bağımsız ana bilgisayar durum makineleri), `op-collab` (açık, aktarımdan bağımsız iş birliği protokolü/özet/kesin uygulama), `op-collab-transport` (yerel Noise/TCP, sınırlı kabul ve isteğe bağlı LAN keşfi), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ayrıca `op-collab-smoke` (kimliği doğrulanmış iki süreçli iş birliği/kurtarma matrisi) ve `op-smoke` (başsız tasarım turu test çalıştırıcısı). Mobil oynatıcılar `packaging/` altındadır (`op-engine-ffi` / `op-engine-jni` üzerindeki `ios` + `android` kabukları).
 
 **Alt modül:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (ürünler arası Rust ajan çalışma zamanı).
 
@@ -643,13 +625,13 @@ Katkılarınızı bekliyoruz! Mimari ayrıntılar ve kod stili için [CLAUDE.md]
 
 ## Katkıda Bulunanlar
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## Sponsorlar
 
-OpenPencil ücretsiz ve açık kaynaklıdır. Geliştirme, onu faydalı bulanlar tarafından finanse ediliyor — tuvali açık tuttuğunuz için teşekkürler.
+OP Studio ücretsiz ve açık kaynaklıdır. Geliştirme, onu faydalı bulanlar tarafından finanse ediliyor — tuvali açık tuttuğunuz için teşekkürler.
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -669,7 +651,7 @@ OpenPencil ücretsiz ve açık kaynaklıdır. Geliştirme, onu faydalı bulanlar
 
 ## Forklanan üçüncü taraf kütüphaneleri
 
-OpenPencil'in temelini oluşturan çalışmaları sunan upstream bakımcılarına teşekkür ederiz. Bu kopyalar yalnızca OpenPencil'e özgü entegrasyon gereksinimleri için korunmaktadır:
+OP Studio'in temelini oluşturan çalışmaları sunan upstream bakımcılarına teşekkür ederiz. Bu kopyalar yalnızca OP Studio'e özgü entegrasyon gereksinimleri için korunmaktadır:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — **[winit](https://github.com/rust-windowing/winit)** fork'u.
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** kaynağından depoya alınmış ve yerel bir fork olarak korunmaktadır.

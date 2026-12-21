@@ -70,7 +70,7 @@ use startup::{resolve_opencode_server, ServerResolution};
 /// port before spawning its own.
 const DEFAULT_SERVER_URL: &str = "http://127.0.0.1:4096";
 /// TS `chat.ts:617` — every turn opens a fresh session of this title.
-const SESSION_TITLE: &str = "OpenPencil Chat";
+const SESSION_TITLE: &str = "OP Studio Chat";
 /// TS `STREAM_TIMEOUT_MS` (chat.ts:675) — total SSE budget per turn.
 const STREAM_TIMEOUT: Duration = Duration::from_secs(180);
 /// TS chat.ts:708 — settle delay between SSE subscribe and prompt.

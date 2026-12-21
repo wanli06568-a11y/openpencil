@@ -140,7 +140,7 @@ impl Render for EditorChromeKitBar {
                 }
             })
         };
-        let toolbar = Toolbar::new("op-kit-editor-toolbar", "OpenPencil Main Toolbar")
+        let toolbar = Toolbar::new("op-kit-editor-toolbar", "OP Studio Main Toolbar")
             .theme(theme)
             .child(make_tool_button(
                 "op-kit-tool-select",
@@ -335,7 +335,7 @@ impl Render for OverlaysModalsKitLayer {
                 .w_full()
                 .gap(8.0)
                 .child(
-                    text("Drop a .fig or .html/.zip archive to import into OpenPencil.")
+                    text("Drop a .fig or .html/.zip archive to import into OP Studio.")
                         .color(theme.text_secondary)
                         .size(theme.density.font_size()),
                 )

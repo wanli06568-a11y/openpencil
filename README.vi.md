@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>Công cụ thiết kế vector mã nguồn mở thuần AI đầu tiên trên thế giới.</strong><br />
+  <strong>Thiết kế đồ họa vector, nguyên mẫu và cảnh 3D có thể chỉnh sửa cùng AI.</strong><br />
   <sub>Đội Tác nhân Đồng thời &bull; Design-as-Code &bull; Máy chủ MCP Tích hợp &bull; Trí tuệ Đa mô hình</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — nhấp để xem demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Nhấp vào hình ảnh để xem video demo</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
-## Tại sao chọn OpenPencil
+## Tại sao chọn OP Studio
 
 <table>
 <tr>
@@ -112,7 +114,7 @@ Xuất từ một tệp `.op` duy nhất sang React + Tailwind, HTML + CSS, Vue,
 
 ### 🧩 SDK nhúng được
 
-`op-web-sdk` (vanilla) + adapter `op-web-sdk-react` / `op-web-sdk-vue` — nhúng trình xem `.op` chỉ đọc vào ứng dụng của bạn, chạy bằng chính trình kết xuất wasm mà editor sử dụng.
+`@zseven-w/op-studio-web-sdk` (vanilla) + adapter `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — nhúng trình xem `.op` chỉ đọc vào ứng dụng của bạn, chạy bằng chính trình kết xuất wasm mà editor sử dụng.
 
 </td>
 </tr>
@@ -141,19 +143,19 @@ Cùng thiết kế qua các phiên peer-to-peer đã xác thực, có relay côn
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
-**Tải trực tiếp cho Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Tải trực tiếp cho Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 Trình cài đặt `.exe` cho Windows, cả hai gói Scoop và trình cài đặt CLI `install-op.ps1` sẽ kiểm tra và, khi cần, sửa chữa runtime Visual C++ v14 đã ghim phiên bản và được Microsoft ký trong mỗi lần cài đặt hoặc nâng cấp. Các bản lưu trữ `.zip` di động cho Windows và gói VSIX cho Windows không chạy trình cài đặt hệ thống với quyền nâng cao; hãy cài [Visual C++ Redistributable mới nhất được hỗ trợ](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) của Microsoft trước khi dùng trực tiếp các tệp đó.
 
@@ -164,7 +166,7 @@ Trình cài đặt `.exe` cho Windows, cả hai gói Scoop và trình cài đặ
 ```bash
 nix develop
 nix run .                         # khởi chạy ứng dụng desktop
-nix build .#openpencil            # web host native + web bundle CanvasKit
+nix build .#op-studio            # web host native + web bundle wgpu
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # dùng archive desktop upstream tương ứng
 nix build .#prebuilt-cli          # dùng archive CLI upstream tương ứng
@@ -186,49 +188,38 @@ dùng release đã phát hành trước đó; các output dựng từ source lu�
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Hoặc dùng script cài đặt (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-Để cho phép bản pre-release mới nhất:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-Để cho phép bản pre-release mới nhất:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone (kèm submodule)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Nếu đã clone, hãy đồng bộ trước để URL submodule cũ nhận thay đổi từ .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-Ba submodule nằm trong `vendor/`; tất cả đều công khai và được tải qua HTTPS (không cần khóa SSH): `jian` (framework UI GPU-Skia — widget/render/event), `casement` (fork của winit) và `agent` (`agent-rs` — runtime agent Rust dùng chung giữa các sản phẩm OP và Zode). `vendor/anthropic-agent-sdk` được theo dõi trực tiếp trong repository, không phải submodule.
+Ba submodule nằm trong `vendor/`; tất cả đều công khai và được tải qua HTTPS (không cần khóa SSH): `jian` (framework UI wgpu — widget/render/event), `casement` (fork của winit) và `agent` (`agent-rs` — runtime agent Rust dùng chung giữa các sản phẩm OP và Zode). `vendor/anthropic-agent-sdk` được theo dõi trực tiếp trong repository, không phải submodule.
 
 ## Bắt đầu nhanh
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -254,7 +245,7 @@ Các bản phát hành Rust có tag chỉ phát hành một image web host. Các
 
 | Image | Bao gồm |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên CanvasKit |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên wgpu |
 
 Web UI chỉ hiển thị các built-in agent profiles; công cụ Claude/Codex/OpenCode/Copilot CLI không được đóng gói trong Docker images.
 
@@ -262,7 +253,7 @@ Web UI chỉ hiển thị các built-in agent profiles; công cụ Claude/Codex/
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Sau đó mở `http://localhost:3100/`.
@@ -270,8 +261,8 @@ Sau đó mở `http://localhost:3100/`.
 **Build cục bộ:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## Thiết kế thuần AI
@@ -320,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Cài qua Homebrew hoặc script cài đặt, rồi điều khiển công cụ thiết kế từ terminal:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
-```
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -404,7 +387,7 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 - Trung tâm mẫu cảnh — danh mục có thể duyệt gồm 58 mẫu trên sáu cảnh, mở từ File ▸ New from template
 - Trung tâm prompt với các mục web, dashboard, component và modify cùng bản xem trước prompt trực quan
 - Trung tâm tài nguyên — thư viện responsive toàn cửa sổ với mẫu hành động kép và nhập kiểu DESIGN.md
-- [Tiện ích thu thập web Chrome](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — chụp nhanh bất kỳ trang web nào vào OpenPencil với thu thập HTML / layout trung thực; ảnh chụp nhanh được gửi đến hộp thư đến của tài khoản bạn trên hub, hoặc tải xuống dưới dạng tệp `.op` sẵn sàng để mở khi ngoại tuyến
+- [Tiện ích thu thập web Chrome](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — chụp nhanh bất kỳ trang web nào vào OP Studio với thu thập HTML / layout trung thực; ảnh chụp nhanh được gửi đến hộp thư đến của tài khoản bạn trên hub, hoặc tải xuống dưới dạng tệp `.op` sẵn sàng để mở khi ngoại tuyến
 
 **Tích hợp Git**
 
@@ -427,7 +410,7 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 
 **Ứng dụng Desktop**
 
-- macOS, Windows và Linux gốc — một tệp nhị phân độc lập duy nhất (winit + GPU Skia, không có Electron)
+- macOS, Windows và Linux gốc — một tệp nhị phân độc lập duy nhất (winit + wgpu, không có Electron)
 - Liên kết tệp `.op` — nhấp đúp để mở, khóa phiên bản đơn
 - Kiểm tra cập nhật nền so với GitHub Releases
 - Menu ứng dụng gốc với Lưu thành, Mở gần đây và hộp thoại thay đổi chưa lưu khi đóng
@@ -438,11 +421,11 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 |                    |                                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------- |
 | **Lõi**            | Rust workspace (`crates/`) — trạng thái editor, widget, host, MCP, AI, codegen              |
-| **Dựng hình**      | GPU Skia ở khắp nơi — `skia-safe` (GL) trên nền tảng gốc, CanvasKit (WASM/WebGL2) trên trình duyệt |
-| **Framework UI**   | jian — framework UI GPU-Skia thuần Rust được vendor hóa: widget, layout, sự kiện, hot reload (`vendor/jian`) |
+| **Dựng hình**      | Jian · wgpu (Rust / WebAssembly) |
+| **Framework UI**   | jian — framework UI wgpu thuần Rust được vendor hóa: widget, layout, sự kiện, hot reload (`vendor/jian`) |
 | **Cửa sổ**         | winit (bản fork `casement` được vendor hóa)                                                 |
 | **Desktop**        | Tệp nhị phân gốc `openpencil-desktop` — không có browser engine                             |
-| **Web SDK**        | `op-web-sdk` + các adapter React 19 / Vue 3 — trình xem `.op` chỉ đọc (TypeScript)           |
+| **Web SDK**        | `@zseven-w/op-studio-web-sdk` + các adapter React 19 / Vue 3 — trình xem `.op` chỉ đọc (TypeScript)           |
 | **CLI**            | `op` — điều khiển từ terminal, batch design DSL                                             |
 | **AI**             | Runtime tác nhân Rust tích hợp sẵn · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**           | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                                           |
@@ -450,27 +433,27 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 
 ## Hệ sinh thái
 
-OpenPencil là một phần của bộ công cụ thuần Rust, thuần AI đến từ **[ZSeven-W](https://github.com/ZSeven-W)**. Chúng phối hợp với nhau: `jian` dựng hình OpenPencil, `agent-rs` chạy các tác nhân của nó, `noema` ghi nhớ, và `zode` thiết kế từ terminal.
+OP Studio là một phần của bộ công cụ thuần Rust, thuần AI đến từ **[ZSeven-W](https://github.com/ZSeven-W)**. Chúng phối hợp với nhau: `jian` dựng hình OP Studio, `agent-rs` chạy các tác nhân của nó, `noema` ghi nhớ, và `zode` thiết kế từ terminal.
 
 | Dự án | Là gì |
 | ----- | ----- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | Plugin DeepSeek Harness cho OpenPencil — bản xem trước `.op` nhiều khung chính xác, canvas tương tác và trình chỉnh sửa được quản lý với các công cụ thiết kế gốc cho agent, ngay trong cuộc trò chuyện. |
-| **[Codex OpenPencil](./packages/op-codex)** | Plugin Codex cho OpenPencil — canvas Rust/WASM tương tác để thiết kế UI có AI hỗ trợ, cài đặt chỉ với một câu lệnh, tinh chỉnh theo vùng chọn và lưu tệp `.op`. |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Trợ lý lập trình mã nguồn mở, thuần AI cho terminal của bạn — một Rust TUI nhanh (`ratatui`) đọc mã của bạn, chạy lệnh, tìm kiếm tệp và quản lý git. Điều khiển OpenPencil qua MCP. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Một runtime bất đồng bộ thuần Rust để phát hành các tác nhân LLM — đa nhà cung cấp, hỗ trợ công cụ đầu-cuối, quyền có cấu trúc, MCP thực thụ, không có `unsafe`. Cung cấp năng lượng cho runtime tác nhân tích hợp sẵn của OpenPencil (`vendor/agent`) và Zode. |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Framework UI GPU-Skia thuần Rust — widget, layout, sự kiện và hot reload trong một stack duy nhất. Biến một tài liệu `.op` khai báo thành một ứng dụng gốc, có thể điều khiển bằng AI mà không cần JS runtime, không DOM, không Electron. Framework UI của OpenPencil (`vendor/jian`). |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | Plugin DeepSeek Harness cho OP Studio — bản xem trước `.op` nhiều khung chính xác, canvas tương tác và trình chỉnh sửa được quản lý với các công cụ thiết kế gốc cho agent, ngay trong cuộc trò chuyện. |
+| **[Codex OP Studio](./packages/op-codex)** | Plugin Codex cho OP Studio — canvas Rust/WASM tương tác để thiết kế UI có AI hỗ trợ, cài đặt chỉ với một câu lệnh, tinh chỉnh theo vùng chọn và lưu tệp `.op`. |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Trợ lý lập trình mã nguồn mở, thuần AI cho terminal của bạn — một Rust TUI nhanh (`ratatui`) đọc mã của bạn, chạy lệnh, tìm kiếm tệp và quản lý git. Điều khiển OP Studio qua MCP. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Một runtime bất đồng bộ thuần Rust để phát hành các tác nhân LLM — đa nhà cung cấp, hỗ trợ công cụ đầu-cuối, quyền có cấu trúc, MCP thực thụ, không có `unsafe`. Cung cấp năng lượng cho runtime tác nhân tích hợp sẵn của OP Studio (`vendor/agent`) và Zode. |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Framework UI wgpu thuần Rust — widget, layout, sự kiện và hot reload trong một stack duy nhất. Biến một tài liệu `.op` khai báo thành một ứng dụng gốc, có thể điều khiển bằng AI mà không cần JS runtime, không DOM, không Electron. Framework UI của OP Studio (`vendor/jian`). |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | Hệ thống bộ nhớ ưu tiên cục bộ, phi vector cho các tác nhân lập trình. Bộ nhớ bền vững dưới dạng tệp có thể kiểm tra, hàng đợi đánh giá cho các mục mới, và truy xuất từ vựng (không cần embedding) — hoạt động trên Zode, Codex, Claude Code và các runtime MCP. |
 
 ## Tại sao chọn Rust
 
-OpenPencil đã được viết lại từ đầu bằng **Rust** ([#129](https://github.com/ZSeven-W/openpencil/issues/129)). Việc viết lại đã hoàn tất — editor TypeScript + Electron đã bị khai tử tại `v0.7.5`, và Rust workspace trong repo này chính là sản phẩm: một nhân gốc duy nhất nhỏ hơn và nhanh hơn đáng kể, chạy trên nhiều nền tảng hơn từ một codebase duy nhất.
+OP Studio đã được viết lại từ đầu bằng **Rust** ([#129](https://github.com/ZSeven-W/op-studio/issues/129)). Việc viết lại đã hoàn tất — editor TypeScript + Electron đã bị khai tử tại `v0.7.5`, và Rust workspace trong repo này chính là sản phẩm: một nhân gốc duy nhất nhỏ hơn và nhanh hơn đáng kể, chạy trên nhiều nền tảng hơn từ một codebase duy nhất.
 
 |                              | TypeScript + Electron (đã khai tử, `v0.7.5`)   | Rust (hiện tại)                                                      |
 | ---------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
-| **Runtime desktop**          | Electron — đi kèm Chromium + Node.js           | Cửa sổ gốc (`winit` + GPU Skia), không có browser engine             |
+| **Runtime desktop**          | Electron — đi kèm Chromium + Node.js           | Cửa sổ gốc (`winit` + wgpu), không có browser engine             |
 | **Dung lượng desktop**       | Toàn bộ runtime Chromium mỗi lần cài đặt       | Tệp nhị phân độc lập duy nhất — **55.5 MB**                          |
 | **Tải trọng web**            | Bundle JS + WASM                               | **8.2 MB** wasm / **2.18 MB** gzip qua mạng                         |
-| **Dựng hình**                | CanvasKit/Skia trên web                        | Một backend Skia tăng tốc GPU trên **mọi** nền tảng                  |
+| **Dựng hình**                | CanvasKit/Skia trên web                        | Jian · wgpu (Rust / WebAssembly) |
 | **Bộ nhớ**                   | Dừng do JavaScript GC                         | Không có GC — sở hữu Rust, độ trễ có thể dự đoán                    |
 | **Codebase**                 | Web stack + Electron          | Một Rust workspace: editor · CLI · MCP · AI · codegen · Figma · Git  |
 | **Nền tảng**                 | Web + desktop, hai stack riêng biệt            | Desktop (macOS/Win/Linux) · mobile (iOS/Android) · browser — một nhân |
@@ -481,7 +464,6 @@ OpenPencil đã được viết lại từ đầu bằng **Rust** ([#129](https:
 - **Mở rộng tốt với tài liệu lớn** — canvas trực tiếp với **10,000 node** (auto-layout lồng nhau, bốn cấp độ) ghi, đọc và snapshot layout **không có panic và ~0% CPU khi rỗi**; snapshot layout đầy đủ của toàn bộ 10k node trả về trong **~0.68 s**.
 - **Tương tác nhanh** — pan/zoom không còn tuần tự hóa lại tài liệu mỗi frame (một bản sửa hot-path duy nhất giảm CPU zoom bằng bánh xe từ **~69% xuống ~0%**); kéo cập nhật cảnh gia tăng, đo lường văn bản được cache, và các lần vẽ lại gộp thành một lần mỗi frame.
 - **Một nhân, mọi màn hình** — cùng trạng thái editor và cùng render backend biên dịch sang desktop gốc, mobile và browser qua WASM — không có các cài đặt lại song song cần đồng bộ.
-- **GPU Skia ở khắp nơi** — gốc dựng hình qua `skia-safe` trên GL context; browser dựng hình qua CanvasKit trên WebGL2 — cùng mã vẽ, cùng đầu ra.
 - **Trợ năng gốc** — AccessKit trên macOS, Windows và Linux, cộng với DOM mirror trên web, thay vì dựa vào cây a11y của browser.
 - **Một workspace có kiểm tra kiểu** — MCP host, CLI, nhà cung cấp AI, tạo mã, nhập Figma và tích hợp Git đều nằm trong một Rust workspace duy nhất, với `cargo-deny` kiểm soát chuỗi cung ứng trong CI.
 
@@ -490,7 +472,7 @@ OpenPencil đã được viết lại từ đầu bằng **Rust** ([#129](https:
 ## Cấu trúc dự án
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust workspace — sản phẩm chính
 │   ├── op-editor-core/       Trạng thái editor `.op` (PenDocument) chuẩn + EditorCommand + biến thiết kế
 │   ├── op-editor-ui/         Widget không phụ thuộc nền tảng + RenderBackend facade (wasm32-clean)
@@ -498,10 +480,10 @@ openpencil/
 │   ├── op-collab/            Kiểu wire cộng tác mở, hash chuẩn và áp dụng tài liệu chính xác
 │   ├── op-collab-transport/  Transport Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn
 │   ├── op-collab-smoke/      Ma trận khôi phục cộng tác đã xác thực với hai tiến trình
-│   ├── op-host-native/       Thư viện host gốc — winit + skia-safe GL (desktop + mobile)
+│   ├── op-host-native/       Thư viện host gốc — winit + wgpu (desktop + mobile)
 │   ├── op-engine-ffi/        C ABI của player — nhúng canvas vào shell iOS / Android
 │   ├── op-engine-jni/        Lớp marshalling Android JNI cho op-engine-ffi
-│   ├── op-host-web/          Bundle trình duyệt — wasm32 cdylib, renderer CanvasKit
+│   ├── op-host-web/          Bundle trình duyệt — wasm32 cdylib, renderer wgpu
 │   ├── op-host-desktop/      Binary desktop `openpencil-desktop`; đồng thời là daemon `--serve-web`
 │   ├── op-host-services/     Thư viện daemon serve-web / MCP headless
 │   ├── op-host-web-server/   Binary web-server không cần GL
@@ -516,15 +498,15 @@ openpencil/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK và tích hợp editor/agent
-│   ├── op-web-sdk/           SDK trình xem web `.op` chỉ đọc (bọc bundle wasm)
-│   ├── op-web-sdk-react/     Adapter React 19
-│   ├── op-web-sdk-vue/       Adapter Vue 3
+│   ├── op-studio-web-sdk/           SDK trình xem web `.op` chỉ đọc (bọc bundle wasm)
+│   ├── op-studio-web-sdk-react/     Adapter React 19
+│   ├── op-studio-web-sdk-vue/       Adapter Vue 3
 │   ├── op-vscode/            Tiện ích VS Code để chỉnh sửa `.op` và `.fig`
 │   ├── op-chrome-extension/  Tiện ích Chrome để chụp trang web đã kết xuất
 │   ├── op-dsh/               Plugin DeepSeek Harness (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Plugin Codex (`@zseven-w/codex-openpencil`)
 ├── vendor/                   Các subsystem được vendor hóa (git submodules)
-│   ├── jian/                 Framework UI GPU-Skia — widget/render/event
+│   ├── jian/                 Framework UI wgpu — widget/render/event
 │   ├── casement/             Bản fork của winit
 │   └── agent/                Runtime tác nhân Rust đa sản phẩm (agent-rs)
 └── .githooks/                Kiểm tra độ lệch phiên bản trước commit
@@ -592,14 +574,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Loại | wasm32 |
 | --- | --- | --- |
-| op-host-web | Điểm vào bundle trình duyệt — wasm32 cdylib, kết xuất qua CanvasKit | ✅ |
-| op-host-native | Thư viện host native — WidgetHostNative + backend skia-safe GL (desktop + di động) | ❌ (chỉ native) |
+| op-host-web | Điểm vào bundle trình duyệt — wasm32 cdylib, kết xuất qua wgpu | ✅ |
+| op-host-native | Thư viện host native — WidgetHostNative + backend wgpu (desktop + di động) | ❌ (chỉ native) |
 | op-engine-ffi | C ABI của player — một engine, ba shell (iOS Metal / Android EGL / raster của host) | ❌ (chỉ native) |
 | op-engine-jni | Lớp marshalling Android JNI cho op-engine-ffi (luồng engine, registry, callback) | ❌ (chỉ native) |
-| op-host-desktop | Binary desktop `openpencil-desktop` (winit + skia-safe GL) — đồng thời là daemon `--serve-web` phục vụ bundle web | ❌ (chỉ native) |
+| op-host-desktop | Binary desktop `openpencil-desktop` (winit + wgpu) — đồng thời là daemon `--serve-web` phục vụ bundle web | ❌ (chỉ native) |
 | op-cli | Công cụ dòng lệnh `op` | ❌ (chỉ native) |
 
-**Crate thư viện dùng chung:** `op-editor-core` (trạng thái `.op` chuẩn), `op-editor-ui` (widget độc lập nền tảng + `RenderBackend`), `op-editor-host-core` (máy trạng thái host độc lập transport), `op-collab` (giao thức/hash/áp dụng chính xác cho cộng tác, mở và độc lập transport), `op-collab-transport` (Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — cùng với `op-collab-smoke` (ma trận cộng tác/khôi phục hai tiến trình đã xác thực) và `op-smoke` (trình chạy kiểm thử lượt thiết kế headless). Các player di động nằm trong `packaging/` (shell `ios` + `android` trên `op-engine-ffi` / `op-engine-jni`). Bundle trình duyệt kết xuất qua CanvasKit skia WASM chính thức (tải riêng), nên fork wasm `skia-safe-op` và `wasm-libc-shim` đã ngừng dùng không còn tồn tại.
+**Crate thư viện dùng chung:** `op-editor-core` (trạng thái `.op` chuẩn), `op-editor-ui` (widget độc lập nền tảng + `RenderBackend`), `op-editor-host-core` (máy trạng thái host độc lập transport), `op-collab` (giao thức/hash/áp dụng chính xác cho cộng tác, mở và độc lập transport), `op-collab-transport` (Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — cùng với `op-collab-smoke` (ma trận cộng tác/khôi phục hai tiến trình đã xác thực) và `op-smoke` (trình chạy kiểm thử lượt thiết kế headless). Các player di động nằm trong `packaging/` (shell `ios` + `android` trên `op-engine-ffi` / `op-engine-jni`).
 
 **Submodule:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (runtime agent Rust dùng chung giữa các sản phẩm).
 
@@ -642,13 +624,13 @@ Chào mừng đóng góp! Xem [CLAUDE.md](./CLAUDE.md) để biết chi tiết v
 
 ## Người đóng góp
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## Nhà tài trợ
 
-OpenPencil miễn phí và mã nguồn mở. Việc phát triển được tài trợ bởi những người thấy nó hữu ích — cảm ơn bạn đã giữ cho canvas luôn mở.
+OP Studio miễn phí và mã nguồn mở. Việc phát triển được tài trợ bởi những người thấy nó hữu ích — cảm ơn bạn đã giữ cho canvas luôn mở.
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -668,7 +650,7 @@ Cảm ơn **[MrQyun](https://github.com/mrqyun)** — muốn tên mình xuất h
 
 ## Các thư viện bên thứ ba được fork
 
-Chúng tôi cảm ơn các nhà bảo trì upstream có công việc làm nền tảng cho OpenPencil. Các bản sao này chỉ được duy trì để đáp ứng nhu cầu tích hợp riêng của OpenPencil:
+Chúng tôi cảm ơn các nhà bảo trì upstream có công việc làm nền tảng cho OP Studio. Các bản sao này chỉ được duy trì để đáp ứng nhu cầu tích hợp riêng của OP Studio:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — được fork từ **[winit](https://github.com/rust-windowing/winit)**.
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — được vendor từ **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** và duy trì dưới dạng fork cục bộ.

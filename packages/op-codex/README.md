@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./plugins/openpencil/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./plugins/openpencil/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">Codex OpenPencil</h1>
+<h1 align="center">Codex OP Studio</h1>
 
 <p align="center">
-  <strong>The Codex plugin for OpenPencil — create, inspect, and refine editable <code>.op</code> designs from a conversation.</strong><br />
+  <strong>The Codex plugin for OP Studio — create, inspect, and refine editable <code>.op</code> designs from a conversation.</strong><br />
   <sub>One-Prompt Setup &bull; Interactive Canvas &bull; Selection Prompts &bull; Native Rust Engine</sub>
 </p>
 
@@ -15,10 +15,10 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/codex-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fcodex-openpencil?style=flat&amp;color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/codex-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/codex-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/codex-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/codex-check.yml?label=CI" alt="CI" /></a>
   <a href="./INSTALL.md"><img src="https://img.shields.io/badge/Node.js-22%2B-43853d?logo=node.js&amp;logoColor=white" alt="Node.js 22+" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&amp;color=cfb537" alt="Stars" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&amp;color=cfb537" alt="Stars" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&amp;logoColor=white" alt="Discord" /></a>
 </p>
 
@@ -29,9 +29,9 @@
 <br />
 
 <p align="center">
-  <img src="./docs/images/codex-openpencil-banner.png" alt="Codex conversation alongside the OpenPencil canvas, showing the MŌDE fashion app home and product detail screens" width="100%" />
+  <img src="./docs/images/codex-openpencil-banner.png" alt="Codex conversation alongside the OP Studio canvas, showing the MŌDE fashion app home and product detail screens" width="100%" />
 </p>
-<p align="center"><sub>Design in a Codex conversation, refine on an editable OpenPencil canvas — MŌDE fashion app home and product detail screens.</sub></p>
+<p align="center"><sub>Design in a Codex conversation, refine on an editable OP Studio canvas — MŌDE fashion app home and product detail screens.</sub></p>
 
 ## One-prompt install and first design
 
@@ -40,12 +40,12 @@
 Give Codex this:
 
 ```text
-Install and set up @zseven-w/codex-openpencil following https://github.com/ZSeven-W/openpencil/blob/main/packages/op-codex/INSTALL.md, open an editable canvas, and create a single-page mobile task app.
+Install and set up @zseven-w/codex-openpencil following https://github.com/ZSeven-W/op-studio/blob/main/packages/op-codex/INSTALL.md, open an editable canvas, and create a single-page mobile task app.
 ```
 
 [INSTALL.md](./INSTALL.md) guides Codex through prerequisites, npm installation, runtime verification, opening the canvas, and completing the first design. Installing `@zseven-w/codex-openpencil` automatically pulls only the matching platform runtime package (`@zseven-w/codex-openpencil-<os>-<cpu>` — complete Rust editor, matching WASM, fonts, and templates) via npm `optionalDependencies`, then `codex-openpencil setup` verifies every payload SHA-256 and a real native edit, save, and reopen before registering the plugin.
 
-You need **Node.js 22+ (with npm) and a recent local Codex client with plugin support**. No `git clone`, GitHub account, API key, DSH, Rust compiler, or separate OpenPencil desktop app is needed.
+You need **Node.js 22+ (with npm) and a recent local Codex client with plugin support**. No `git clone`, GitHub account, API key, DSH, Rust compiler, or separate OP Studio desktop app is needed.
 
 Prefer to install manually?
 
@@ -66,9 +66,9 @@ Setup also verifies the tools through Codex's actual plugin loader. It records y
 
 See the [full compatibility table and dependency guidance](./INSTALL.md#supported-runtime-builds). Fresh installation and native edit/save/reopen checks passed on all six OS/CPU builds; [validation records](./docs/validation.md) distinguish these checks from bare-OS provisioning and embedded host UI verification.
 
-## Why Codex OpenPencil
+## Why Codex OP Studio
 
-Codex OpenPencil connects Codex to the local Rust [OpenPencil](https://github.com/ZSeven-W/openpencil) engine. The result is a real vector document with editable layers, text, shapes, and layout.
+Codex OP Studio connects Codex to the local Rust [OP Studio](https://github.com/ZSeven-W/op-studio) engine. The result is a real vector document with editable layers, text, shapes, and layout.
 
 <table>
 <tr>
@@ -127,11 +127,11 @@ The panel and editor follow the host's light/dark appearance without reloading t
 
 After installation and any required reconnect, ask:
 
-> Open an interactive OpenPencil canvas for this conversation. Create a single-page dashboard for a small design studio.
+> Open an interactive OP Studio canvas for this conversation. Create a single-page dashboard for a small design studio.
 
-You can shorten OpenPencil to **op / OP**, for example “Use OP to design a single-page mobile task manager” or “Use op to edit the selected button”. Chinese prompts such as “用op设计一个单页 APP” work too.
+You can shorten OP Studio to **op / OP**, for example “Use OP to design a single-page mobile task manager” or “Use op to edit the selected button”. Chinese prompts such as “用op设计一个单页 APP” work too.
 
-You can also choose **+ → OpenPencil Canvas → 在 Codex 中打开 (Open in Codex)** in the desktop app's right panel. The launcher sends an opening request to the current chat, and Codex opens the canvas in its built-in browser. It confirms the connection after the native editor is ready. If the host does not support this handoff, use **复制打开指令 (Copy opening instruction)** and send it in the current chat.
+You can also choose **+ → OP Studio Canvas → 在 Codex 中打开 (Open in Codex)** in the desktop app's right panel. The launcher sends an opening request to the current chat, and Codex opens the canvas in its built-in browser. It confirms the connection after the native editor is ready. If the host does not support this handoff, use **复制打开指令 (Copy opening instruction)** and send it in the current chat.
 
 `canvas_open_browser` starts a separate managed Rust editor and returns its URL for Codex's browser panel. Codex verifies the connection and follows the bundled `openpencil-design` workflow to create, inspect, preview, and save the design. Use another chat for another document; opening an existing `.op` file copies it into the session.
 
@@ -163,10 +163,10 @@ The design workflow checks native layout and the rendered PNG, then reads the sa
 
 ## Design examples
 
-These single-page examples were created with native OpenPencil tools and visually inspected. The dashboard and landing page come from the three-case design test; the task app comes from the v0.3.0 first-use test. All were saved and reopened; these images are native renders of editable documents.
+These single-page examples were created with native OP Studio tools and visually inspected. The dashboard and landing page come from the three-case design test; the task app comes from the v0.3.0 first-use test. All were saved and reopened; these images are native renders of editable documents.
 
 <p align="center">
-  <img src="./docs/images/fieldnotes-dashboard.png" alt="FIELDNOTES — an editable operations dashboard created with Codex OpenPencil" width="100%" />
+  <img src="./docs/images/fieldnotes-dashboard.png" alt="FIELDNOTES — an editable operations dashboard created with Codex OP Studio" width="100%" />
 </p>
 <p align="center"><sub>FIELDNOTES — a desktop dashboard rendered from an editable <code>.op</code> document, saved and reopened during design testing.</sub></p>
 
@@ -210,7 +210,7 @@ Reconnect the plugin afterward; merely closing and reopening its canvas tab can 
 <details>
 <summary><strong>Connect an existing desktop editor</strong></summary>
 
-Open Rust OpenPencil, enable MCP in Agent Settings, and run:
+Open Rust OP Studio, enable MCP in Agent Settings, and run:
 
 ```sh
 codex-openpencil doctor
@@ -227,7 +227,7 @@ Canvas controls remain discoverable with the desktop editor offline. Reconnect a
 <details>
 <summary><strong>Host compatibility and current limits</strong></summary>
 
-Codex opens the editable canvas in its browser panel through `canvas_open_browser`. The MCP Apps entrypoint is in the right panel's **＋ → OpenPencil Canvas** menu. Current Codex versions reject local HTTP iframes. Where the host supports chat messages, the entrypoint asks the current Codex chat to open the same canvas in its built-in browser; it waits for an editor-ready receipt before showing a connection. Otherwise, copy the opening instruction and send it in the current chat. The plugin does not launch your system browser. Hosts that permit the declared local frame origin can embed the canvas. The URL is temporary; closing the plugin stops only its owned Rust process, while recovery drafts remain available.
+Codex opens the editable canvas in its browser panel through `canvas_open_browser`. The MCP Apps entrypoint is in the right panel's **＋ → OP Studio Canvas** menu. Current Codex versions reject local HTTP iframes. Where the host supports chat messages, the entrypoint asks the current Codex chat to open the same canvas in its built-in browser; it waits for an editor-ready receipt before showing a connection. Otherwise, copy the opening instruction and send it in the current chat. The plugin does not launch your system browser. Hosts that permit the declared local frame origin can embed the canvas. The URL is temporary; closing the plugin stops only its owned Rust process, while recovery drafts remain available.
 
 MCP Apps use the initial host theme and live theme notifications. A launched browser canvas starts with that theme; panels opened without a theme use `prefers-color-scheme`. Codex's in-app browser supplies its resolved app theme.
 
@@ -267,7 +267,7 @@ packages/op-codex/
 ├── .agents/plugins/          Package marketplace manifest (root .agents/plugins/ registers from repo root)
 ├── bin/                      `codex-openpencil` CLI entrypoint
 ├── npm/                      Six platform-selective runtime packages (`@zseven-w/codex-openpencil-*`)
-├── platforms.json            Canonical six-platform catalog and pinned OpenPencil version/revision
+├── platforms.json            Canonical six-platform catalog and pinned OP Studio version/revision
 ├── plugins/openpencil/       Portable Codex plugin
 │   ├── plugin.json           Plugin identity, branding, and capabilities
 │   ├── mcp.json              Dependency-free Node.js stdio bridge
@@ -284,26 +284,26 @@ After plugin edits, reinstall with `codex plugin add openpencil@zseven-openpenci
 
 ## Ecosystem
 
-Codex OpenPencil brings **[OpenPencil](https://github.com/ZSeven-W/openpencil)** into Codex. It belongs to the **[ZSeven-W](https://github.com/ZSeven-W)** ecosystem: `jian` supplies the editor UI, `agent-rs` runs OpenPencil's built-in agents, and companion tools add terminal workflows, mobile workspaces, memory, delegation and QA.
+Codex OP Studio brings **[OP Studio](https://github.com/ZSeven-W/op-studio)** into Codex. It belongs to the **[ZSeven-W](https://github.com/ZSeven-W)** ecosystem: `jian` supplies the editor UI, `agent-rs` runs OP Studio's built-in agents, and companion tools add terminal workflows, mobile workspaces, memory, delegation and QA.
 
 | | Project | What it does |
 | :---: | --- | --- |
-| <img src="./plugins/openpencil/assets/icon.png" alt="OpenPencil" width="40" /> | **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | The Rust vector design engine behind this plugin — editable documents, layouts, rendering, and native MCP tools. |
-| <img src="./docs/images/ecosystem/dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> | **[DSH OpenPencil](../op-dsh)** | The sibling DeepSeek Harness integration — exact previews, an interactive canvas, and a managed editor inside DSH. |
-| <img src="./docs/images/ecosystem/agent-rs.svg" alt="agent-rs" width="40" /> | **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Rust agent runtime powering OpenPencil's built-in agents, with model providers, tools, permissions and MCP. |
-| <img src="./docs/images/ecosystem/jian.png" alt="jian" width="40" /> | **[jian](https://github.com/ZSeven-W/jian)** | The GPU-Skia Rust UI framework used by OpenPencil. |
-| <img src="./docs/images/ecosystem/zode.png" alt="Zode" width="40" /> | **[Zode](https://github.com/ZSeven-W/zode)** | AI coding assistant for the terminal that can drive OpenPencil through MCP. |
+| <img src="./plugins/openpencil/assets/icon.png" alt="OP Studio" width="40" /> | **[OP Studio](https://github.com/ZSeven-W/op-studio)** | The Rust vector design engine behind this plugin — editable documents, layouts, rendering, and native MCP tools. |
+| <img src="./docs/images/ecosystem/dsh-openpencil.png" alt="DSH OP Studio" width="40" /> | **[DSH OP Studio](../op-dsh)** | The sibling DeepSeek Harness integration — exact previews, an interactive canvas, and a managed editor inside DSH. |
+| <img src="./docs/images/ecosystem/agent-rs.svg" alt="agent-rs" width="40" /> | **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Rust agent runtime powering OP Studio's built-in agents, with model providers, tools, permissions and MCP. |
+| <img src="./docs/images/ecosystem/jian.png" alt="jian" width="40" /> | **[jian](https://github.com/ZSeven-W/jian)** | The GPU-Skia Rust UI framework used by OP Studio. |
+| <img src="./docs/images/ecosystem/zode.png" alt="Zode" width="40" /> | **[Zode](https://github.com/ZSeven-W/zode)** | AI coding assistant for the terminal that can drive OP Studio through MCP. |
 | <img src="./docs/images/ecosystem/rish-app.png" alt="Rish App" width="40" /> | **[Rish App](https://github.com/ZSeven-W/rish-app)** | Your pocket agent — conversations, workspaces and tool execution on your phone, with model choice and operation approvals. |
 | <img src="./docs/images/ecosystem/noema.png" alt="noema" width="40" /> | **[noema](https://github.com/ZSeven-W/noema)** | Local-first agent memory with inspectable files, review queues, lexical recall and MCP. |
 | <img src="./docs/images/ecosystem/dsh-crew.png" alt="DSH Crew" width="40" /> | **[DSH Crew](https://github.com/ZSeven-W/dsh-crew)** | Dispatch work from Codex or Claude Code to DeepSeek Harness agents, with native progress reporting. |
 | <img src="./docs/images/ecosystem/craft-skills.svg" alt="Craft Skills" width="40" /> | **[Craft Skills](https://github.com/ZSeven-W/craft-skills)** | Research- and evaluation-driven agent skills for image workflows, visual design and asset verification. |
 | <img src="./docs/images/ecosystem/dsh-qa.svg" alt="DSH QA" width="40" /> | **[DSH QA](https://github.com/ZSeven-W/dsh-qa)** | Evidence-based app exploration and replayable QA scenarios across browser, desktop, iOS and Android drivers. |
 
-For the standalone OpenPencil editor, see the **[Homebrew tap](https://github.com/ZSeven-W/homebrew-openpencil)** for macOS and **[Scoop bucket](https://github.com/ZSeven-W/scoop-openpencil)** for Windows. This Codex plugin installs its matching editor runtime through its own setup flow.
+For the standalone OP Studio editor, see the **[Homebrew tap](https://github.com/ZSeven-W/homebrew-op-studio)** for macOS and **[Scoop bucket](https://github.com/ZSeven-W/scoop-op-studio)** for Windows. This Codex plugin installs its matching editor runtime through its own setup flow.
 
 ## Contributing
 
-Contributions are welcome! Create a branch, run `npm run check` and `npm test`, use [Conventional Commits](https://www.conventionalcommits.org/), and open a PR against `main`. Runtime changes also need the relevant native smoke checks. This package owns Codex packaging, the bridge, canvas integration, and workflows inside [OpenPencil](https://github.com/ZSeven-W/openpencil).
+Contributions are welcome! Create a branch, run `npm run check` and `npm test`, use [Conventional Commits](https://www.conventionalcommits.org/), and open a PR against `main`. Runtime changes also need the relevant native smoke checks. This package owns Codex packaging, the bridge, canvas integration, and workflows inside [OP Studio](https://github.com/ZSeven-W/op-studio).
 
 ## Community
 
@@ -311,4 +311,4 @@ Contributions are welcome! Create a branch, run `npm run check` and `npm test`, 
 
 ## License
 
-[MIT](./LICENSE) — Copyright (c) 2026 ZSeven-W. Third-party attribution is in [NOTICE](./NOTICE). This is an independently maintained OpenPencil integration, not an OpenAI-authored plugin.
+[MIT](./LICENSE) — Copyright (c) 2026 ZSeven-W. Third-party attribution is in [NOTICE](./NOTICE). This is an independently maintained OP Studio integration, not an OpenAI-authored plugin.

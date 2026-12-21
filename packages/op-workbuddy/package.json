@@ -1,7 +1,7 @@
 {
   "name": "@zseven-w/workbuddy-openpencil",
   "version": "0.1.1",
-  "description": "OpenPencil design connector, embedded interactive Rust canvas, and local MCP bridge for Tencent WorkBuddy.",
+  "description": "OP Studio design connector, embedded interactive Rust canvas, and local MCP bridge for Tencent WorkBuddy.",
   "license": "MIT",
   "keywords": [
     "workbuddy",
@@ -15,7 +15,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-workbuddy"
   },
   "type": "module",

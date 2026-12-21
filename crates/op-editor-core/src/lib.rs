@@ -136,6 +136,8 @@ pub mod instance_override;
 pub mod interaction_edit;
 pub mod interaction_edit_apply;
 pub mod missing_fonts;
+pub mod model3d;
+pub mod model_surface;
 pub mod motion_edit;
 pub mod motion_edit_apply;
 pub mod motion_export;

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil headless pure-Rust web/MCP server binary — links op-host-services only, zero GUI/Skia/GL"
+description = "OP Studio headless pure-Rust web/MCP server binary — links op-host-services only, zero GUI/Skia/GL"
 
 [[bin]]
 name = "op-host-web-server"

@@ -73,7 +73,7 @@ fn workspace_host(
     state.editor_ui.theme_mode = op_editor_core::ThemeMode::Light;
     assert!(host.replace_editor_state(state));
     host.set_now_ms(1_000);
-    let brief = "A product intro deck for OpenPencil";
+    let brief = "A product intro deck for OP Studio";
     host.editor_state_mut()
         .editor_ui
         .open_workspace_for_generation(family, brief, TaskDraft::default(), 0, 1_000, None);
@@ -259,7 +259,7 @@ fn shared_view(locale: Locale) -> WidgetHostNative {
     let loaded = op_pen_loader::load_canonical(&src).expect("parse sample document");
     let meta = op_pen_loader::EditorMeta {
         share_recipe: Some(op_editor_core::ShareRecipe {
-            brief: "A 6-slide product intro deck for OpenPencil".into(),
+            brief: "A 6-slide product intro deck for OP Studio".into(),
             family: HomeFamily::Presentation,
             device: HomeDevice::Mobile,
             ratio: op_editor_core::SlideRatio::Wide169,

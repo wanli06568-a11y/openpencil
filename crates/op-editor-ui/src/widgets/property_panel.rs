@@ -87,6 +87,7 @@ pub struct PropertyPanel {
     /// node is selected and uses a dedicated paint / hit-test branch;
     /// node sections never consult the neutral snapshot in this mode.
     pub page_only: bool,
+    pub(crate) stage: Option<super::property_panel_3d::StageLayout>,
     pub page_name: String,
     /// Raw authored page background (`#RRGGBB` / `#RRGGBBAA`). Keep
     /// `None` distinct from white so focus + blur is side-effect free.
@@ -358,6 +359,8 @@ impl PropertyPanel {
             widget: self.snapshot.widget.as_ref().map(|w| w.kind),
             widget_checked: self.snapshot.widget.as_ref().is_some_and(|w| w.checked),
             image: caps.image && self.snapshot.is_image_node,
+            model3d: self.snapshot.model3d.is_some(),
+            stage: self.stage,
             video: caps.image && self.snapshot.video.is_some(),
             generator: self.snapshot.generator.as_ref().map(|g| g.rows()),
             image_warning: caps.image

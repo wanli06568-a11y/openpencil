@@ -134,7 +134,7 @@ final class GenerationBackgroundCoordinator {
         // delivery if the user backgrounds immediately after pressing Send.
         guard startApplicationProtection(
             token: token,
-            name: "OpenPencil continued-processing handoff"
+            name: "OP Studio continued-processing handoff"
         ) else {
             failContinuedProtection(registration: registration)
             NSLog("Could not acquire iOS continued-processing handoff")
@@ -210,7 +210,7 @@ final class GenerationBackgroundCoordinator {
     }
 
     private func requestFallbackProtection(token: String) {
-        if !startApplicationProtection(token: token, name: "OpenPencil generation") {
+        if !startApplicationProtection(token: token, name: "OP Studio generation") {
             apply(state.protectionFailed())
         }
     }

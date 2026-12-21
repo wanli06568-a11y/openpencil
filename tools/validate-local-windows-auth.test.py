@@ -161,8 +161,8 @@ class InputValidationTests(unittest.TestCase):
             with self.assertRaises(V.ValidationError): V.inspect_pe(exe, 0xAA64)
 
     def test_run_context_must_match_windows_target_and_repository(self):
-        env = {"GITHUB_REPOSITORY": "ZSeven-W/openpencil", "GITHUB_EVENT_NAME": "workflow_dispatch",
-               "GITHUB_SHA": "d" * 40, "GITHUB_WORKFLOW_REF": "ZSeven-W/openpencil/.github/workflows/rust-release.yml@refs/heads/ci/auth",
+        env = {"GITHUB_REPOSITORY": "ZSeven-W/op-studio", "GITHUB_EVENT_NAME": "workflow_dispatch",
+               "GITHUB_SHA": "d" * 40, "GITHUB_WORKFLOW_REF": "ZSeven-W/op-studio/.github/workflows/rust-release.yml@refs/heads/ci/auth",
                "RUNNER_OS": "Windows", "RUNNER_ARCH": "ARM64", "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "1",
                "GITHUB_JOB": "validate", "RUNNER_NAME": "GitHub Actions 1"}
         self.assertEqual(V.context("aarch64-pc-windows-msvc", env)["run_id"], 123)

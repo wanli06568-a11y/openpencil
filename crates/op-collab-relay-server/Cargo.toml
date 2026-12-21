@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Blind WebSocket relay for OpenPencil collaboration tunnels"
+description = "Blind WebSocket relay for OP Studio collaboration tunnels"
 publish = false
 
 [dependencies]

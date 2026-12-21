@@ -1,17 +1,17 @@
 # OpenPencil account deletion
 
-This feature deletes the OpenPencil product account. It preserves the shared
+This feature deletes the OP Studio product account. It preserves the shared
 ZSeven sign-in identity and other ZSeven products. Local source validation is
 not evidence that the new service endpoints or the replacement app build are
 deployed.
 
 ## User flow
 
-1. In the iOS editor, open **More > Account > Delete OpenPencil Account**.
+1. In the iOS editor, open **More > Account > Delete OP Studio Account**.
 2. Read the cloud and local deletion scope. The app opens the dedicated SSO
    page in an in-app Safari sheet. Sign in again when recent authentication
    is required, verify the displayed account, and confirm deletion.
-3. The service records a durable deletion job and blocks new OpenPencil
+3. The service records a durable deletion job and blocks new OP Studio
    access. Both regional services must acknowledge cleanup. Previously
    issued collaboration credentials require a 16-minute drain interval.
    Outages can extend processing; an accepted request is not completion.
@@ -31,10 +31,10 @@ startup until cleanup succeeds.
 | Removed or disabled | Preserved |
 | --- | --- |
 | Regional Hub session/profile copies, capture inbox, access-statistics profile, MCP credentials, explicitly OpenPencil-scoped Hosted credentials | Shared ZSeven user, email, password, linked identity providers, and other product sessions |
-| New OpenPencil collaboration and product-scoped Hosted access | Shared wallet, financial records, generic shared-service authorization and usage records |
+| New OP Studio collaboration and product-scoped Hosted access | Shared wallet, financial records, generic shared-service authorization and usage records |
 | This installation's OpenPencil-managed documents, autosaves, settings, bookmarks, local credentials and caches | Files exported outside this app's container, collaborators' copies, and files on other devices |
 
-A minimal product tombstone remains to reject old OpenPencil access; normal
+A minimal product tombstone remains to reject old OP Studio access; normal
 sign-in must not silently recreate the deleted product account. Shared
 identity and provider bindings are deliberately not deleted or globally
 revoked. Historical LLM tokens lack product ownership, so they cannot be
@@ -80,7 +80,7 @@ Complete these steps in the service repositories before submitting a build:
 4. Enable new deletion intake only after both cleanup services are ready.
    Disabling intake must preserve existing tombstones, status checks and
    job retries. Follow the service-specific configuration/runbooks.
-5. Rebuild, audit, sign and adopt the private auth matrix. OpenPencil now
+5. Rebuild, audit, sign and adopt the private auth matrix. OP Studio now
    requires the explicit Hosted product claim; the old signed archive
    fails closed for Hosted access. Do not relax signature verification.
 6. Publish the reviewed bilingual privacy-policy update and ship the new

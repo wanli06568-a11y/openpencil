@@ -126,7 +126,7 @@ fn release_workflow_notarizes_macos_app_before_packaging_dmg() {
         .expect("release workflow should notarize the final DMG artifact");
     assert!(
         notarize < package,
-        "release workflow should notarize and staple OpenPencil.app before creating the DMG"
+        "release workflow should notarize and staple OP Studio.app before creating the DMG"
     );
     assert!(
         package < notarize_dmg,
@@ -137,11 +137,11 @@ fn release_workflow_notarizes_macos_app_before_packaging_dmg() {
         "release workflow should submit a zipped .app bundle to Apple notarytool"
     );
     assert!(
-        workflow.contains("ditto \"$APP\" \"$STAGE/OpenPencil.app\""),
+        workflow.contains("ditto \"$APP\" \"$STAGE/OP Studio.app\""),
         "release workflow should preserve stapled app metadata when staging the DMG"
     );
     assert!(
-        workflow.contains("xcrun stapler validate \"$STAGE/OpenPencil.app\""),
+        workflow.contains("xcrun stapler validate \"$STAGE/OP Studio.app\""),
         "release workflow should validate the staged app before creating the DMG"
     );
     assert!(
@@ -177,7 +177,7 @@ fn release_workflow_notarizes_macos_app_before_packaging_dmg() {
         "final DMG notarization failures should block the release"
     );
     assert!(
-        !workflow.contains("cp -R \"$APP\" \"$STAGE/OpenPencil.app\""),
+        !workflow.contains("cp -R \"$APP\" \"$STAGE/OP Studio.app\""),
         "workflow should not use cp -R for the stapled app bundle because it can lose notarization metadata"
     );
     assert!(
@@ -392,7 +392,7 @@ fn windows_nsis_installer_services_vc_runtime_fail_closed() {
                 .matches("Abort \"Microsoft Visual C++ Redistributable")
                 .count()
                 == 3,
-        "a failed Runtime install or post-install version check must abort OpenPencil installation"
+        "a failed Runtime install or post-install version check must abort OP Studio installation"
     );
 }
 
@@ -683,7 +683,7 @@ fn ios_app_store_workflow_is_reusable_and_supports_exact_source_retries() {
     );
     assert!(
         workflow
-            .contains("OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/openpencil.git")
+            .contains("OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/op-studio.git")
             && workflow.contains("tools/check-op-auth-remote-ref.sh --self-test")
             && remote_ref_gate.contains("$release_ref^{}")
             && remote_ref_gate

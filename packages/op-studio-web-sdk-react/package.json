@@ -1,0 +1,49 @@
+{
+  "name": "@zseven-w/op-studio-web-sdk-react",
+  "version": "0.10.0",
+  "description": "React adapter for the OP Studio read-only web viewer SDK",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zseven-w/op-studio-web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@testing-library/react": "^16.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0",
+    "jsdom": "^25.0.0"
+  },
+  "homepage": "https://github.com/ZSeven-W/op-studio/tree/main/packages/op-studio-web-sdk-react",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
+    "directory": "packages/op-studio-web-sdk-react"
+  }
+}

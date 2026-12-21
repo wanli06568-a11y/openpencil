@@ -232,6 +232,7 @@ impl PropertyFocus {
             | P::StrokeBottomWidth
             | P::StrokeLeftWidth => D::NodeProperty(F::Stroke),
 
+            P::Stage(_) => D::Unsupported(U::UnsupportedNodeProperty),
             P::PageBackgroundHex => D::Unsupported(U::PageBackground),
             P::EffectRadius(_) => D::Unsupported(U::Effects),
             P::ImageTileScale => D::Unsupported(U::ExternalAssets),

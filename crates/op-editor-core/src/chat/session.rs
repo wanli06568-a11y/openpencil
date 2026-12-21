@@ -82,7 +82,7 @@ impl ChatState {
         // this with the run's agent persona (canvas cursor parity).
         let agent_name = self.selected_model_entry().map(|entry| {
             if entry.hosted.is_some() {
-                return "OpenPencil".to_string();
+                return "OP Studio".to_string();
             }
             entry
                 .builtin_provider_display_name

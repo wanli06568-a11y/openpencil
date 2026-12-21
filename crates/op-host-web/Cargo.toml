@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil web host — pure-Rust WebGPU/WebGL2 wasm32-unknown-unknown web bundle entry"
+description = "OP Studio web host — pure-Rust WebGPU/WebGL2 wasm32-unknown-unknown web bundle entry"
 
 [lib]
 name = "op_host_web"
@@ -20,7 +20,7 @@ op-editor-ui = { path = "../op-editor-ui", features = ["runtime-icon-catalog", "
 op-editor-core = { path = "../op-editor-core" }
 # Canonical collaboration id grammar.
 op-util = { path = "../op-util" }
-# Full web editor shell dependencies (enabled by `web`, omitted when `op-web-sdk`
+# Full web editor shell dependencies (enabled by `web`, omitted when `op-studio-web-sdk`
 # pulls only `wgpu-backend` with `default-features = false`).
 op-editor-host-core = { path = "../op-editor-host-core", optional = true, default-features = false }
 op-pen-loader = { path = "../op-pen-loader", optional = true, default-features = false }
@@ -117,7 +117,7 @@ features = [
 # Production pure-Rust WebGPU/WebGL2 web editor shell (ZERO Skia, ZERO CanvasKit).
 default = ["web", "wgpu-backend"]
 # Lightweight pure-Rust WebGPU/WebGL2 rendering backend (`WgpuWebBackend`).
-# Consumed directly by `op-web-sdk` with `default-features = false`.
+# Consumed directly by `op-studio-web-sdk` with `default-features = false`.
 wgpu-backend = [
   "dep:jian-gpu",
   "dep:jian-render",

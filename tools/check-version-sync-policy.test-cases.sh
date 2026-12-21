@@ -61,7 +61,7 @@ assert_no_success_output 'Cargo manifest commented workspace version'
 pass 'commented inheritance declarations do not satisfy the manifest guard'
 
 repo=$(new_repo readme_numeric_docker_tag 0.8.1)
-printf '%s\n' 'docker pull ghcr.io/zseven-w/openpencil-web:v0.8.2' >> "$repo/README.md"
+printf '%s\n' 'docker pull ghcr.io/zseven-w/op-studio-web:v0.8.2' >> "$repo/README.md"
 run_guard "$repo"
 assert_status 1 'README numeric Docker tag'
 assert_contains 'README.md:' 'README numeric Docker tag'

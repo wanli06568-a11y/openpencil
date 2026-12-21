@@ -298,6 +298,7 @@ pub fn apply_export_quick_row(state: &mut EditorState, row: ExportQuickRow) {
 /// Outcome of a press routed to the open toolbar shape dropdown.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ShapePickerPress {
+    Create3d,
     /// A tool row was picked — the host applies the tool, then closes
     /// the picker.
     SetTool(Tool),
@@ -335,6 +336,7 @@ pub fn apply_shape_picker_choice(
     choice: Option<ShapeChoice>,
 ) -> ShapePickerPress {
     match choice {
+        Some(ShapeChoice::Create3d) => ShapePickerPress::Create3d,
         Some(ShapeChoice::Tool(tool)) => ShapePickerPress::SetTool(tool),
         Some(ShapeChoice::OpenIconPicker) => {
             state.editor_ui.open_icon_picker(false);
@@ -488,6 +490,9 @@ pub fn layer_panel_press(
         return true;
     }
     if let Some(LayerPanelHit::Layer(source)) = panel.hit_test(rect, point) {
+        if super::stage_layers::virtual_row(&source) {
+            return false;
+        }
         *layer_drag = Some(LayerDragState {
             source,
             start_y: point.y,
@@ -522,6 +527,9 @@ pub fn apply_layer_panel_click(
     now_ms: u64,
     shift_held: bool,
 ) -> LayerPanelClick {
+    if super::stage_layers::click(state, &hit) {
+        return LayerPanelClick::Dirty;
+    }
     // Build the op-editor-core context target for the double-click
     // rename detection.
     let target_for_double_click = match &hit {
@@ -566,6 +574,7 @@ pub fn apply_layer_panel_click(
             if shift_held {
                 state.toggle_selection(node_id);
             } else {
+                state.editor_ui.stage.layout_for = op_editor_core::NodeId::NONE;
                 state.set_single_selection(node_id);
             }
             LayerPanelClick::SelectionChanged
@@ -638,7 +647,7 @@ pub fn open_layer_context_menu(
 ) -> LayerContextMenuPress {
     use op_editor_core::editor_ui_state::LayerContextMenuState;
     match hit {
-        Some(LayerPanelHit::Layer(id)) => {
+        Some(LayerPanelHit::Layer(id)) if !super::stage_layers::virtual_row(&id) => {
             // Right-clicking a row that's part of a multi-selection keeps
             // the whole selection (so context-menu Delete / Duplicate act
             // on every selected layer); right-clicking outside the

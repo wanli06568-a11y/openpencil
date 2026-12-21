@@ -30,7 +30,7 @@ between build and publication.
 Anyone can verify an asset's origin:
 
 ```bash
-gh attestation verify <downloaded-file> --repo ZSeven-W/openpencil
+gh attestation verify <downloaded-file> --repo ZSeven-W/op-studio
 ```
 
 ## Signing rules

@@ -158,7 +158,7 @@ jobs:
             --exclude op-editor-ui \
             --exclude op-render-export \
             --exclude op-host-web \
-            --exclude op-web-sdk \
+            --exclude op-studio-web-sdk \
             --exclude op-engine-ffi
           cargo test --target ${{ matrix.target }} \
             -p op-host-native \
@@ -167,7 +167,7 @@ jobs:
             -p op-editor-ui \
             -p op-render-export \
             -p op-host-web \
-            -p op-web-sdk \
+            -p op-studio-web-sdk \
             -p op-engine-ffi \
             -- --test-threads=1
       - name: Test (host, macOS — parallel)

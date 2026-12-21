@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "OpenPencil",
+    "message": "OP Studio",
     "description": "Extension name shown in Chrome."
   },
   "extDescription": {
-    "message": "Sayfaları düzenlenebilir OpenPencil tasarım düğümleri olarak yakalayın ve tek tıkla design.md tasarım sistemi kılavuzu çıkarın.",
+    "message": "Sayfaları düzenlenebilir OP Studio tasarım düğümleri olarak yakalayın ve tek tıkla design.md tasarım sistemi kılavuzu çıkarın.",
     "description": "Extension description shown in Chrome."
   },
   "captureButton": {
@@ -20,7 +20,7 @@
     "message": "design.md dosyasını çıkar"
   },
   "statusDesignWorking": {
-    "message": "Sayfadaki kimlikten arındırılmış stil kanıtları toplanıyor ve OpenPencil AI'a soruluyor…"
+    "message": "Sayfadaki kimlikten arındırılmış stil kanıtları toplanıyor ve OP Studio AI'a soruluyor…"
   },
   "statusDesignSmartSuccess": {
     "message": "design.md yapılandırılmış yapay zekâ ile oluşturulup indirildi."
@@ -29,13 +29,13 @@
     "message": "Yapay zekâ kullanılamıyor; design.md deterministik yerel geri dönüş yöntemiyle oluşturulup indirildi: $1"
   },
   "designFallbackPairing": {
-    "message": "OpenPencil bu uzantıyı yapay zekâ ile oluşturma için yetkilendirmedi; yerel geri dönüş yöntemi kullanıldı."
+    "message": "OP Studio bu uzantıyı yapay zekâ ile oluşturma için yetkilendirmedi; yerel geri dönüş yöntemi kullanıldı."
   },
   "designFallbackOffline": {
-    "message": "$1 adresindeki OpenPencil'e ulaşılamıyor."
+    "message": "$1 adresindeki OP Studio'e ulaşılamıyor."
   },
   "designFallbackUnsupported": {
-    "message": "Bu OpenPencil sürümü akıllı design.md oluşturmayı desteklemiyor."
+    "message": "Bu OP Studio sürümü akıllı design.md oluşturmayı desteklemiyor."
   },
   "designFallbackError": {
     "message": "Akıllı oluşturma başarısız oldu: $1"
@@ -62,7 +62,7 @@
     "message": "İptal için Esc"
   },
   "endpointLabel": {
-    "message": "OpenPencil adresi"
+    "message": "OP Studio adresi"
   },
   "endpointHint": {
     "message": "Masaüstü uygulaması: Ayarlar → MCP → sunucuyu başlatın (varsayılan port 3100)."
@@ -80,19 +80,19 @@
     "message": "Anlık görüntü aktarılıyor ($1)…"
   },
   "statusSending": {
-    "message": "OpenPencil’a gönderiliyor…"
+    "message": "OP Studio’a gönderiliyor…"
   },
   "statusImported": {
-    "message": "$1 düğüm OpenPencil’a aktarıldı."
+    "message": "$1 düğüm OP Studio’a aktarıldı."
   },
   "statusSendingAccount": {
-    "message": "OpenPencil hesabınıza gönderiliyor…"
+    "message": "OP Studio hesabınıza gönderiliyor…"
   },
   "statusSentToAccount": {
-    "message": "OpenPencil hesabınıza gönderildi: $1"
+    "message": "OP Studio hesabınıza gönderildi: $1"
   },
   "statusSentLocalFallback": {
-    "message": "Hesap oturumunuzun süresi dolmuştu, bu yüzden bu bilgisayardaki OpenPencil'a gitti: $1 düğüm içe aktarıldı."
+    "message": "Hesap oturumunuzun süresi dolmuştu, bu yüzden bu bilgisayardaki OP Studio'a gitti: $1 düğüm içe aktarıldı."
   },
   "statusDownloaded": {
     "message": "$1 kaydedildi."
@@ -125,22 +125,22 @@
     "message": "Adres, port içeren bir geri döngü adresi olmalı — 127.0.0.1:3100 veya localhost:3100."
   },
   "errorOffline": {
-    "message": "OpenPencil $1 adresinde erişilebilir değil. Masaüstü uygulamasını başlatıp Ayarlar → MCP → sunucu bölümünden sunucuyu açın veya şunu çalıştırın: openpencil-desktop --serve-web 3100"
+    "message": "OP Studio $1 adresinde erişilebilir değil. Masaüstü uygulamasını başlatıp Ayarlar → MCP → sunucu bölümünden sunucuyu açın veya şunu çalıştırın: openpencil-desktop --serve-web 3100"
   },
   "errorTimeout": {
-    "message": "$1 adresindeki OpenPencil bağlantıyı kabul etti ama $2 saniye içinde yanıt vermedi. Uygulama meşgul ya da takılmış olabilir — kontrol edip yeniden deneyin."
+    "message": "$1 adresindeki OP Studio bağlantıyı kabul etti ama $2 saniye içinde yanıt vermedi. Uygulama meşgul ya da takılmış olabilir — kontrol edip yeniden deneyin."
   },
   "errorNoIngress": {
-    "message": "Bu OpenPencil sürümünde uzantı girişi yok ($1). Uygulamayı güncelleyin veya “.op indir” ile kaydedip dosyayı OpenPencil’da açın"
+    "message": "Bu OP Studio sürümünde uzantı girişi yok ($1). Uygulamayı güncelleyin veya “.op indir” ile kaydedip dosyayı OP Studio’da açın"
   },
   "errorTooLarge": {
-    "message": "Bu yakalama $1 MB’tan büyük ve OpenPencil’ın anlık görüntü yolu bunu reddediyor. “.op indir” kullanın, ardından dosyayı OpenPencil’da açın"
+    "message": "Bu yakalama $1 MB’tan büyük ve OP Studio’ın anlık görüntü yolu bunu reddediyor. “.op indir” kullanın, ardından dosyayı OP Studio’da açın"
   },
   "errorAccountTooLarge": {
     "message": "Bu yakalama $1 MB’tan büyük ve hesabın gelen kutusu bunu reddediyor. Bunun yerine bu cihaza gönderin."
   },
   "errorImport": {
-    "message": "OpenPencil anlık görüntüyü reddetti: $1"
+    "message": "OP Studio anlık görüntüyü reddetti: $1"
   },
   "errorDownload": {
     "message": "İndirme başarısız: $1"
@@ -164,16 +164,16 @@
     "message": "Az önce açılan sayfada oturum açmayı tamamlayın, sonra bu pencereyi yeniden açın."
   },
   "accountSignedOut": {
-    "message": "OpenPencil hesabınızdan çıkış yapıldı."
+    "message": "OP Studio hesabınızdan çıkış yapıldı."
   },
   "accountSignOutManual": {
     "message": "Az önce açılan hesap sayfasında çıkışı tamamlayın."
   },
   "accountUnavailable": {
-    "message": "OpenPencil hesabınıza ulaşılamadı: $1"
+    "message": "OP Studio hesabınıza ulaşılamadı: $1"
   },
   "errorAccountSignedOut": {
-    "message": "OpenPencil hesap oturumunuzun süresi doldu. Yeniden oturum açıp tekrar deneyin."
+    "message": "OP Studio hesap oturumunuzun süresi doldu. Yeniden oturum açıp tekrar deneyin."
   },
   "errorAccountForbidden": {
     "message": "Hub bu yüklemenin kaynağını veya oturum belirtecini reddetti. Yeniden oturum açıp tekrar deneyin. ($1)"
@@ -191,10 +191,10 @@
     "message": "Hesabınıza çok fazla yükleme yapıldı. Yaklaşık $1 saniye sonra tekrar deneyin."
   },
   "errorAccountRejected": {
-    "message": "OpenPencil hesabınız anlık görüntüyü reddetti: $1"
+    "message": "OP Studio hesabınız anlık görüntüyü reddetti: $1"
   },
   "errorAccountUnavailable": {
-    "message": "OpenPencil hesabınız şu anda yakalama alamıyor ($1). Daha sonra deneyin veya bu bilgisayardaki OpenPencil'a gönderin."
+    "message": "OP Studio hesabınız şu anda yakalama alamıyor ($1). Daha sonra deneyin veya bu bilgisayardaki OP Studio'a gönderin."
   },
   "regionLabel": {
     "message": "Bölge"
@@ -209,9 +209,9 @@
     "message": "Gönderilecek yer"
   },
   "deliveryLocal": {
-    "message": "Bu bilgisayardaki OpenPencil"
+    "message": "Bu bilgisayardaki OP Studio"
   },
   "deliveryAccount": {
-    "message": "OpenPencil hesabım"
+    "message": "OP Studio hesabım"
   }
 }

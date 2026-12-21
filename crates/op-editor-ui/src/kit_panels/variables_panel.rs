@@ -140,7 +140,7 @@ impl VariablesKitPanel {
             "string" => VariableRowEntry {
                 name: format!("token.label_{idx}"),
                 kind: VariableKind::String,
-                value_text: "OpenPencil".to_owned(),
+                value_text: "OP Studio".to_owned(),
                 color: None,
             },
             "boolean" => VariableRowEntry {

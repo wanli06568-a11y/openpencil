@@ -26,7 +26,7 @@ use crate::export_html_template::{render_slideshow_page, SlideAsset};
 
 /// Fallback browser-tab title for a deck whose document and first board
 /// are both unnamed.
-const DEFAULT_TITLE: &str = "OpenPencil";
+const DEFAULT_TITLE: &str = "OP Studio";
 
 /// What one export produced.
 ///

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil collaboration runtime — host-agnostic owner/guest actors bridged to the Noise/TCP/relay transports"
+description = "OP Studio collaboration runtime — host-agnostic owner/guest actors bridged to the Noise/TCP/relay transports"
 
 [lib]
 name = "op_collab_host"

@@ -1,6 +1,6 @@
 # op-collab
 
-`op-collab` is OpenPencil's transport-free collaboration foundation. It owns
+`op-collab` is OP Studio's transport-free collaboration foundation. It owns
 the versioned wire DTOs, deterministic document hashing, and exact atomic
 operations over the canonical `PenDocument` schema.
 

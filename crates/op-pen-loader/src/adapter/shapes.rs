@@ -48,6 +48,18 @@ pub(super) fn rect_to_payload(
     _rects: &BTreeMap<String, [f32; 4]>,
 ) -> NodePayload {
     let mut p = base_payload(&n.base, "rect");
+    if let Some(raw) = n
+        .base
+        .explain
+        .as_deref()
+        .and_then(|s| s.strip_prefix(op_editor_core::model3d::PREFIX))
+    {
+        p.widget = Some(crate::payload::WidgetPayload {
+            kind: "model3d".into(),
+            value_str: Some(raw.to_string()),
+            ..Default::default()
+        });
+    }
     p.clip_content = n.container.clip_content == Some(true);
     apply_container_style(
         &mut p,

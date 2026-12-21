@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil native host — pure-Rust wgpu + jian-render + jian-text + jian-a11y + casement desktop/mobile widget host"
+description = "OP Studio native host — pure-Rust wgpu + jian-render + jian-text + jian-a11y + casement desktop/mobile widget host"
 
 [lib]
 name = "op_host_native"

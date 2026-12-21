@@ -1,5 +1,5 @@
 # Build product of scripts/build-wasm.sh (the wasm-bindgen shim + module).
-# Same policy as crates/op-host-web/pkg/ and packages/op-web-sdk/wasm/:
+# Same policy as crates/op-host-web/pkg/ and packages/op-studio-web-sdk/wasm/:
 # regenerated on every build, never checked in.
 /wasm/
 

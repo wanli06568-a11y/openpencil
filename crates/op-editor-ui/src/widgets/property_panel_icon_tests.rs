@@ -42,6 +42,8 @@ fn visible_for(panel: &PropertyPanel) -> sections::VisibleSections {
         image: caps.image && panel.snapshot.is_image_node,
         video: caps.image && panel.snapshot.video.is_some(),
         generator: panel.snapshot.generator.as_ref().map(|g| g.rows()),
+        model3d: panel.snapshot.model3d.is_some(),
+        stage: panel.stage,
         image_warning: false,
         opacity: caps.opacity,
         compositing: !panel.is_multi,

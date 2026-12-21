@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>The DeepSeek Harness plugin for OpenPencil — preview, inspect, and edit real <code>.op</code> documents inside a conversation.</strong><br />
+  <strong>The DeepSeek Harness plugin for OP Studio — preview, inspect, and edit real <code>.op</code> documents inside a conversation.</strong><br />
   <sub>Exact Multi-Frame Previews &bull; Interactive Canvas &bull; Managed Editor &bull; Agent-Native Design Tools</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil — multi-frame preview and sidebar editor" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio — multi-frame preview and sidebar editor" width="100%" />
 </p>
 <p align="center"><sub>Exact multi-frame <code>.op</code> previews with an interactive canvas and the managed editor workbench</sub></p>
 
-## Why DSH OpenPencil
+## Why DSH OP Studio
 
-DSH OpenPencil connects [DeepSeek Harness](https://github.com/deepseek-ai/DSH) with [OpenPencil](https://github.com/ZSeven-W/openpencil) so an Agent drives a real, editable, interactive design canvas instead of returning a generated image.
+DSH OP Studio connects [DeepSeek Harness](https://github.com/deepseek-ai/DSH) with [OP Studio](https://github.com/ZSeven-W/op-studio) so an Agent drives a real, editable, interactive design canvas instead of returning a generated image.
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil connects [DeepSeek Harness](https://github.com/deepseek-ai/DSH) w
 
 ### 🖼️ Exact Multi-Frame Previews
 
-The installed OpenPencil headless exporter renders design-faithful previews: the first top-level frame as a large replay-safe PNG, plus a horizontally scrollable thumbnail rail, click-to-select, and previous/next navigation for multi-frame documents.
+The installed OP Studio headless exporter renders design-faithful previews: the first top-level frame as a large replay-safe PNG, plus a horizontally scrollable thumbnail rail, click-to-select, and previous/next navigation for multi-frame documents.
 
 </td>
 <td width="50%">
 
 ### 🗺️ Interactive Canvas
 
-"Open interactive canvas" lazily mounts the read-only OpenPencil Web SDK with pan, zoom, and fit — inspect any page, nested node, or inactive page without leaving the conversation.
+"Open interactive canvas" lazily mounts the read-only OP Studio Web SDK with pan, zoom, and fit — inspect any page, nested node, or inactive page without leaving the conversation.
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ The installed OpenPencil headless exporter renders design-faithful previews: the
 
 ### ✏️ Managed Editor
 
-With `editable: true`, the edit action opens the managed OpenPencil editor — selection, layers, properties, drawing tools, undo/redo, and explicit save semantics — in a resizable right-hand workbench with a full-screen option.
+With `editable: true`, the edit action opens the managed OP Studio editor — selection, layers, properties, drawing tools, undo/redo, and explicit save semantics — in a resizable right-hand workbench with a full-screen option.
 
 </td>
 <td width="50%">
 
 ### 🤖 Agent-Native Design Tools
 
-Five direct-canvas tools plus six `openpencil_pipeline_*` tools let the Agent create, inspect, refine, publish, modify, and read a real canvas through managed OpenPencil runtimes.
+Five direct-canvas tools plus six `openpencil_pipeline_*` tools let the Agent create, inspect, refine, publish, modify, and read a real canvas through managed OP Studio runtimes.
 
 </td>
 </tr>
@@ -137,7 +137,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> The OpenPencil plugin is public and requires no npm token. If the DSH prerelease itself requires registry authentication, keep that credential in a user-level or temporary npm config outside the checkout. This repository intentionally contains no registry credentials.
+> The OP Studio plugin is public and requires no npm token. If the DSH prerelease itself requires registry authentication, keep that credential in a user-level or temporary npm config outside the checkout. This repository intentionally contains no registry credentials.
 
 ## Design Tools
 
@@ -196,7 +196,7 @@ An unspecified invented brand uses a short ASCII store name; requested Unicode t
 
 The live sidebar is continuous user feedback, and both successful generation batches attempt exact PNG preview cards for the user. Immediately after each successful commerce batch, the host runs one best-effort eight-second image-enrichment pass when that committed document contains unresolved queries, before rendering the live preview. The Hero can therefore show its real product photo after batch one, while the product rail fills after batch two, rather than all imagery appearing only after finish. Its header includes an explicit **Close** button; dirty drafts retain the existing save/confirmation guard. If `next` reports `previewUnavailable`, the script is already committed on the live canvas: follow `next`, never rerun the batch, and do not call `openpencil_pipeline_inspect` or `read_image`. Inspection is only for a user-requested diagnostic.
 
-Finishing first enriches the authoritative document automatically, once, only when it contains a non-empty `imageSearchQuery`—no separate context step is needed and icon/shape art never triggers it. Up to three stock searches run concurrently under one unchanged 20-second deadline; writes remain deterministic in document order, so a three-card commerce row no longer lets the first provider ladder starve the later products. It then runs OpenPencil's native finalization, lint, and layout checks plus DSH's quality gate, automatically renders the exact post-final root PNG, and publishes atomically in one healthy call. Keep the finish return object in the same `run_code`. A repair is authorized if and only if the result has `stage: "needs_correction"`, `canContinue: true`, a complete non-empty `repairTargets` array, and `checks.dsh.repairTargetSummary.omitted: 0`, with every target containing `operation: "U"`, an exact non-empty `nodeId`, and a non-empty `patch`. Apply all targets together in exactly one `U(...)`-only batch, then call finish exactly once more without narration. After that repair attempt, anything except `published: true` is terminal. A thrown error, `canContinue: false`, or any other non-published finish result is also terminal: report it once and do not retry, inspect, read an image/context, abort, or start a replacement draft. `lint_document` Info plus only these Warning categories are non-blocking: `invisible-container`, `mixed-sibling-padding`, `sibling-inconsistency`, `text-effect`, and `text-explicit-height`. Other Warning categories—including `widget-a11y`, `excessive-frame-effects`, and `empty-path`—remain blocking, as does every Error. `imageSlots` remains observational when script mode cannot use `G(...)`. Native hard quality, contrast, and layout diagnostics plus DSH hard gates also remain blocking. When the retained result has `published: true`, it already contains the exact final PNG and live editor, so return it to the user and end the run immediately—do not call `openpencil_render`, `read_image`, or `openpencil_pipeline_inspect`. A failed gate or `openpencil_pipeline_abort` leaves the target absent. The document-scoped editable grant auto-opens the sidebar only when idle and always keeps **Edit canvas** for an explicit switch. Nested results hydrate their exact PNG instead of an unavailable-preview fallback. Historical or hydrated cards never auto-open.
+Finishing first enriches the authoritative document automatically, once, only when it contains a non-empty `imageSearchQuery`—no separate context step is needed and icon/shape art never triggers it. Up to three stock searches run concurrently under one unchanged 20-second deadline; writes remain deterministic in document order, so a three-card commerce row no longer lets the first provider ladder starve the later products. It then runs OP Studio's native finalization, lint, and layout checks plus DSH's quality gate, automatically renders the exact post-final root PNG, and publishes atomically in one healthy call. Keep the finish return object in the same `run_code`. A repair is authorized if and only if the result has `stage: "needs_correction"`, `canContinue: true`, a complete non-empty `repairTargets` array, and `checks.dsh.repairTargetSummary.omitted: 0`, with every target containing `operation: "U"`, an exact non-empty `nodeId`, and a non-empty `patch`. Apply all targets together in exactly one `U(...)`-only batch, then call finish exactly once more without narration. After that repair attempt, anything except `published: true` is terminal. A thrown error, `canContinue: false`, or any other non-published finish result is also terminal: report it once and do not retry, inspect, read an image/context, abort, or start a replacement draft. `lint_document` Info plus only these Warning categories are non-blocking: `invisible-container`, `mixed-sibling-padding`, `sibling-inconsistency`, `text-effect`, and `text-explicit-height`. Other Warning categories—including `widget-a11y`, `excessive-frame-effects`, and `empty-path`—remain blocking, as does every Error. `imageSlots` remains observational when script mode cannot use `G(...)`. Native hard quality, contrast, and layout diagnostics plus DSH hard gates also remain blocking. When the retained result has `published: true`, it already contains the exact final PNG and live editor, so return it to the user and end the run immediately—do not call `openpencil_render`, `read_image`, or `openpencil_pipeline_inspect`. A failed gate or `openpencil_pipeline_abort` leaves the target absent. The document-scoped editable grant auto-opens the sidebar only when idle and always keeps **Edit canvas** for an explicit switch. Nested results hydrate their exact PNG instead of an unavailable-preview fallback. Historical or hydrated cards never auto-open.
 
 Within the same running DSH service, switching browsers or reloading can recover a strictly parsed durable publication from `openpencil_new` or `openpencil_pipeline_finish` as the exact PNG plus an explicit **Edit canvas** action. A historical card never auto-opens the sidebar; the user must click that action. An ordinary historical `openpencil_render` remains read-only, and non-loopback connections never receive an editor grant.
 
@@ -206,13 +206,13 @@ Use `openpencil_create` and `openpencil_edit` only for an existing live canvas. 
 
 ## Web Viewer Assets
 
-DSH serves only `client.js` for a client plugin, so the OpenPencil ESM SDK and its WASM are staged as explicit same-origin assets:
+DSH serves only `client.js` for a client plugin, so the OP Studio ESM SDK and its WASM are staged as explicit same-origin assets:
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-The sync command uses the enclosing OpenPencil monorepo root (`../..`), falling back to a sibling `../openpencil` checkout. Override it with `OPENPENCIL_ROOT` or `--openpencil-root`. A complete prebuilt asset directory can be selected with `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. Runtime lookup can be overridden with `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
+The sync command uses the enclosing OP Studio monorepo root (`../..`), falling back to a sibling `../openpencil` checkout. Override it with `OPENPENCIL_ROOT` or `--openpencil-root`. A complete prebuilt asset directory can be selected with `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE`. Runtime lookup can be overridden with `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR`.
 
 Viewer assets are lazy-loaded only after the user opens the canvas. If they are absent or invalid, PNG preview remains available and no canvas button is advertised.
 
@@ -224,21 +224,21 @@ Desktop requests whose HTTP proxy omits `Origin` are accepted only after DSH aut
 
 The editor panel was verified on the official DSH Desktop `0.2.1-rc.3` build: opening the canvas, editing a layer name, saving and reading the file back, reopening the editor, and opening a fresh card after restarting DSH. This verification covers the editor panel flow.
 
-Startup uses a slow-mount-safe listening handshake: readiness probes begin only after the bundled host announces its bound address. No desktop OpenPencil installation is required.
+Startup uses a slow-mount-safe listening handshake: readiness probes begin only after the bundled host announces its bound address. No desktop OP Studio installation is required.
 
-Managed editor daemons keep settings and user resources in a private directory under `DSH_HOME`, separated by the pinned runtime version and revision. They do not read or rewrite the standalone OpenPencil settings file.
+Managed editor daemons keep settings and user resources in a private directory under `DSH_HOME`, separated by the pinned runtime version and revision. They do not read or rewrite the standalone OP Studio settings file.
 
-Published installations provide six native package targets: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64`, and `win32-x64`; both Linux packages target glibc. The root package declares every platform package under exact-version `optionalDependencies`, allowing npm to select the matching package by OS and CPU. Each platform package stages `op-host-web-server` and the editor web bundle as one matching atomic runtime. New packages use the daemon's native deploy layout: the executable lives in `bin/` and the wasm-bindgen bundle in `bin/web-bundle/`. Release smoke tests start that executable with the asset-discovery environment variable removed, so the package must boot on its own. The managed editor therefore does not depend on `/Applications/OpenPencil.app`, `openpencil-desktop` on `PATH`, or an OpenPencil source checkout.
+Published installations provide six native package targets: `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `win32-arm64`, and `win32-x64`; both Linux packages target glibc. The root package declares every platform package under exact-version `optionalDependencies`, allowing npm to select the matching package by OS and CPU. Each platform package stages `op-host-web-server` and the editor web bundle as one matching atomic runtime. New packages use the daemon's native deploy layout: the executable lives in `bin/` and the wasm-bindgen bundle in `bin/web-bundle/`. Release smoke tests start that executable with the asset-discovery environment variable removed, so the package must boot on its own. The managed editor therefore does not depend on `/Applications/OP Studio.app`, `openpencil-desktop` on `PATH`, or an OP Studio source checkout.
 
 If DSH reloads or unloads the plugin while the canvas is dirty, the host keeps an opaque local recovery draft for up to seven days. Reopening the same source asks before restoring it into the live canvas; recovery never overwrites the `.op` file until the user explicitly saves.
 
 Official six-platform packages receive their China and Global collaboration bootstrap endpoints during the protected release build, which validates the injected endpoints before publishing. A local self-build without that injection may override the bootstrap before starting DSH with `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap`; the value must use `https` and exactly the `/api/v1/collaboration/bootstrap` path.
 
-Cross-device canvas synchronization requires both the PC/DSH native runtime and the mobile app to be updated to the same OpenPencil release line that includes the current collaboration queue fix. Mixing an older mobile app with a newer PC runtime may still show remote cursors while failing to receive canvas commits.
+Cross-device canvas synchronization requires both the PC/DSH native runtime and the mobile app to be updated to the same OP Studio release line that includes the current collaboration queue fix. Mixing an older mobile app with a newer PC runtime may still show remote cursors while failing to receive canvas commits.
 
 When developing from this repository, build the editor Web bundle, build the native host, and then stage that matching runtime before launching DSH.
 
-`pnpm run build:editor-web` runs OpenPencil's supported WASM bundle gate. It requires Bash, Cargo/Rust with the `wasm32-unknown-unknown` target, the `wasm-bindgen` CLI, Binaryen's `wasm-opt`, Node.js, and `gzip`; the pure-Rust build does not require EMSDK. The Web build does not use the collaboration bootstrap build variables. Before `pnpm run build:editor-runtime`, set both `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` and `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`; they are used only by the native Cargo build, which fails closed if either is missing. After both builds succeed, stage the runtime with the final command below.
+`pnpm run build:editor-web` runs OP Studio's supported WASM bundle gate. It requires Bash, Cargo/Rust with the `wasm32-unknown-unknown` target, the `wasm-bindgen` CLI, Binaryen's `wasm-opt`, Node.js, and `gzip`; the pure-Rust build does not require EMSDK. The Web build does not use the collaboration bootstrap build variables. Before `pnpm run build:editor-runtime`, set both `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` and `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`; they are used only by the native Cargo build, which fails closed if either is missing. After both builds succeed, stage the runtime with the final command below.
 
 ```sh
 pnpm run build:editor-web
@@ -300,10 +300,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -338,14 +338,14 @@ Never commit `.npmrc`, `NPM_TOKEN`, or copied registry credentials. This reposit
 
 ## Ecosystem
 
-DSH OpenPencil is the DeepSeek Harness plugin for **[OpenPencil](https://github.com/ZSeven-W/openpencil)** — the world's first open-source AI-native vector design tool — and part of the **[ZSeven-W](https://github.com/ZSeven-W)** family of pure-Rust, AI-native tools.
+DSH OP Studio is the DeepSeek Harness plugin for **[OP Studio](https://github.com/ZSeven-W/op-studio)** — the world's first open-source AI-native vector design tool — and part of the **[ZSeven-W](https://github.com/ZSeven-W)** family of pure-Rust, AI-native tools.
 
 | Project | What it is |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | The design tool this plugin drives — prompt-to-canvas generation, concurrent agent teams, design-as-code `.op` files, and a built-in MCP server. The exact previews, interactive canvas, and managed editor here are powered by OpenPencil itself. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | A pure-Rust async runtime for shipping LLM agents — multi-provider, tool-capable end-to-end, structured permissions, real MCP, zero `unsafe`. Powers OpenPencil's built-in agent runtime. |
-| **[jian](https://github.com/ZSeven-W/jian)** | Pure-Rust, GPU-Skia UI framework — widgets, layout, events, and hot reload in one stack. OpenPencil's UI framework, and the source of this plugin's fallback renderer. |
-| **[Zode](https://github.com/ZSeven-W/zode)** | Open-source, AI-native coding assistant for your terminal — reads your code, runs commands, and drives OpenPencil over MCP. |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | The design tool this plugin drives — prompt-to-canvas generation, concurrent agent teams, design-as-code `.op` files, and a built-in MCP server. The exact previews, interactive canvas, and managed editor here are powered by OP Studio itself. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | A pure-Rust async runtime for shipping LLM agents — multi-provider, tool-capable end-to-end, structured permissions, real MCP, zero `unsafe`. Powers OP Studio's built-in agent runtime. |
+| **[jian](https://github.com/ZSeven-W/jian)** | Pure-Rust, GPU-Skia UI framework — widgets, layout, events, and hot reload in one stack. OP Studio's UI framework, and the source of this plugin's fallback renderer. |
+| **[Zode](https://github.com/ZSeven-W/zode)** | Open-source, AI-native coding assistant for your terminal — reads your code, runs commands, and drives OP Studio over MCP. |
 | **[noema](https://github.com/ZSeven-W/noema)** | Local-first, non-vector memory system for coding agents — durable memory as inspectable files, works across runtimes. |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | The LLM skill plugin that teaches AI agents how to design with `op` — a companion to this DSH plugin. |
 
@@ -363,7 +363,7 @@ Contributions are welcome! Fork and clone, create a branch, run `pnpm run build`
 ## Community
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong> Join our Discord</strong>
 </a>
 — Ask questions, share designs, suggest features.

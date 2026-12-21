@@ -106,7 +106,7 @@ require_regex \
   'release workflow must validate the assembled app Info.plist before notarization'
 require_regex \
   "$release_workflow" \
-  '^[[:space:]]*"target/\$\{\{ matrix[.]target \}\}/release/bundle/osx/OpenPencil[.]app/Contents/Info[.]plist"[[:space:]]*$' \
+  '^[[:space:]]*"target/\$\{\{ matrix[.]target \}\}/release/bundle/osx/OP Studio[.]app/Contents/Info[.]plist"[[:space:]]*$' \
   'release workflow must validate the exact app path it notarizes'
 
 printf 'macos-bundle-plist: PASS (source metadata and release integration)\n'

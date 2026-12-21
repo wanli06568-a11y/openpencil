@@ -199,7 +199,8 @@ pub fn needs_local_raster(node: &SceneNode) -> bool {
 }
 
 fn has_non_vector_effect(node: &SceneNode) -> bool {
-    !node.effects.is_empty()
+    // The viewport is a depth-tested subtree, with no PDF vector equivalent.
+    !node.effects.is_empty() || node.widget.as_ref().is_some_and(|w| w.kind == "model3d")
 }
 
 fn has_non_vector_fill(node: &SceneNode) -> bool {

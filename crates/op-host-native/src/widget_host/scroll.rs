@@ -508,6 +508,9 @@ impl WidgetHostNative {
         if !self.over_canvas(x, y, viewport_width, viewport_height) {
             return false;
         }
+        if self.editor_state.zoom_stage(delta_y) {
+            return true;
+        }
         let (cx0, cy0, _cw, _ch) = self.canvas_region(viewport_width, viewport_height);
         let cursor = Point2D::new(x - cx0, y - cy0);
         self.editor_state.viewport.zoom_at(cursor, delta_y);

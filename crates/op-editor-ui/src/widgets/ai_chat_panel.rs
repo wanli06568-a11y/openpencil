@@ -255,7 +255,7 @@ impl<'a> AIChatPlaceholder<'a> {
             column_pinned: ui.chat_pinned(),
             touch_sheet: ui.touch_chrome(),
             composer_only: ui.chat_composer_only(),
-            composer_collapsed: ui.chat_composer_only() && ui.composer_collapsed,
+            composer_collapsed: ui.chat_composer_only() && state.composer_collapsed(),
             header_hover: ui.chat_header_hover,
             footer_hover: ui.chat_footer_hover,
             image_gen_available: ui.agent_settings.image_gen_available(),

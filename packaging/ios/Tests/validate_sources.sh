@@ -162,7 +162,7 @@ raise "bundle-id prefix must be tech.zseven" unless project.fetch("options").fet
 settings = target.fetch("settings").fetch("base")
 raise "bundle identifier must be tech.zseven.openpencil" unless settings.fetch("PRODUCT_BUNDLE_IDENTIFIER") == "tech.zseven.openpencil"
 raise "deployment target must be iOS 15+" unless settings.fetch("IPHONEOS_DEPLOYMENT_TARGET").to_f >= 15.0
-raise "display name must be OpenPencil" unless settings.fetch("INFOPLIST_KEY_CFBundleDisplayName") == "OpenPencil"
+raise "display name must be OP Studio" unless settings.fetch("INFOPLIST_KEY_CFBundleDisplayName") == "OP Studio"
 raise "export-compliance exemption must stay source-controlled" unless settings.fetch("INFOPLIST_KEY_ITSAppUsesNonExemptEncryption") == "NO"
 raise "exempt builds must not carry an export-compliance code" if settings.key?("INFOPLIST_KEY_ITSEncryptionExportComplianceCode")
 iphone_orientations = settings.fetch("INFOPLIST_KEY_UISupportedInterfaceOrientations").split
@@ -217,7 +217,7 @@ if [[ -f "$pbxproj" ]]; then
   ruby - "$pbxproj" <<'RUBY'
 project = File.read(ARGV.fetch(0))
 display_names = project.scan(/^\s*INFOPLIST_KEY_CFBundleDisplayName = (?:"([^"]+)"|([^;]+));$/).map { |quoted, plain| quoted || plain }
-raise "generated project has stale display-name settings" unless display_names == ["OpenPencil", "OpenPencil"]
+raise "generated project has stale display-name settings" unless display_names == ["OP Studio", "OP Studio"]
 encryption_declarations = project.scan(/^\s*INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = (?:"([^"]+)"|([^;]+));$/).map { |quoted, plain| quoted || plain }
 raise "generated project has stale export-compliance settings" unless encryption_declarations == ["NO", "NO"]
 raise "generated project must not contain an export-compliance code" if project.include?("INFOPLIST_KEY_ITSEncryptionExportComplianceCode")
@@ -424,7 +424,7 @@ source = File.read(ARGV.fetch(0))
 raise "Associated Domains entitlement missing" unless source.include?(
   "<key>com.apple.developer.associated-domains</key>"
 )
-raise "canonical OpenPencil applinks domain missing" unless source.include?(
+raise "canonical OP Studio applinks domain missing" unless source.include?(
   "<string>applinks:op.zseven.cn</string>"
 )
 raise "redirecting global domain must not be associated" if source.include?(

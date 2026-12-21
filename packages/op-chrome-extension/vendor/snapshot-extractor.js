@@ -1176,15 +1176,15 @@
 
   var target = requestedRoot || document.body;
   if (!target) {
-    console.error("OpenPencil snapshot: document.body is not available");
+    console.error("OP Studio snapshot: document.body is not available");
     return;
   }
   var root = buildRoot(target);
   if (!root) {
     console.error(
       requestedRoot
-        ? "OpenPencil snapshot: the selected element is not visible"
-        : "OpenPencil snapshot: the page has no visible body",
+        ? "OP Studio snapshot: the selected element is not visible"
+        : "OP Studio snapshot: the page has no visible body",
     );
     return;
   }
@@ -1218,7 +1218,7 @@
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(output).catch(function (error) {
-      console.warn("OpenPencil snapshot: clipboard copy failed", error);
+      console.warn("OP Studio snapshot: clipboard copy failed", error);
     });
   }
   var blobUrl = URL.createObjectURL(
@@ -1231,7 +1231,7 @@
   setTimeout(function () {
     URL.revokeObjectURL(blobUrl);
   }, 0);
-  console.log("OpenPencil snapshot ready", {
+  console.log("OP Studio snapshot ready", {
     nodes: nodeCount,
     bytes: output.length,
     embeddedImageBytes: embeddedImageBytes,

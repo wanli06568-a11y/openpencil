@@ -459,7 +459,6 @@ impl WidgetHostNative {
     /// Shift+Tab focus traversal + selection. Returns `true` when the
     /// runtime emitted any semantic event.
     pub fn preview_dispatch_key(&mut self, key: &str, shift: bool) -> bool {
-        use jian_core::gesture::pointer::Modifiers;
         // Presenting a deck: the arrow keys move through the slides. They
         // are checked before the runtime sees them because during a
         // presentation that IS what they mean — a slide's widgets are being
@@ -480,20 +479,12 @@ impl WidgetHostNative {
                 _ => {}
             }
         }
-        let mods = if shift {
-            Modifiers::SHIFT
-        } else {
-            Modifiers::empty()
+        let Some(session) = self.preview.as_mut() else {
+            return false;
         };
-        let handled = self
-            .preview
-            .as_mut()
-            .is_some_and(|p| p.dispatch_key(key, mods));
-        // Tab traversal / text edits change focus or content even when
-        // no semantic event fires, so always repaint while in preview.
-        if self.preview.is_some() {
-            self.mark_dirty();
-        }
+        let handled = session.dispatch_host_key(key, shift);
+        // Focus and text edits may change without a semantic event.
+        self.mark_dirty();
         handled
     }
 }

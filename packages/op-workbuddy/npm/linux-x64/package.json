@@ -1,11 +1,11 @@
 {
   "name": "@zseven-w/workbuddy-openpencil-linux-x64",
   "version": "0.1.1",
-  "description": "Atomic OpenPencil editor runtime for workbuddy-openpencil on Linux x64 (glibc).",
+  "description": "Atomic OP Studio editor runtime for workbuddy-openpencil on Linux x64 (glibc).",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-workbuddy/npm/linux-x64"
   },
   "os": [

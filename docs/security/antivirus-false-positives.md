@@ -42,7 +42,7 @@ directly by CI — no human touches the binaries.
 
    ```bash
    gh attestation verify OpenPencil-<version>-<arch>-win-setup.exe \
-     --repo ZSeven-W/openpencil
+     --repo ZSeven-W/op-studio
    ```
 
 3. **Build it yourself.** The entire product is open source:
@@ -54,7 +54,7 @@ directly by CI — no human touches the binaries.
 ## If your antivirus flags a release
 
 - Verify the file with the steps above. If verification **fails**, delete
-  the file and [open an issue](https://github.com/ZSeven-W/openpencil/issues)
+  the file and [open an issue](https://github.com/ZSeven-W/op-studio/issues)
   immediately.
 - If verification passes, the detection is a false positive. Please report
   it to your AV vendor (for Microsoft Defender:

@@ -12,7 +12,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
 const FIXTURE_ENV: &str = "OPENPENCIL_LOCAL_ACP_E2E_FIXTURE";
-const FIXTURE_AGENT_NAME: &str = "OpenPencil Local ACP Fixture";
+const FIXTURE_AGENT_NAME: &str = "OP Studio Local ACP Fixture";
 const FIXTURE_AGENT_VERSION: &str = "1.0";
 const FIXTURE_PROMPT: &str = "LOCAL_ACP_E2E_7C1: reply with the fixture greeting.";
 const FIXTURE_REPLY: &str = "Hello from the real local ACP subprocess.";

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil MCP server — JSON-RPC tool registry over op-editor-core EditorState / EditorCommand"
+description = "OP Studio MCP server — JSON-RPC tool registry over op-editor-core EditorState / EditorCommand"
 
 [lib]
 name = "op_mcp"

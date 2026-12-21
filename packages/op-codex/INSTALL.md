@@ -2,11 +2,11 @@
 
 Give Codex this prompt (replace the example with your own design request):
 
-> Install and set up `@zseven-w/codex-openpencil` following https://github.com/ZSeven-W/openpencil/blob/main/packages/op-codex/INSTALL.md, open an editable canvas, and create a single-page mobile task app.
+> Install and set up `@zseven-w/codex-openpencil` following https://github.com/ZSeven-W/op-studio/blob/main/packages/op-codex/INSTALL.md, open an editable canvas, and create a single-page mobile task app.
 
 中文：
 
-> 按照 https://github.com/ZSeven-W/openpencil/blob/main/packages/op-codex/INSTALL.md 帮我安装并配置 `@zseven-w/codex-openpencil`，打开可编辑画布，做一个单页手机任务管理 APP。
+> 按照 https://github.com/ZSeven-W/op-studio/blob/main/packages/op-codex/INSTALL.md 帮我安装并配置 `@zseven-w/codex-openpencil`，打开可编辑画布，做一个单页手机任务管理 APP。
 
 ## Instructions for the installing agent
 

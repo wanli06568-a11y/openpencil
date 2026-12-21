@@ -94,7 +94,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "collab.session.role.viewer" => "Viewer",
         "collab.session.pending" => "Waiting for the owner to confirm your edit…",
         "collab.status.disconnectedReadOnly" => {
-            "Connection lost. Editing is paused while OpenPencil reconnects."
+            "Connection lost. Editing is paused while OP Studio reconnects."
         }
         "collab.status.ticketExpired" => "Your collaboration sign-in expired. Sign in again.",
         "collab.status.ownerLeft" => {
@@ -242,7 +242,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "settings.provider.deepSeekHarness" => "DeepSeek Harness models",
         "settings.provider.kimi" => "Kimi Code models",
         "settings.agents.deleteProvider" => "Delete provider",
-        "chat.mcpRequired" => "{cli} needs the OpenPencil MCP integration enabled in Settings",
+        "chat.mcpRequired" => "{cli} needs the OP Studio MCP integration enabled in Settings",
         "video.title" => "Video",
         "video.url" => "URL",
         "video.posterThisImage" => "poster is this image",
@@ -328,7 +328,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "home.task.presentation.summary" => "Multi-slide decks",
         "home.task.presentation.label" => "What is your deck about?",
         "home.task.presentation.placeholder" => "A product-intro deck: value, how it works, and use cases.",
-        "home.task.presentation.example" => "A 5-slide intro deck for OpenPencil aimed at creators and small teams.\nCover, value, workflow, use cases, and closing — clean style, blue with a neon-yellow accent.",
+        "home.task.presentation.example" => "A 5-slide intro deck for OP Studio aimed at creators and small teams.\nCover, value, workflow, use cases, and closing — clean style, blue with a neon-yellow accent.",
         "home.task.presentation.exampleTitle" => "Good ideas deserve to be seen",
         "home.task.presentation.exampleDesc" => "5 slides · editable design",
         "home.task.presentation.examplePages" => "Cover / Value / Flow / Cases / Closing",
@@ -502,11 +502,11 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "share.fileMenu" => "Share…",
         "share.button" => "Share",
         "share.dialogTitle" => "Share",
-        "share.summary" => "Saved a share page with {{count}} boards. It opens in any browser, and anyone can make their own version from it in OpenPencil:",
+        "share.summary" => "Saved a share page with {{count}} boards. It opens in any browser, and anyone can make their own version from it in OP Studio:",
         "share.empty" => "There are no visible boards to share.",
         "share.page.makeSame" => "Make one like this",
-        "share.page.makeSameHint" => "Downloads this design as an .op file — open it in OpenPencil and choose “Make one like this” to create your own version in the same style.",
-        "share.page.madeWith" => "Made with OpenPencil",
+        "share.page.makeSameHint" => "Downloads this design as an .op file — open it in OP Studio and choose “Make one like this” to create your own version in the same style.",
+        "share.page.madeWith" => "Made with OP Studio",
         "share.page.style" => "Style",
         "share.page.autoStyle" => "Automatic",
         "share.page.prev" => "Previous",

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil editor state — selection/tool/history/viewport on jian PenDocument"
+description = "OP Studio editor state — selection/tool/history/viewport on jian PenDocument"
 
 [features]
 # Embed the ~7.9 MiB shipped scene-template `.op` documents via `include_str!`
@@ -32,6 +32,7 @@ op-ai = { path = "../op-ai" }
 # Canonical hex-color parsing (dependency-free + wasm32-clean).
 op-util = { path = "../op-util" }
 base64 = "0.22"
+miniz_oxide = "0.8"
 
 # render_backend.rs uses glam::Vec2 as Point2D (spec §5.2). Pinned to the
 # same version op-editor-ui uses so both crates resolve one glam.

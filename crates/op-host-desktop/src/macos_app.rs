@@ -21,7 +21,7 @@ pub fn apply() {
     };
 
     // Dock / menu-bar name — overrides the `argv[0]` basename.
-    let name = NSString::from_str("OpenPencil");
+    let name = NSString::from_str("OP Studio");
     unsafe { NSProcessInfo::processInfo().setProcessName(&name) };
 
     // Dock icon — decode the embedded PNG into an `NSImage`.

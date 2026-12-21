@@ -356,7 +356,7 @@ pub fn builtin_starter_kit() -> UIKit {
     }
     UIKit {
         id: "openpencil-starter".to_string(),
-        name: "OpenPencil Starter".to_string(),
+        name: "OP Studio Starter".to_string(),
         version: "1.0.0".to_string(),
         built_in: true,
         variables: None,

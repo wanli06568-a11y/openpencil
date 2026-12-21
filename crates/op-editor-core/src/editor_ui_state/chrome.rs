@@ -77,6 +77,7 @@ pub enum FileAction {
     SaveAs,
     ExportImage,
     ExportImageConfirm,
+    ExportGlb,
     /// Export the authored clip captured in `motion_export.pending`.
     ExportMotionConfirm,
     /// Slides rail ▸ Export PDF ▸ "Export selected slides" — host picks

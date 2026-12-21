@@ -1,0 +1,50 @@
+# OP Studio 3D Stage · 3D 舞台
+
+[English](#start-with-a-stage) · [简体中文](#从舞台开始)
+
+[Detailed stage controls and editable pavilion](./NATIVE_3D.md) · [可编辑的亭子示例](./examples/native-3d.op)
+
+## Start with a stage
+
+1. Click the cube on the toolbar. Select the new 3D layer and choose **Enter Stage**.
+2. Add a box, sphere, cylinder, cone, torus or capsule. Select a part in Layers. Use the move, rotate and scale tools with the X, Y and Z handles. Drag the background to orbit.
+3. Adjust the material and light. Hide a part to inspect the structure behind it, or lock a finished part to prevent accidental changes.
+4. Save the editable source as an `.op` document. **Export GLB** exports visible geometry and materials as a static glTF 2.0 model. The stage camera, selection and axis handles stay in the editor.
+
+### A prompt for GPT or another coding agent
+
+Give the agent a copy of your document and the example below. Attach front, side, back and top views at the same scale if available. Work on the copy and inspect it from all four angles before replacing the original.
+
+> Build a miniature bell tower. Use a cylinder for the stone plinth, red posts for the structure and a dark blue roof. Name every part and group them by level. Preserve the surrounding document. Write the stage as an editable OP Studio rectangle using the schema below. Start with the silhouette, then add the ridges and bells. Keep the front door as an independent part.
+
+## 从舞台开始
+
+1. 点击工具栏的立方体，选中新建的 3D 图层，选择「进入舞台」。
+2. 添加方块、球体、圆柱、圆锥、圆环或胶囊。在图层里选中部件，切换移动、旋转或缩放工具，拖动 X、Y、Z 轴柄。拖动空白区域可以环绕查看。
+3. 调整材质和光照。可以暂时隐藏遮挡视线的部件，也可以锁定已完成的部分。
+4. 用 `.op` 保存可编辑的源文件。「导出 GLB」会把可见几何体和材质导出成静态 glTF 2.0 模型。舞台相机、选框和轴柄留在编辑器里。
+
+### 给 GPT 或编程助手的提示词
+
+提供文档副本和下面的示例。如果有正、侧、背、顶四张等比例参考图，可以一并附上。逐个角度核对，再决定是否替换原稿。
+
+> 做一座小钟楼，用圆柱做石台，红柱支撑深蓝色的屋顶。每个部件独立命名，按楼层分组，正门单独可选。保留文档里的其他内容，按下面的结构生成可编辑的 OP Studio 矩形图层。先搭轮廓，再细化屋脊和挂铃。
+
+## Scene data · 场景数据
+
+The rectangle’s `explain` string starts with `op:3d ` followed by JSON. Here is a minimal two-part document. Save it as `bell.op` and open it in OP Studio.
+
+矩形图层的 `explain` 字符串以 `op:3d ` 开头，后面是 JSON。将下面的双部件示例保存为 `bell.op`，即可在 OP Studio 中打开。
+
+```json
+{
+  "version": "1.0.0",
+  "children": [{
+    "type": "rectangle", "id": "tower", "name": "Bell tower",
+    "x": 0, "y": 0, "width": 480, "height": 480,
+    "explain": "op:3d {\"version\":1,\"parts\":[{\"id\":\"Base\",\"kind\":\"cylinder\",\"at\":[0,-50,0],\"size\":[158,20,158],\"color\":\"#8793A3\"},{\"id\":\"Column\",\"kind\":\"box\",\"at\":[0,10,0],\"size\":[60,100,60],\"color\":\"#BD4133\"}]}"
+  }]
+}
+```
+
+See [Model3d and Part](../crates/op-editor-core/src/model3d.rs) for validation and defaults and [Surface](../crates/op-editor-core/src/model_surface.rs) for mesh data. Each stage accepts up to 256 parts with unique IDs. Reference images guide the modeling process. They do not automatically produce geometry.

@@ -27,7 +27,7 @@ function framework(): Framework {
 async function activeDocJson(registry: SessionRegistry): Promise<string | undefined> {
   const session = registry.activeSession();
   if (!session) {
-    void vscode.window.showWarningMessage("OpenPencil: open and focus a .op design first.");
+    void vscode.window.showWarningMessage("OP Studio: open and focus a .op design first.");
     return undefined;
   }
   const bytes = await session.backup();
@@ -44,7 +44,7 @@ export async function generateCodeCommand(registry: SessionRegistry): Promise<vo
     // No language-model API: hand the prompt to the IDE's own chat.
     await vscode.env.clipboard.writeText(prompt);
     void vscode.window.showInformationMessage(
-      "OpenPencil: this IDE has no language-model API. The codegen prompt is on your clipboard — paste it into your AI chat.",
+      "OP Studio: this IDE has no language-model API. The codegen prompt is on your clipboard — paste it into your AI chat.",
     );
     return;
   }
@@ -53,13 +53,13 @@ export async function generateCodeCommand(registry: SessionRegistry): Promise<vo
     sendRequest(messages: unknown[], options?: unknown, token?: unknown): Thenable<{ text: AsyncIterable<string> }>;
   }>;
   if (models.length === 0) {
-    void vscode.window.showWarningMessage("OpenPencil: no language model available.");
+    void vscode.window.showWarningMessage("OP Studio: no language model available.");
     return;
   }
   const model = models[0];
 
   const text = await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: "OpenPencil: generating code…", cancellable: true },
+    { location: vscode.ProgressLocation.Notification, title: "OP Studio: generating code…", cancellable: true },
     async (_progress, token) => {
       const LanguageModelChatMessage = (
         vscode as unknown as { LanguageModelChatMessage: { User(text: string): unknown } }
@@ -76,7 +76,7 @@ export async function generateCodeCommand(registry: SessionRegistry): Promise<vo
     const doc = await vscode.workspace.openTextDocument({ content: text, language: "markdown" });
     await vscode.window.showTextDocument(doc);
     void vscode.window.showWarningMessage(
-      `OpenPencil: could not parse generated files (${parsed.errors[0]}). Raw output opened for you.`,
+      `OP Studio: could not parse generated files (${parsed.errors[0]}). Raw output opened for you.`,
     );
     return;
   }
@@ -102,7 +102,7 @@ export async function generateCodeCommand(registry: SessionRegistry): Promise<vo
     await vscode.workspace.fs.createDirectory(vscode.Uri.file(fsPath.dirname(target.fsPath)));
     await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(file.content));
   }
-  void vscode.window.showInformationMessage(`OpenPencil: wrote ${parsed.files.length} file(s).`);
+  void vscode.window.showInformationMessage(`OP Studio: wrote ${parsed.files.length} file(s).`);
 }
 
 /** Register @openpencil as a read-only design advisor when the chat + lm APIs
@@ -137,7 +137,7 @@ export function registerChatParticipant(
     const LanguageModelChatMessage = (
       vscode as unknown as { LanguageModelChatMessage: { User(text: string): unknown } }
     ).LanguageModelChatMessage;
-    const prompt = `You are a read-only advisor for this OpenPencil design. Answer the question; do not attempt to modify the design.\n\nDesign:\n${docJson}\n\nQuestion: ${request.prompt}`;
+    const prompt = `You are a read-only advisor for this OP Studio design. Answer the question; do not attempt to modify the design.\n\nDesign:\n${docJson}\n\nQuestion: ${request.prompt}`;
     const res = await models[0].sendRequest([LanguageModelChatMessage.User(prompt)], {}, token);
     for await (const chunk of res.text) response.markdown(chunk);
   };

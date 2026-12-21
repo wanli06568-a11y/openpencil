@@ -24,6 +24,9 @@ impl WidgetHost {
         let panel_rect = self.shape_picker_rect(viewport_width, viewport_height);
         match press_flow::press_shape_picker(&mut self.editor_state, panel_rect, Point2D::new(x, y))
         {
+            ShapePickerPress::Create3d => {
+                self.dispatch_toolbar_action(op_editor_ui::widgets::ToolbarAction::Create3d);
+            }
             ShapePickerPress::SetTool(tool) => self.apply_set_tool(tool),
             ShapePickerPress::Close => {}
             ShapePickerPress::Swallow => return true,

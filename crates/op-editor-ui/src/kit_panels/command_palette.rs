@@ -172,7 +172,7 @@ impl Render for CommandPaletteOverlay {
                     .w_full()
                     .gap(theme.density.gap())
                     .child(
-                        text("Search and execute OpenPencil actions:")
+                        text("Search and execute OP Studio actions:")
                             .size(theme.density.font_size())
                             .color(theme.text_secondary),
                     )

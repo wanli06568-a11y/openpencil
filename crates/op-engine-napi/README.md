@@ -1,6 +1,6 @@
 # op-engine-napi
 
-The OpenHarmony (OHOS) binding for the OpenPencil engine — built as
+The OpenHarmony (OHOS) binding for the OP Studio engine — built as
 **`libopenpencil.so`**, the native module the ArkTS app in `packaging/harmony`
 loads:
 

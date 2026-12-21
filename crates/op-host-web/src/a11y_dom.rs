@@ -331,7 +331,7 @@ impl SpatialAriaMirror {
                 let el: HtmlElement = el.dyn_into::<HtmlElement>().ok()?;
                 let _ = el.set_attribute("style", SPATIAL_CONTAINER_STYLE);
                 let _ = el.set_attribute("role", "application");
-                let _ = el.set_attribute("aria-label", "OpenPencil editor");
+                let _ = el.set_attribute("aria-label", "OP Studio editor");
                 Self::attach_sibling(document, canvas, &el);
                 Some(el)
             }

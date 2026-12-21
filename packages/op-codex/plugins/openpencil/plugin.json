@@ -2,13 +2,13 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openpencil",
   "version": "0.3.14",
-  "description": "Create, inspect, preview, and save editable OpenPencil designs with Codex.",
+  "description": "Create, inspect, preview, and save editable OP Studio designs with Codex.",
   "author": {
     "name": "ZSeven-W",
     "url": "https://github.com/ZSeven-W"
   },
-  "repository": "https://github.com/ZSeven-W/openpencil",
-  "homepage": "https://github.com/ZSeven-W/openpencil",
+  "repository": "https://github.com/ZSeven-W/op-studio",
+  "homepage": "https://github.com/ZSeven-W/op-studio",
   "license": "MIT",
   "keywords": [
     "openpencil",
@@ -21,8 +21,8 @@
       "requires_local_executor": true,
       "onboardingSkill": "./skills/openpencil-setup/SKILL.md",
       "interface": {
-        "displayName": "OpenPencil",
-        "shortDescription": "Design editable UI on your local OpenPencil canvas",
+        "displayName": "OP Studio",
+        "shortDescription": "Design editable UI on your local OP Studio canvas",
         "longDescription": "Open an editable Rust canvas for your conversation. The matching native editor and WASM runtime is distributed as a platform-selective npm package and verified before launch. Interactive edits and Codex tools share one document, with selection context, guarded saves and recovery drafts. New image assets use Codex image generation by default and may consume generation quota, with stock-search fallback. Say use stock images only to skip generation. Requires Node.js 22+ and a local executor.",
         "developerName": "ZSeven-W",
         "category": "Design",
@@ -33,11 +33,11 @@
           "Preview designs",
           "Save .op files"
         ],
-        "websiteURL": "https://github.com/ZSeven-W/openpencil",
+        "websiteURL": "https://github.com/ZSeven-W/op-studio",
         "defaultPrompt": [
-          "Open an interactive OpenPencil canvas for this conversation.",
-          "Create a single-page dashboard in OpenPencil.",
-          "Inspect and refine the selected OpenPencil frame."
+          "Open an interactive OP Studio canvas for this conversation.",
+          "Create a single-page dashboard in OP Studio.",
+          "Inspect and refine the selected OP Studio frame."
         ],
         "brandColor": "#CFB537",
         "composerIcon": "./assets/icon.png",

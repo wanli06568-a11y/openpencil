@@ -94,15 +94,11 @@ impl SlideshowHostSurface for WidgetHostNative {
         (&mut self.editor_state, &mut self.slideshow_cursor)
     }
     fn slideshow_show_current(&mut self) {
-        if let Some(board) = self
-            .editor_state
-            .preview_slideshow()
-            .and_then(|show| show.current_board())
-        {
-            if let Some(session) = self.preview.as_mut() {
-                session.show_slide(board, self.now_ms);
-            }
-        }
+        crate::preview::PreviewSession::sync_slide(
+            self.preview.as_mut(),
+            &self.editor_state,
+            self.now_ms,
+        );
     }
     fn slideshow_prepare_begin(&mut self) {
         self.clear_device_preview_state();

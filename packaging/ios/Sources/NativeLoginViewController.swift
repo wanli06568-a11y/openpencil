@@ -632,7 +632,7 @@ final class NativeLoginViewController: UIViewController {
         regionLabel.text = regionRowTitle()
         regionNoteLabel.text = NSLocalizedString(
             "sso.region.restartNote",
-            value: "A region change takes effect after you restart OpenPencil.",
+            value: "A region change takes effect after you restart OP Studio.",
             comment: "Region restart note"
         )
         regionNoteLabel.isHidden = false
@@ -649,7 +649,7 @@ final class NativeLoginViewController: UIViewController {
             ),
             message: NSLocalizedString(
                 "sso.region.restartNote",
-                value: "A region change takes effect after you restart OpenPencil.",
+                value: "A region change takes effect after you restart OP Studio.",
                 comment: "Region restart note"
             ),
             preferredStyle: .alert

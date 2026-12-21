@@ -128,6 +128,7 @@ impl<'a> CanvasViewport<'a> {
             text_edit_input: state.ui.text_edit_input.clone(),
             canvas_background,
             show_grid,
+            stage: super::super::stage3d::Stage::new(state),
             theme,
             now_ms: 0,
             hovered: state
@@ -199,6 +200,7 @@ impl<'a> CanvasViewport<'a> {
             text_edit_input: Default::default(),
             canvas_background,
             show_grid: true,
+            stage: None,
             theme,
             now_ms: 0,
             hovered: None,

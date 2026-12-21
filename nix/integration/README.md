@@ -1,6 +1,6 @@
-# OpenPencil Nix integration surface
+# OP Studio Nix integration surface
 
-The OpenPencil flake exports a versioned Pkl contract at
+The OP Studio flake exports a versioned Pkl contract at
 `nix/integration/OpenPencil.pkl` and the generated Nix sidecar at
 `nix/integration/openpencil.nix` (`lib.integrationManifest`). Downstream flakes
 should consume the sidecar rather than duplicating executable names, MCP
@@ -13,7 +13,7 @@ For each supported system the contract names these package outputs:
   the desktop executable (exports both `openpencil-desktop` and `op`);
 - `web-server`: the source-built `op-host-web-server` plus its web bundle;
 - `skills`: an immutable Skillnet bundle containing `Skillnet.pkl` and the
-  OpenPencil design skill.
+  OP Studio design skill.
 
 The default MCP adapter is per-session stdio (`--mcp <document>`). The HTTP
 adapter is loopback-only and is intended for an explicitly enabled live-canvas

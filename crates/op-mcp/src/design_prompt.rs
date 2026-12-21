@@ -40,7 +40,7 @@ const PROMPT_SECTIONS: &[&str] = &[
     "codegen-react-tailwind",
 ];
 
-const INTRO: &str = r#"You are working with OpenPencil, a vector design tool.
+const INTRO: &str = r#"You are working with OP Studio, a vector design tool.
 
 TOOL SELECTION - match the user's intent:
 - READ/INSPECT the canvas: read_nodes, snapshot_layout, get_selection, get_node

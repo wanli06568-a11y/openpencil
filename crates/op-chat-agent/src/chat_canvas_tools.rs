@@ -42,6 +42,9 @@ const CHAT_TOOLS: &[(&str, &str)] = &[
     ("update_node", "modify"),
     ("move_node", "modify"),
     ("delete_node", "delete"),
+    ("create_3d_scene", "create"),
+    ("get_3d_scene", "read"),
+    ("update_3d_scene", "modify"),
 ];
 
 /// Auth level for a chat tool name (`None` = not in the chat set).
@@ -63,7 +66,7 @@ pub fn chat_tool_defs() -> Vec<ChatToolDef> {
         level: chat_tool_level(name).unwrap_or("read").to_string(),
         input_schema_json: schema.to_string(),
     };
-    vec![
+    let mut defs = vec![
         def(
             "batch_get",
             "Search and read nodes from the document. ALWAYS call this first before update_node or delete_node to find the correct node IDs. With no arguments, returns top-level children (current page structure). Search by type/name patterns or read specific IDs.",
@@ -99,7 +102,24 @@ pub fn chat_tool_defs() -> Vec<ChatToolDef> {
             "Delete a node (and all its children) from the document. Use when the user asks to remove, delete, or clear elements. Always call batch_get first to find the correct node ID before deleting.",
             r#"{"type":"object","properties":{"nodeId":{"type":"string","description":"Node ID to delete"}},"required":["nodeId"]}"#,
         ),
-    ]
+    ];
+    for raw in crate::tool_schemas::TOOL_SCHEMAS {
+        if !raw.contains("_3d_scene") {
+            continue;
+        }
+        let tool: serde_json::Value = serde_json::from_str(raw).expect("built-in 3D schema");
+        if let Some(name) = tool["name"]
+            .as_str()
+            .filter(|n| op_mcp::model3d::NAMES.contains(n))
+        {
+            defs.push(def(
+                name,
+                tool["description"].as_str().unwrap(),
+                &tool["inputSchema"].to_string(),
+            ));
+        }
+    }
+    defs
 }
 
 /// Execute one chat tool call against the live editor state. Returns
@@ -665,7 +685,11 @@ fn chat_tool_registry(state: &EditorState, requested: &str) -> ToolRegistry {
         "update_node" => r.register(Box::new(op_mcp::update_node_snapshot())),
         "move_node" => r.register(Box::new(op_mcp::move_node_snapshot())),
         "delete_node" => r.register(Box::new(op_mcp::delete_node_snapshot())),
-        _ => {}
+        _ => {
+            if let Some(tool) = op_mcp::model3d::snapshot(state, requested) {
+                r.register(Box::new(tool));
+            }
+        }
     }
     r
 }

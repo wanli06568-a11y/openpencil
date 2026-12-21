@@ -27,6 +27,7 @@ use std::collections::{BTreeMap, HashMap};
 /// shell-core's `PropertyFocus`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PropertyFocus {
+    Stage(crate::model3d::Field3d),
     /// Active page's `#RRGGBB` / `#RRGGBBAA` canvas background. This is
     /// available with no node selection.
     PageBackgroundHex,
@@ -146,7 +147,9 @@ impl PropertyFocus {
     pub fn hex_max_len(self) -> Option<usize> {
         match self {
             PropertyFocus::PageBackgroundHex | PropertyFocus::FillHex(_) => Some(9),
-            PropertyFocus::StrokeHex | PropertyFocus::GradientStopHex(_) => Some(7),
+            PropertyFocus::Stage(crate::model3d::Field3d::Color)
+            | PropertyFocus::StrokeHex
+            | PropertyFocus::GradientStopHex(_) => Some(7),
             _ => None,
         }
     }
@@ -165,7 +168,8 @@ impl PropertyFocus {
     pub fn is_free_text(self) -> bool {
         matches!(
             self,
-            PropertyFocus::WidgetPlaceholder
+            PropertyFocus::Stage(crate::model3d::Field3d::Name)
+                | PropertyFocus::WidgetPlaceholder
                 | PropertyFocus::WidgetValue
                 | PropertyFocus::WidgetLabel
                 | PropertyFocus::WidgetLeadingIcon
@@ -186,7 +190,8 @@ impl PropertyFocus {
     pub fn accepts_decimal(self) -> bool {
         matches!(
             self,
-            PropertyFocus::Rotation
+            PropertyFocus::Stage(_)
+                | PropertyFocus::Rotation
                 | PropertyFocus::PositionR
                 | PropertyFocus::Opacity
                 | PropertyFocus::FillOpacity(_)

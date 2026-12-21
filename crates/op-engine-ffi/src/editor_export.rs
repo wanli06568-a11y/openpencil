@@ -107,6 +107,7 @@ pub(crate) fn stage_export(session: &mut Session, action: Option<FileAction>) ->
         (host.editor_state().clone(), motion)
     };
     let scope = match action {
+        Some(FileAction::ExportGlb) => EditorExportScope::Glb,
         Some(FileAction::ExportImageConfirm) => EditorExportScope::Configured,
         Some(FileAction::ExportMotionConfirm) => EditorExportScope::Motion(
             motion.ok_or_else(|| FfiError::invalid("missing motion export request"))?,

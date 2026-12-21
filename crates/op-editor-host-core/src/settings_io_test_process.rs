@@ -43,7 +43,7 @@ mod tests {
     #[test]
     fn installed_executables_and_non_cargo_deps_files_keep_their_normal_settings() {
         for executable in [
-            "/Applications/OpenPencil.app/Contents/MacOS/openpencil-desktop",
+            "/Applications/OP Studio.app/Contents/MacOS/openpencil-desktop",
             "/usr/local/bin/openpencil-desktop",
             "/repo/target/debug/openpencil-desktop",
             "/opt/app/deps/openpencil-desktop",

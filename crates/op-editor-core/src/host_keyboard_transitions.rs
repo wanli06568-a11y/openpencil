@@ -16,6 +16,7 @@
 //!   the keystroke was rejected" (the host stops routing and reports
 //!   not-consumed, matching both hosts' original `return false`).
 
+use crate::model3d::Control3d;
 use jian_core::text_input::TextInputState;
 
 use crate::editor_ui_state::{EditorUiState, VariableRowFocus};
@@ -42,7 +43,6 @@ pub use crate::scene_template_keyboard::{
 // The widget layer still paints the caret from the flat
 // `ui.property_input_draft` / `property_caret_pos` mirror, so every
 // `TextInputState` edit re-publishes itself there.
-
 /// Mirror `ui.property_input` into the flat legacy draft fields.
 pub fn mirror_property_input_legacy(state: &mut EditorState, select_all: bool, now_ms: u64) {
     let ui = &mut state.ui;
@@ -51,7 +51,6 @@ pub fn mirror_property_input_legacy(state: &mut EditorState, select_all: bool, n
     ui.property_draft_select_all = select_all;
     ui.property_caret_anchor_ms = now_ms;
 }
-
 /// Mirror `editor_ui.variables_header_input` into the legacy draft.
 pub fn mirror_variables_header_input_legacy(
     state: &mut EditorState,
@@ -66,7 +65,6 @@ pub fn mirror_variables_header_input_legacy(
     ui.property_draft_select_all = select_all;
     ui.property_caret_anchor_ms = now_ms;
 }
-
 /// Mirror `editor_ui.variable_row_input` into the legacy draft.
 pub fn mirror_variable_row_input_legacy(state: &mut EditorState, select_all: bool, now_ms: u64) {
     let text = state.editor_ui.variable_row_input.text().to_owned();
@@ -133,7 +131,6 @@ impl EditorUiState {
 }
 
 // ─── Inline layer rename ───────────────────────────────────────────────
-
 /// Append `c` to the inline layer-rename draft. `None` when no rename
 /// is active or `c` is a control char, so the caller falls through to
 /// the next router arm.
@@ -150,7 +147,6 @@ pub fn rename_text(state: &mut EditorState, c: char, now_ms: u64) -> Option<bool
     }
     Some(ok)
 }
-
 /// Backspace (and forward-Delete — the rename draft has no separate
 /// forward deletion) in the inline layer-rename draft.
 pub fn rename_backspace(state: &mut EditorState, now_ms: u64) -> Option<bool> {
@@ -165,7 +161,6 @@ pub fn rename_backspace(state: &mut EditorState, now_ms: u64) -> Option<bool> {
 }
 
 // ─── Canvas text editing ───────────────────────────────────────────────
-
 /// Insert `c` into the canvas text-edit session.
 pub fn text_edit_text(state: &mut EditorState, c: char, now_ms: u64) -> Option<bool> {
     if state.ui.text_editing.is_none() || c.is_control() {
@@ -174,13 +169,11 @@ pub fn text_edit_text(state: &mut EditorState, c: char, now_ms: u64) -> Option<b
     let mut buf = [0u8; 4];
     Some(state.text_edit_insert(c.encode_utf8(&mut buf), now_ms))
 }
-
 /// Backspace in the canvas text-edit session.
 pub fn text_edit_backspace(state: &mut EditorState, now_ms: u64) -> Option<bool> {
     state.ui.text_editing.as_ref()?;
     Some(state.text_edit_backspace(now_ms))
 }
-
 /// Forward-delete in the canvas text-edit session — Delete deletes AT
 /// the caret (or removes the active selection), textarea parity.
 pub fn text_edit_delete_forward(state: &mut EditorState, now_ms: u64) -> Option<bool> {
@@ -193,7 +186,6 @@ pub fn text_edit_delete_forward(state: &mut EditorState, now_ms: u64) -> Option<
 // A live-filter box with no draft / commit machinery (the TS side is a
 // controlled `<input>`), so it appends and pops straight onto
 // `editor_ui.variables_search`.
-
 /// Append `c` to the variables-panel search filter.
 pub fn variables_search_text(state: &mut EditorState, c: char, now_ms: u64) -> bool {
     if !state.editor_ui.variables_search_input_active() || c.is_control() {
@@ -665,6 +657,9 @@ pub fn delete_owned_by_chrome_input(state: &EditorState) -> bool {
 
 /// Delete the selection, pushing the pre-delete snapshot onto history.
 pub fn delete_selection_with_history(state: &mut EditorState) -> bool {
+    if let Some(changed) = state.stage_shortcut(Control3d::Remove) {
+        return changed;
+    }
     if state.delete_prototype_selection() {
         return true;
     }
@@ -681,6 +676,9 @@ pub fn delete_selection_with_history(state: &mut EditorState) -> bool {
 
 /// Cmd/Ctrl+D — duplicate the selection as a sibling at +10 doc px.
 pub fn duplicate_selection(state: &mut EditorState, next_node_id: &mut u64) -> bool {
+    if let Some(changed) = state.stage_shortcut(Control3d::Duplicate) {
+        return changed;
+    }
     if state.selection.is_empty() {
         return false;
     }

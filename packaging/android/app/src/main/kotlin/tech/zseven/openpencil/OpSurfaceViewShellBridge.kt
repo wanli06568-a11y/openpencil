@@ -185,7 +185,7 @@ internal class OpSurfaceViewShellBridge(private val view: OpSurfaceView) {
         val text = OpNative.nativeEditorTakeCopyText(view.editorEngine()) ?: return
         val clipboard =
             view.context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("OpenPencil", text))
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("OP Studio", text))
     }
 
     /** Poll after a successful frame so a theme toggle and its icon contrast

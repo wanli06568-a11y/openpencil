@@ -9,16 +9,16 @@
 # root `Dockerfile`) have been retired.
 #
 # Build (self-contained, builds the wasm bundle in-image — the default):
-#   docker build -f Dockerfile.web-rust -t openpencil-web-rust .
+#   docker build -f Dockerfile.web-rust -t op-studio-web .
 #
 # Build reusing a prebuilt bundle (the `op-web-bundle` artifact from the
 # `wasm-bundle-build.yml` CI job — skips the in-image wasm rebuild):
 #   # download + unzip the CI artifact into ./web-bundle first, then:
 #   docker build -f Dockerfile.web-rust --build-arg WEB_BUNDLE_SOURCE=copy \
-#     -t openpencil-web-rust .
+#     -t op-studio-web .
 #
 # Run (single-user, the historical default):
-#   docker run -p 3100:3100 openpencil-web-rust
+#   docker run -p 3100:3100 op-studio-web
 #   # then open http://localhost:3100/
 #
 # Run (multi-account online mode, behind a reverse proxy on one public origin):
@@ -27,7 +27,7 @@
 #     -e OPENPENCIL_HUB_BASE_URL=http://backend:8080 \
 #     -e OPENPENCIL_HUB_INTERNAL_AUTH="$(cat /run/secrets/op-canvas-internal-auth)" \
 #     -e OPENPENCIL_WEB_ALLOWED_ORIGINS=https://hub.example.com \
-#     openpencil-web-rust
+#     op-studio-web
 #   Every request is then attributed to a verified op-hub account and served
 #   against that account's own document. See `web_canvas_server/online_policy.rs`
 #   for what online mode refuses, and `hub_auth_client.rs` for the identity call.
@@ -153,6 +153,8 @@ RUN mkdir -p /out/web-bundle && \
 # CJK fonts, and Mesa lavapipe software Vulkan ICD for headless Linux wgpu
 # export). No Rust toolchain, no node, no build deps.
 FROM debian:bookworm-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241 AS runtime
+LABEL org.opencontainers.image.title="OP Studio Web" \
+      org.opencontainers.image.source="https://github.com/ZSeven-W/op-studio"
 
 ARG SERVE_PORT=3100
 # `local` keeps the historical single-user daemon; `online` adds `--online`,

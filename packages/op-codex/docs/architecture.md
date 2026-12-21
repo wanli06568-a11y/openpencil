@@ -144,7 +144,7 @@ After registration, setup starts `codex app-server` and checks
 manifest/cache/launcher path, opens no chat and performs no design mutation.
 It remains distinct from the loaded tools and visible UI in an existing chat.
 
-- `ZSeven-W/openpencil`: Rust engine, schemas, renderer and persistence.
+- `ZSeven-W/op-studio`: Rust engine, schemas, renderer and persistence.
 - `ZSeven-W/codex-openpencil`: plugin, session adapter, UI and workflows.
 - `ZSeven-W/dsh-openpencil`: DSH integration and compatible runtime packaging.
 

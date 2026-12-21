@@ -101,7 +101,7 @@ fn main() {
     std::fs::create_dir_all(&out_dir).expect("create out dir");
 
     // A finished deck, page 1, then page 2 via the real pager.
-    let brief = "为 OpenPencil 做一份产品介绍 PPT";
+    let brief = "为 OP Studio 做一份产品介绍 PPT";
     let mut deck = phone_host("ppt-demo.op", HomeFamily::Presentation, brief);
     shoot(&mut deck, &out_dir, "reader-deck-page1");
     let next = reader_layout(&deck).next.expect("paged");

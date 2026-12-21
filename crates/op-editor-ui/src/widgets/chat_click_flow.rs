@@ -133,8 +133,13 @@ pub fn apply_chat_hit(state: &mut EditorState, hit: AIChatHit, now_ms: u64) -> C
                 return ChatClickStep::Dirty;
             }
             if state.editor_ui.chat_composer_only() {
-                state.editor_ui.composer_collapsed = !state.editor_ui.composer_collapsed;
-                if state.editor_ui.composer_collapsed {
+                let collapse = !state.composer_collapsed();
+                if state.stage_active() {
+                    state.editor_ui.stage.composer_open = !collapse;
+                } else {
+                    state.editor_ui.composer_collapsed = collapse;
+                }
+                if collapse {
                     state.chat.blur_input(now_ms);
                 } else {
                     state.chat.focus_input_at_end(now_ms);

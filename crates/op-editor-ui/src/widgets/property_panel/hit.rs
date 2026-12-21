@@ -81,16 +81,18 @@ impl PropertyPanel {
         point: Point2D,
     ) -> Option<PropertyPanelAction> {
         // Design / Code tab strip — clickable on either tab, incl. multi-select.
-        if let Some(tab) = sections::tab_strip_hit(
-            &self.labels,
-            panel_rect.origin.x,
-            panel_rect.origin.y,
-            point,
-            self.snapshot.widget.is_some(),
-            self.code_tab_available,
-            self.density_scale > 1.0,
-        ) {
-            return Some(PropertyPanelAction::SetPropertyTab(tab));
+        if self.stage.is_none() {
+            if let Some(tab) = sections::tab_strip_hit(
+                &self.labels,
+                panel_rect.origin.x,
+                panel_rect.origin.y,
+                point,
+                self.snapshot.widget.is_some(),
+                self.code_tab_available,
+                self.density_scale > 1.0,
+            ) {
+                return Some(PropertyPanelAction::SetPropertyTab(tab));
+            }
         }
         if self.is_multi {
             // Multi-select inputs / toggles are inert in v1.
@@ -485,6 +487,9 @@ impl PropertyPanel {
     ) -> Option<op_editor_core::PropertyTab> {
         let point = self.logical_point(panel_rect, point);
         let panel_rect = self.logical_rect(panel_rect);
+        if self.stage.is_some() {
+            return None;
+        }
         sections::tab_strip_hit(
             &self.labels,
             panel_rect.origin.x,

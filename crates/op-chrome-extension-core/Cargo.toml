@@ -14,7 +14,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil Chrome extension logic core — endpoint rules, chunked-transfer integrity, ingress envelopes and reply classification (wasm)"
+description = "OP Studio Chrome extension logic core — endpoint rules, chunked-transfer integrity, ingress envelopes and reply classification (wasm)"
 
 [lib]
 name = "op_chrome_extension_core"
@@ -41,6 +41,6 @@ jian-ops-schema = { path = "../../vendor/jian/crates/jian-ops-schema" }
 # through an intermediate `serde_json::Value`.
 serde = { workspace = true }
 serde_json = { workspace = true }
-# Pin matches op-host-web / op-web-sdk — the wasm-bindgen crate and the
+# Pin matches op-host-web / op-studio-web-sdk — the wasm-bindgen crate and the
 # installed `wasm-bindgen-cli` must agree exactly.
 wasm-bindgen = "=0.2.117"

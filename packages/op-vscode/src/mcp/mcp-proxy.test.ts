@@ -80,7 +80,7 @@ test("no active document → -32002 error echoing the request id", async () => {
   const json = (await res.json()) as { id: number; error: { code: number; message: string } };
   expect(json.id).toBe(1);
   expect(json.error.code).toBe(-32002);
-  expect(json.error.message).toContain("No active OpenPencil document");
+  expect(json.error.message).toContain("No active OP Studio document");
 });
 
 test("active daemon → forwards with the token injected, returns its response", async () => {

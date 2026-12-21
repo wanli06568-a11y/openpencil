@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 $Owner = "ZSeven-W"
-$Repo = "openpencil"
+$Repo = "op-studio"
 $DefaultOpVersion = ""
 $DefaultShaWindowsAarch64 = ""
 $DefaultShaWindowsX86_64 = ""

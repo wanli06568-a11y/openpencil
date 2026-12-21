@@ -39,18 +39,18 @@ let output: vscode.OutputChannel | undefined;
 const placeholderUris: vscode.Uri[] = [];
 
 export function activate(context: vscode.ExtensionContext): void {
-  output = vscode.window.createOutputChannel("OpenPencil");
+  output = vscode.window.createOutputChannel("OP Studio");
   // Mirror to the dev-tools console (console.log shows in the Extension
   // Development Host debug console) AND the "OpenPencil" Output channel, so the
   // manual test matrix is observable from either surface.
   const logger: DaemonLogger = {
     info: (l) => {
       output?.appendLine(l);
-      console.log(`[OpenPencil] ${l}`);
+      console.log(`[OP Studio] ${l}`);
     },
     error: (l) => {
       output?.appendLine(`[error] ${l}`);
-      console.error(`[OpenPencil] ${l}`);
+      console.error(`[OP Studio] ${l}`);
     },
   };
   const state: AppState = { trusted: vscode.workspace.isTrusted };
@@ -115,7 +115,7 @@ async function assemble(
   } catch {
     proxyPort = await proxy.listen(0); // preferred taken → OS-assign
     void vscode.window.showInformationMessage(
-      "OpenPencil: the saved MCP port was busy; re-run 'Configure AI (MCP)' to update your config.",
+      "OP Studio: the saved MCP port was busy; re-run 'Configure AI (MCP)' to update your config.",
     );
   }
   await context.workspaceState.update(PROXY_PORT_KEY, proxyPort);
@@ -266,7 +266,7 @@ class UnifiedPenProvider implements vscode.CustomEditorProvider<vscode.CustomDoc
 function registerCommands(context: vscode.ExtensionContext, state: AppState): void {
   const guard = (fn: (a: Assembled) => Promise<void> | void) => async () => {
     if (!state.trusted || !state.assembled) {
-      void vscode.window.showWarningMessage("OpenPencil: trust this workspace to use this command.");
+      void vscode.window.showWarningMessage("OP Studio: trust this workspace to use this command.");
       return;
     }
     await fn(state.assembled);
@@ -295,8 +295,8 @@ async function closeTabFor(uri: vscode.Uri): Promise<void> {
 
 function restrictedPage(): string {
   return `<!doctype html><html><body style="font-family:sans-serif;padding:2rem;color:var(--vscode-foreground)">
-<h3>OpenPencil is in Restricted Mode</h3>
-<p>This workspace isn't trusted, so OpenPencil won't start a local design daemon or write MCP config.</p>
+<h3>OP Studio is in Restricted Mode</h3>
+<p>This workspace isn't trusted, so OP Studio won't start a local design daemon or write MCP config.</p>
 <button onclick="acquireVsCodeApi().postMessage('trust')">Manage Workspace Trust…</button>
 </body></html>`;
 }

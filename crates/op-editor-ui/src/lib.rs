@@ -31,7 +31,7 @@ pub use op_i18n as i18n;
 
 /// User-visible product name — window titles, the accessibility root
 /// label, and the desktop file-dialog filter all read this one const.
-pub const PRODUCT_NAME: &str = "OpenPencil";
+pub const PRODUCT_NAME: &str = "OP Studio";
 
 // The wasm-clean RenderBackend trait + facade types live in
 // op-editor-core; re-exported as `render_backend` and at the crate root.
@@ -53,6 +53,7 @@ pub mod preview_assets;
 // including the dirty host crates that must not be edited.
 pub use jian_scene::{layout_scene, layout_scene_hit};
 pub use op_editor_core::scene_vars;
+pub mod glb_export;
 pub mod scene_bounds;
 pub mod shader_clock;
 pub mod svg_export;

@@ -95,7 +95,7 @@ fn reading(family: HomeFamily, boards: usize, phase: WorkspacePhase) -> EditorSt
     state.editor_ui.size_class = EditorSizeClass::Compact;
     state.editor_ui.open_workspace_for_generation(
         family,
-        "为 OpenPencil 做一份 5 页产品介绍",
+        "为 OP Studio 做一份 5 页产品介绍",
         TaskDraft::default(),
         0,
         1,

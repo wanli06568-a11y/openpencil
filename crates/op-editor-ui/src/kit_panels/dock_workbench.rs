@@ -241,7 +241,7 @@ impl Render for EditorDockWorkbench {
             .p(kit_theme.density.gap())
             .gap(kit_theme.density.gap())
             .a11y_role(Role::Region)
-            .a11y_label(format!("OpenPencil Workbench — {}", self.document_title))
+            .a11y_label(format!("OP Studio Workbench — {}", self.document_title))
             .child(div().w_full().flex_1().child(full_split))
             .child(ToastStack::new(self.toasts.clone()).theme(kit_theme))
     }

@@ -26,7 +26,7 @@ impl LayerPanel {
             point.y,
         )?;
         let item = &self.items[index];
-        if item.renaming {
+        if item.renaming || super::stage_layers::virtual_row(&item.node_id) {
             return None;
         }
         let row = Rect {
@@ -65,6 +65,9 @@ impl LayerPanel {
             point.y,
         ) {
             let item = &self.items[index];
+            if super::stage_layers::virtual_row(&item.node_id) {
+                return None;
+            }
             let row_bottom = row_top + self.metrics.layer_row_height;
             // Container rows use Before / Into / After bands; leaves
             // fall back to a two-way Before / After split.

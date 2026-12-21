@@ -1,15 +1,15 @@
 name: DSH plugin check
 
 # Every change must preserve both halves of the DSH plugin: the read-only
-# viewer bundle generated from op-web-sdk, and the managed native editor
+# viewer bundle generated from op-studio-web-sdk, and the managed native editor
 # runtime selected through the six platform packages.
 
 on:
   pull_request:
     paths:
       - 'packages/op-dsh/**'
-      - 'crates/op-web-sdk/**'
-      - 'packages/op-web-sdk/**'
+      - 'crates/op-studio-web-sdk/**'
+      - 'packages/op-studio-web-sdk/**'
       - 'crates/op-cli/assets/skill-bundle.json'
       - 'crates/op-ai-skills/**'
       - 'crates/op-editor-ui/assets/iconify-catalog-*.json'
@@ -19,8 +19,8 @@ on:
     branches: ['main']
     paths:
       - 'packages/op-dsh/**'
-      - 'crates/op-web-sdk/**'
-      - 'packages/op-web-sdk/**'
+      - 'crates/op-studio-web-sdk/**'
+      - 'packages/op-studio-web-sdk/**'
       - 'crates/op-cli/assets/skill-bundle.json'
       - 'crates/op-ai-skills/**'
       - 'crates/op-editor-ui/assets/iconify-catalog-*.json'
@@ -100,8 +100,8 @@ jobs:
       # The viewer pkg is a generated artifact and is not committed in git.
       - name: Build the OpenPencil viewer wasm pkg
         run: |
-          cargo build -p op-web-sdk --target wasm32-unknown-unknown --release
-          wasm-bindgen --target web --out-dir crates/op-web-sdk/pkg target/wasm32-unknown-unknown/release/op_web_sdk.wasm
+          cargo build -p op-studio-web-sdk --target wasm32-unknown-unknown --release
+          wasm-bindgen --target web --out-dir crates/op-studio-web-sdk/pkg target/wasm32-unknown-unknown/release/op_web_sdk.wasm
 
       - name: Sync viewer assets
         working-directory: packages/op-dsh

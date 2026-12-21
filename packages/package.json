@@ -1,17 +1,17 @@
 {
-  "name": "@zseven-w/openpencil-packages",
-  "version": "0.9.4",
+  "name": "@zseven-w/op-studio-packages",
+  "version": "0.10.0",
   "private": true,
-  "description": "Web SDK workspace for OpenPencil (the Rust product lives in ../crates). Hosts the wasm-backed op-web-sdk viewer family plus the JS build glue that feeds the Rust web target.",
+  "description": "Web SDK workspace for OP Studio (the Rust product lives in ../crates). Hosts the wasm-backed op-studio-web-sdk viewer family plus the JS build glue that feeds the Rust web target.",
   "author": {
     "name": "ZSeven-W",
     "email": "xkayshen@gmail.com"
   },
   "workspaces": [
     "op-vscode",
-    "op-web-sdk",
-    "op-web-sdk-react",
-    "op-web-sdk-vue"
+    "op-studio-web-sdk",
+    "op-studio-web-sdk-react",
+    "op-studio-web-sdk-vue"
   ],
   "type": "module",
   "scripts": {

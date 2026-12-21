@@ -247,14 +247,14 @@ fn paint_top_bar(
     let baseline = jian_widgets::centered_text_baseline_y(mark, 20.0);
     spaced_text(
         cx,
-        "OpenPencil",
+        "OP Studio",
         Point2D::new(name_x, baseline),
         20.0,
         palette.ink,
         700,
         -0.7,
     );
-    let name_w = spaced_width(cx, "OpenPencil", 20.0, -0.7);
+    let name_w = spaced_width(cx, "OP Studio", 20.0, -0.7);
     let divider_x = name_x + name_w + 6.0;
     cx.backend.fill_rect(
         Rect::xywh(divider_x, mark.origin.y + 8.5, 1.0, 17.0),

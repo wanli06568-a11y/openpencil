@@ -143,7 +143,7 @@ fn model_and_thought_preferences_only_use_advertised_choices() {
 #[test]
 fn acp_system_prompt_matches_ts_text_anchors() {
     assert!(ACP_SYSTEM_PROMPT.starts_with(
-        "You are an AI design assistant integrated inside the OpenPencil vector design tool."
+        "You are an AI design assistant integrated inside the OP Studio vector design tool."
     ));
     assert!(ACP_SYSTEM_PROMPT.contains("- DO use the `mcp__openpencil__*` tools"));
     assert!(ACP_SYSTEM_PROMPT.contains("2. **Build skeleton**: Call `design_skeleton`"));

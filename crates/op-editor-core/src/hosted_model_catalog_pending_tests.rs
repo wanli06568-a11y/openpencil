@@ -299,6 +299,6 @@ fn hosted_selection_is_independent_of_cli_and_saved_byok_identity() {
     assert!(state.chat.begin_send());
     assert_eq!(
         state.chat.messages.last().unwrap().agent_name.as_deref(),
-        Some("OpenPencil")
+        Some("OP Studio")
     );
 }

@@ -63,6 +63,12 @@ pub(crate) fn paint_widget_visual(
     if world_rect.size.x <= 0.0 || world_rect.size.y <= 0.0 {
         return false;
     }
+    if w.kind == "model3d" {
+        return w
+            .value_str
+            .as_deref()
+            .is_some_and(|raw| super::model3d::paint(cx, node, world_rect, zoom, raw));
+    }
     let visual = authored_widget_visual(node, w);
     match w.kind.as_str() {
         "switch" => paint_switch(cx, node, w, &visual, world_rect, zoom),

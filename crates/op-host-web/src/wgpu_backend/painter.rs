@@ -37,6 +37,13 @@ impl WgpuWebBackend {
 }
 
 impl RenderBackend for WgpuWebBackend {
+    fn draw_scene_3d(
+        &mut self,
+        rect: Rect,
+        scene: std::sync::Arc<jian_widgets::scene3d::Scene3d>,
+    ) -> bool {
+        self.painter.draw_scene_3d(rect, scene)
+    }
     fn begin_frame(&mut self) {
         self.painter.set_clear_color(self.clear_color);
         self.painter.begin_frame();

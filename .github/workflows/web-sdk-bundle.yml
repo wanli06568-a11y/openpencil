@@ -1,9 +1,9 @@
-name: op-web-sdk bundle build + size gate
+name: op-studio-web-sdk bundle build + size gate
 
-# Builds the op-web-sdk WASM package (default pure-Rust wgpu-backend), asserts
+# Builds the op-studio-web-sdk WASM package (default pure-Rust wgpu-backend), asserts
 # 0 env.* imports and gzip size <= 6.50 MiB, then uploads pkg/ as the
-# `op-web-sdk-bundle` artifact. This is the CI counterpart of the local
-# `crates/op-web-sdk/tools/build-wasm.sh` developer gate.
+# `op-studio-web-sdk-bundle` artifact. This is the CI counterpart of the local
+# `crates/op-studio-web-sdk/tools/build-wasm.sh` developer gate.
 #
 # Mirrors `wasm-bundle-build.yml` (op-host-web gate) verbatim except for the
 # crate path, artifact name, and env-var ceiling override name.  In particular,
@@ -12,11 +12,11 @@ name: op-web-sdk bundle build + size gate
 # use the same cargo + wasm-bindgen-cli (version-pinned from Cargo.lock) +
 # wasm-opt pipeline that `wasm-bundle-build.yml` uses.
 #
-# Authoritative recipe mirrored from `crates/op-web-sdk/tools/build-wasm.sh`:
+# Authoritative recipe mirrored from `crates/op-studio-web-sdk/tools/build-wasm.sh`:
 #   prerequisites: cargo, wasm-bindgen, wasm-opt, node, gzip (NO wasm-pack, NO EMSDK)
-#   1. cargo build -p op-web-sdk --target wasm32-unknown-unknown
+#   1. cargo build -p op-studio-web-sdk --target wasm32-unknown-unknown
 #        --release --config 'profile.release.opt-level="z"' --locked
-#   2. wasm-bindgen --target web --out-dir crates/op-web-sdk/pkg <target.wasm>
+#   2. wasm-bindgen --target web --out-dir crates/op-studio-web-sdk/pkg <target.wasm>
 #   3. assert 0 env.* imports (LinkError guard)
 #   4. wasm-opt -Oz with rustc-emitted WebAssembly feature flags, then
 #      gzip size <= ceiling (default 6815744 bytes = 6.50 MiB, overridable via
@@ -29,7 +29,7 @@ on:
     paths:
       - 'Cargo.toml'
       - 'Cargo.lock'
-      - 'crates/op-web-sdk/**'
+      - 'crates/op-studio-web-sdk/**'
       - 'deny.toml'
       - '.github/workflows/web-sdk-bundle.yml'
   push:
@@ -37,7 +37,7 @@ on:
     paths:
       - 'Cargo.toml'
       - 'Cargo.lock'
-      - 'crates/op-web-sdk/**'
+      - 'crates/op-studio-web-sdk/**'
       - '.github/workflows/web-sdk-bundle.yml'
   # Allow on-demand runs so a release can produce the artifact without a code
   # change (e.g. to re-bundle against an updated toolchain).
@@ -45,7 +45,7 @@ on:
 
 jobs:
   build-web-sdk-bundle:
-    name: build + size-gate op-web-sdk wasm bundle
+    name: build + size-gate op-studio-web-sdk wasm bundle
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,15 +100,15 @@ jobs:
       # runs cargo build (default wgpu-backend) -> wasm-bindgen --target web ->
       # 0-env-import assert -> wasm-opt -Oz -> gzip size <= ceiling, and exits
       # non-zero on any breach.
-      - name: Build + size-gate the op-web-sdk bundle
-        run: bash crates/op-web-sdk/tools/build-wasm.sh
+      - name: Build + size-gate the op-studio-web-sdk bundle
+        run: bash crates/op-studio-web-sdk/tools/build-wasm.sh
 
-      - name: Upload op-web-sdk-bundle artifact
+      - name: Upload op-studio-web-sdk-bundle artifact
         uses: actions/upload-artifact@v4
         with:
-          name: op-web-sdk-bundle
+          name: op-studio-web-sdk-bundle
           # Upload the full wasm-pack output directory: wasm + JS glue + .d.ts.
-          path: crates/op-web-sdk/pkg
+          path: crates/op-studio-web-sdk/pkg
           if-no-files-found: error
           # Keep briefly so a downstream release / Docker build can pull it
           # without rebuilding.

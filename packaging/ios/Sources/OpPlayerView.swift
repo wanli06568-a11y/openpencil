@@ -358,7 +358,7 @@ final class OpPlayerView: UIView, UITextViewDelegate, UIDocumentPickerDelegate {
                     self.host.openDocument(document, filename: filename)
                 }
             } catch {
-                NSLog("OpenPencil could not read %@: %@", filename, error.localizedDescription)
+                NSLog("OP Studio could not read %@: %@", filename, error.localizedDescription)
                 DispatchQueue.main.async { [weak self] in
                     self?.showDocumentOpenError()
                 }
@@ -394,7 +394,7 @@ final class OpPlayerView: UIView, UITextViewDelegate, UIDocumentPickerDelegate {
         let alert = UIAlertController(
             title: NSLocalizedString("Unable to Open File", comment: "Document-open failure title"),
             message: NSLocalizedString(
-                "Choose a valid OpenPencil .op or .pen file.",
+                "Choose a valid OP Studio .op or .pen file.",
                 comment: "Document-open failure message"
             ),
             preferredStyle: .alert

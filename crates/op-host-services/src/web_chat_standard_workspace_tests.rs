@@ -53,7 +53,7 @@ fn pinned_ppt_refine_retains_explicit_multi_board_scope_in_normal_mode() {
     let state = Mutex::new(WebCanvasState::new(EditorState::new(), 3100));
     let prompt = op_editor_core::refine_prompt(
         op_editor_core::HomeFamily::Presentation,
-        "为 OpenPencil 做一份 5 页产品介绍 PPT，包含封面和结束页。",
+        "为 OP Studio 做一份 5 页产品介绍 PPT，包含封面和结束页。",
     );
     let mut req = request(true, &prompt);
     req.launch_route = op_editor_core::LaunchRoute::Refine;

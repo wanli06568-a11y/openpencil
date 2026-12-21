@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OpenPencil" width="120" />
+  <img src="./docs/images/dsh-openpencil-logo.png" alt="DSH OP Studio" width="120" />
 </p>
 
-<h1 align="center">DSH OpenPencil</h1>
+<h1 align="center">DSH OP Studio</h1>
 
 <p align="center">
-  <strong>OpenPencil 的 DeepSeek Harness 插件 —— 在对话中预览、检查并编辑真实的 <code>.op</code> 文档。</strong><br />
+  <strong>OP Studio 的 DeepSeek Harness 插件 —— 在对话中预览、检查并编辑真实的 <code>.op</code> 文档。</strong><br />
   <sub>精确多帧预览 &bull; 交互式画布 &bull; 托管编辑器 &bull; 智能体原生设计工具</sub>
 </p>
 
@@ -19,22 +19,22 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@zseven-w/dsh-openpencil"><img src="https://img.shields.io/npm/v/%40zseven-w%2Fdsh-openpencil?style=flat&color=cfb537" alt="npm" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/dsh-check.yml?label=CI" alt="CI" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/dsh-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/dsh-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OpenPencil —— 多帧预览与侧边栏编辑器" width="100%" />
+  <img src="./docs/images/dsh-openpencil-overview.png" alt="DSH OP Studio —— 多帧预览与侧边栏编辑器" width="100%" />
 </p>
 <p align="center"><sub>带交互式画布与托管编辑器工作台的精确多帧 <code>.op</code> 预览</sub></p>
 
-## 为什么选择 DSH OpenPencil
+## 为什么选择 DSH OP Studio
 
-DSH OpenPencil 将 [DeepSeek Harness](https://github.com/deepseek-ai/DSH) 与 [OpenPencil](https://github.com/ZSeven-W/openpencil) 连接起来，让智能体（Agent）驱动一个真实、可编辑、可交互的设计画布，而不是返回一张生成的图片。
+DSH OP Studio 将 [DeepSeek Harness](https://github.com/deepseek-ai/DSH) 与 [OP Studio](https://github.com/ZSeven-W/op-studio) 连接起来，让智能体（Agent）驱动一个真实、可编辑、可交互的设计画布，而不是返回一张生成的图片。
 
 <table>
 <tr>
@@ -42,14 +42,14 @@ DSH OpenPencil 将 [DeepSeek Harness](https://github.com/deepseek-ai/DSH) 与 [O
 
 ### 🖼️ 精确多帧预览
 
-已安装的 OpenPencil 无头导出器会渲染忠实于设计的预览：第一个顶层帧以大型可回放 PNG 呈现，另有一条可水平滚动的缩略图栏，支持点击选择以及多帧文档的上一个/下一个导航。
+已安装的 OP Studio 无头导出器会渲染忠实于设计的预览：第一个顶层帧以大型可回放 PNG 呈现，另有一条可水平滚动的缩略图栏，支持点击选择以及多帧文档的上一个/下一个导航。
 
 </td>
 <td width="50%">
 
 ### 🗺️ 交互式画布
 
-「打开交互式画布」会按需挂载只读的 OpenPencil Web SDK，支持平移、缩放与适应视图 —— 无需离开对话即可检查任意页面、嵌套节点或非活动页面。
+「打开交互式画布」会按需挂载只读的 OP Studio Web SDK，支持平移、缩放与适应视图 —— 无需离开对话即可检查任意页面、嵌套节点或非活动页面。
 
 </td>
 </tr>
@@ -58,14 +58,14 @@ DSH OpenPencil 将 [DeepSeek Harness](https://github.com/deepseek-ai/DSH) 与 [O
 
 ### ✏️ 托管编辑器
 
-启用 `editable: true` 后，编辑操作会打开托管的 OpenPencil 编辑器 —— 包含选择、图层、属性、绘图工具、撤销/重做以及明确的保存语义 —— 呈现在一个可调整大小的右侧工作台中，并支持全屏选项。
+启用 `editable: true` 后，编辑操作会打开托管的 OP Studio 编辑器 —— 包含选择、图层、属性、绘图工具、撤销/重做以及明确的保存语义 —— 呈现在一个可调整大小的右侧工作台中，并支持全屏选项。
 
 </td>
 <td width="50%">
 
 ### 🤖 智能体原生设计工具
 
-五个直接操作画布的工具，加上六个 `openpencil_pipeline_*` 工具，让智能体能通过托管的 OpenPencil 运行时创建、检查、细化、发布、修改和读取真实画布。
+五个直接操作画布的工具，加上六个 `openpencil_pipeline_*` 工具，让智能体能通过托管的 OP Studio 运行时创建、检查、细化、发布、修改和读取真实画布。
 
 </td>
 </tr>
@@ -137,7 +137,7 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh plugin --profile web add @zseven-
 pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 ```
 
-> OpenPencil 插件是公开的，无需 npm token。如果 DSH 预发布版本本身需要 registry 身份验证，请将该凭据保存在仓库检出目录之外的用户级或临时 npm 配置中。本仓库刻意不包含任何 registry 凭据。
+> OP Studio 插件是公开的，无需 npm token。如果 DSH 预发布版本本身需要 registry 身份验证，请将该凭据保存在仓库检出目录之外的用户级或临时 npm 配置中。本仓库刻意不包含任何 registry 凭据。
 
 ## 设计工具
 
@@ -194,7 +194,7 @@ return r;
 
 live canvas 侧边栏会在 begin 时立即打开，并持续绑定私有草稿；标题栏现在提供明确的“关闭”按钮，dirty 草稿仍保留原有保存/确认保护。两次成功 batch 都会尝试附带给用户的精确 PNG 预览卡片。每次桌面电商 batch 提交成功后，只要已提交文档仍有未解析 query，宿主都会先做一次最长 8 秒的 best-effort 图片富化，再生成 live preview：第一批即可出现真实 Hero 商品图，第二批再填充商品栏，而不是全部图片只能等到 finish。如果 `next` 返回 `previewUnavailable`，脚本已经提交到 live canvas：继续执行 `next`，禁止重跑 batch，也不要调用 `openpencil_pipeline_inspect` 或 `read_image`。inspect 只用于用户明确要求的诊断。
 
-完成阶段仅在权威文档存在非空 `imageSearchQuery` 时自动执行一次图片丰富化，无需额外 context 步骤，icon/shape art 绝不会触发；最多三路图库搜索在同一个不变的 20 秒总期限内并发执行，写回仍按文档顺序确定，因此三商品卡不会再被第一张图片的 provider ladder 饿死。随后执行 OpenPencil 原生最终化、lint、布局检查与 DSH 质量门禁，并在同一次健康 finish 中自动渲染最终 root PNG、原子发布。在同一个 `run_code` 内保留 finish 返回对象。只有结果同时满足 `stage: "needs_correction"`、`canContinue: true`、含完整非空 `repairTargets`、`checks.dsh.repairTargetSummary.omitted: 0`，并且每个 target 都有 `operation: "U"`、精确非空 `nodeId` 与非空 `patch` 时，才授权修复：一次性在唯一一段纯 `U(...)` batch 中应用所有目标，然后不加叙述地只再调用一次 finish。经过这次修复后，任何不是 `published: true` 的结果都必须终止；抛错、`canContinue: false` 或其他未发布 finish 结果同样必须只报告一次并终止，禁止重试、inspect、读取 image/context、abort 或另起草稿。`lint_document` 的 Info 与以下五类 Warning 不阻断：`invisible-container`、`mixed-sibling-padding`、`sibling-inconsistency`、`text-effect`、`text-explicit-height`。其他 Warning（包括 `widget-a11y`、`excessive-frame-effects`、`empty-path`）仍会阻断，所有 Error 也会阻断。script mode 无法使用 `G(...)` 时，`imageSlots` 仍只是观察性提示。原生 hard quality、contrast、layout 诊断与 DSH hard gates 也继续阻断。若保留对象为 `published: true`，其中已经包含精确最终 PNG 与 live editor，应立即向用户收尾，禁止再调用 `openpencil_render`、`read_image` 或 `openpencil_pipeline_inspect`。失败门禁或 `openpencil_pipeline_abort` 不会创建目标文件。文档级可编辑授权只在侧边栏空闲时自动打开，并始终保留 **编辑画布** 供显式切换；嵌套结果也能水合精确 PNG，不再显示“没有可用预览通道”。
+完成阶段仅在权威文档存在非空 `imageSearchQuery` 时自动执行一次图片丰富化，无需额外 context 步骤，icon/shape art 绝不会触发；最多三路图库搜索在同一个不变的 20 秒总期限内并发执行，写回仍按文档顺序确定，因此三商品卡不会再被第一张图片的 provider ladder 饿死。随后执行 OP Studio 原生最终化、lint、布局检查与 DSH 质量门禁，并在同一次健康 finish 中自动渲染最终 root PNG、原子发布。在同一个 `run_code` 内保留 finish 返回对象。只有结果同时满足 `stage: "needs_correction"`、`canContinue: true`、含完整非空 `repairTargets`、`checks.dsh.repairTargetSummary.omitted: 0`，并且每个 target 都有 `operation: "U"`、精确非空 `nodeId` 与非空 `patch` 时，才授权修复：一次性在唯一一段纯 `U(...)` batch 中应用所有目标，然后不加叙述地只再调用一次 finish。经过这次修复后，任何不是 `published: true` 的结果都必须终止；抛错、`canContinue: false` 或其他未发布 finish 结果同样必须只报告一次并终止，禁止重试、inspect、读取 image/context、abort 或另起草稿。`lint_document` 的 Info 与以下五类 Warning 不阻断：`invisible-container`、`mixed-sibling-padding`、`sibling-inconsistency`、`text-effect`、`text-explicit-height`。其他 Warning（包括 `widget-a11y`、`excessive-frame-effects`、`empty-path`）仍会阻断，所有 Error 也会阻断。script mode 无法使用 `G(...)` 时，`imageSlots` 仍只是观察性提示。原生 hard quality、contrast、layout 诊断与 DSH hard gates 也继续阻断。若保留对象为 `published: true`，其中已经包含精确最终 PNG 与 live editor，应立即向用户收尾，禁止再调用 `openpencil_render`、`read_image` 或 `openpencil_pipeline_inspect`。失败门禁或 `openpencil_pipeline_abort` 不会创建目标文件。文档级可编辑授权只在侧边栏空闲时自动打开，并始终保留 **编辑画布** 供显式切换；嵌套结果也能水合精确 PNG，不再显示“没有可用预览通道”。
 
 在同一持续运行的 DSH 服务内，切换浏览器或重载后，经过严格解析的 `openpencil_new` 或 `openpencil_pipeline_finish` 持久化 publication 可以恢复为精确 PNG 与明确的 **编辑画布** 操作。历史卡片绝不会自动打开侧边栏，必须由用户点击该操作。普通历史 `openpencil_render` 始终保持只读，非 loopback 连接也绝不会获得编辑器授权。
 
@@ -204,39 +204,39 @@ live canvas 侧边栏会在 begin 时立即打开，并持续绑定私有草稿�
 
 ## Web 查看器资源
 
-DSH 仅为客户端插件提供 `client.js`，因此 OpenPencil ESM SDK 及其 WASM 被放置为显式的同源资源：
+DSH 仅为客户端插件提供 `client.js`，因此 OP Studio ESM SDK 及其 WASM 被放置为显式的同源资源：
 
 ```sh
 pnpm run sync:viewer-assets
 ```
 
-同步命令默认使用当前 OpenPencil 单仓根目录（`../..`），也可回退到同级目录下的 `../openpencil` 检出。可通过 `OPENPENCIL_ROOT` 或 `--openpencil-root` 覆盖。可通过 `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` 选择完整的预构建资源目录。可通过 `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` 覆盖运行时查找。
+同步命令默认使用当前 OP Studio 单仓根目录（`../..`），也可回退到同级目录下的 `../openpencil` 检出。可通过 `OPENPENCIL_ROOT` 或 `--openpencil-root` 覆盖。可通过 `DSHPLUGIN_OPENPENCIL_VIEWER_SOURCE` 选择完整的预构建资源目录。可通过 `DSHPLUGIN_OPENPENCIL_VIEWER_ASSET_DIR` 覆盖运行时查找。
 
 查看器资源仅在用户打开画布后才按需加载。如果这些资源缺失或无效，PNG 预览仍然可用，并且不会展示画布按钮。
 
 ## 托管编辑器
 
-可编辑会话使用 OpenPencil 的托管 Web 宿主 —— 与 `op-vscode` 相同的架构。插件仅在经过授权的用户操作之后启动该宿主，将守护进程令牌保存在内存中，校验 iframe 来源与源站，并在编辑器会话结束时关闭进程。编辑器界面采用渐进式选择：若宿主声明该原生接缝，则使用原生 Tool 详情；否则使用插件带调整大小与全屏控件的右侧工作台。
+可编辑会话使用 OP Studio 的托管 Web 宿主 —— 与 `op-vscode` 相同的架构。插件仅在经过授权的用户操作之后启动该宿主，将守护进程令牌保存在内存中，校验 iframe 来源与源站，并在编辑器会话结束时关闭进程。编辑器界面采用渐进式选择：若宿主声明该原生接缝，则使用原生 Tool 详情；否则使用插件带调整大小与全屏控件的右侧工作台。
 
 若 DSH 桌面代理省略 `Origin`，插件仅在 DSH 验证请求身份、且本地连接与监听地址检查通过后接受请求。显式浏览器来源仍须通过同源检查；缺少宿主认证服务时，没有 `Origin` 的请求仍会被拒绝。
 
 编辑器面板已在官方 DSH 桌面版 `0.2.1-rc.3` 上完成验证：打开画布、修改图层名、保存并回读文件、重新打开编辑器，以及重启 DSH 后打开新卡片。本次实机验证范围为编辑器面板流程。
 
-启动过程使用可安全应对慢速挂载的 listening handshake：只有在随包宿主报告已绑定地址后才开始就绪探测。无需安装桌面版 OpenPencil。
+启动过程使用可安全应对慢速挂载的 listening handshake：只有在随包宿主报告已绑定地址后才开始就绪探测。无需安装桌面版 OP Studio。
 
-托管编辑器的设置与用户资源保存在 `DSH_HOME` 下的私有目录，并按固定的运行时版本和源码修订隔离；不会读取或改写独立 OpenPencil 应用的设置文件。
+托管编辑器的设置与用户资源保存在 `DSH_HOME` 下的私有目录，并按固定的运行时版本和源码修订隔离；不会读取或改写独立 OP Studio 应用的设置文件。
 
-发布版提供六个原生平台包目标：`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-arm64` 与 `win32-x64`；两个 Linux 包均以 glibc 为目标。根包将所有平台包声明为精确版本的 `optionalDependencies`，由 npm 根据 OS 与 CPU 选择匹配的包。每个平台包都将 `op-host-web-server` 与编辑器 Web 打包产物作为一套相互匹配的原子运行时随包提供。新包采用守护进程原生支持的部署布局：可执行文件位于 `bin/`，wasm-bindgen bundle 位于 `bin/web-bundle/`。发布 smoke 会显式移除资源发现环境变量后直接启动可执行文件，确保包本身即可启动。因此，托管编辑器默认不依赖 `/Applications/OpenPencil.app`、`PATH` 中的 `openpencil-desktop`，也不依赖 OpenPencil 源码检出。
+发布版提供六个原生平台包目标：`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-arm64` 与 `win32-x64`；两个 Linux 包均以 glibc 为目标。根包将所有平台包声明为精确版本的 `optionalDependencies`，由 npm 根据 OS 与 CPU 选择匹配的包。每个平台包都将 `op-host-web-server` 与编辑器 Web 打包产物作为一套相互匹配的原子运行时随包提供。新包采用守护进程原生支持的部署布局：可执行文件位于 `bin/`，wasm-bindgen bundle 位于 `bin/web-bundle/`。发布 smoke 会显式移除资源发现环境变量后直接启动可执行文件，确保包本身即可启动。因此，托管编辑器默认不依赖 `/Applications/OP Studio.app`、`PATH` 中的 `openpencil-desktop`，也不依赖 OP Studio 源码检出。
 
 如果画布处于未保存状态时 DSH 重新加载或卸载插件，宿主会保留一份不透明的本地恢复草稿，最长七天。重新打开同一来源时，会先询问是否将其恢复到活动画布中；在用户明确保存之前，恢复过程绝不会覆盖 `.op` 文件。
 
 正式六平台包会在受保护的 release 构建中注入并校验中国区/全球区协作 bootstrap 端点，通过校验后才发布。未注入该配置的本地自建版本，可在启动 DSH 前使用 `OPENPENCIL_COLLAB_BOOTSTRAP_URL=https://<your-host>/api/v1/collaboration/bootstrap` 覆盖；该值必须使用 `https`，且路径必须严格为 `/api/v1/collaboration/bootstrap`。
 
-跨设备画布同步要求 PC/DSH 原生运行时与移动端 App 都更新到包含当前协作队列修复的同一 OpenPencil 发布线。旧移动端与新 PC 运行时混用时，仍可能只看到远端光标而收不到画布提交。
+跨设备画布同步要求 PC/DSH 原生运行时与移动端 App 都更新到包含当前协作队列修复的同一 OP Studio 发布线。旧移动端与新 PC 运行时混用时，仍可能只看到远端光标而收不到画布提交。
 
 在本仓库中开发时，启动 DSH 前须依次构建编辑器 Web bundle、构建原生宿主，再暂存这套相互匹配的运行时。
 
-`pnpm run build:editor-web` 会运行 OpenPencil 官方支持的 WASM bundle gate。它要求 Bash、带 `wasm32-unknown-unknown` target 的 Cargo/Rust、`wasm-bindgen` CLI、Binaryen 的 `wasm-opt`、Node.js 与 `gzip`；纯 Rust 构建不需要 EMSDK。Web 构建不使用协作 bootstrap 构建变量。运行 `pnpm run build:editor-runtime` 前必须同时设置 `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` 与 `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`；它们仅用于原生 Cargo 构建，缺少任一变量都会 fail closed。两项构建都成功后，再执行最后一条命令暂存运行时。
+`pnpm run build:editor-web` 会运行 OP Studio 官方支持的 WASM bundle gate。它要求 Bash、带 `wasm32-unknown-unknown` target 的 Cargo/Rust、`wasm-bindgen` CLI、Binaryen 的 `wasm-opt`、Node.js 与 `gzip`；纯 Rust 构建不需要 EMSDK。Web 构建不使用协作 bootstrap 构建变量。运行 `pnpm run build:editor-runtime` 前必须同时设置 `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_CN` 与 `OPENPENCIL_BUILD_COLLAB_BOOTSTRAP_URL_GLOBAL`；它们仅用于原生 Cargo 构建，缺少任一变量都会 fail closed。两项构建都成功后，再执行最后一条命令暂存运行时。
 
 ```sh
 pnpm run build:editor-web
@@ -298,10 +298,10 @@ packages/op-dsh/
 ├── src/                       Plugin sources (TypeScript)
 │   ├── index.ts               Host plugin entry — Cordis service, tools, assets
 │   ├── tool.ts / design-tools.ts / new-tool.ts   Host-side design tools
-│   ├── renderer.ts            Exact OpenPencil renderer + Jian fallback
+│   ├── renderer.ts            Exact OP Studio renderer + Jian fallback
 │   ├── editor-host.ts / editor-recovery.ts       Managed editor lifecycle + drafts
 │   ├── viewer-assets.ts       Web SDK / WASM asset staging
-│   ├── mcp-client.ts          OpenPencil MCP connection
+│   ├── mcp-client.ts          OP Studio MCP connection
 │   └── client/                Browser client — React workbench, gallery, selection dock
 ├── lib/                       Compiled output (published to npm)
 ├── scripts/                   Build helpers — viewer asset sync, client build, host tests
@@ -336,14 +336,14 @@ pnpm dlx --package=@deepseek-ai/dsh@latest dsh web
 
 ## 生态系统
 
-DSH OpenPencil 是 **[OpenPencil](https://github.com/ZSeven-W/openpencil)** 的 DeepSeek Harness 插件 —— 全球首款开源、AI 原生的矢量设计工具 —— 也是 **[ZSeven-W](https://github.com/ZSeven-W)** 纯 Rust、AI 原生工具家族的一员。
+DSH OP Studio 是 **[OP Studio](https://github.com/ZSeven-W/op-studio)** 的 DeepSeek Harness 插件 —— 全球首款开源、AI 原生的矢量设计工具 —— 也是 **[ZSeven-W](https://github.com/ZSeven-W)** 纯 Rust、AI 原生工具家族的一员。
 
 | 项目 | 简介 |
 | ------- | ---------- |
-| **[OpenPencil](https://github.com/ZSeven-W/openpencil)** | 本插件所驱动的设计工具 —— 提示词到画布的生成、并发智能体团队、以代码为设计的 `.op` 文件，以及内置的 MCP 服务器。本文中的精确预览、交互式画布与托管编辑器均由 OpenPencil 本身提供支持。 |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | 用于交付 LLM 智能体的纯 Rust 异步运行时 —— 多提供商、端到端工具能力、结构化权限、真正的 MCP、零 `unsafe`。为 OpenPencil 的内置智能体运行时提供动力。 |
-| **[jian](https://github.com/ZSeven-W/jian)** | 纯 Rust、GPU-Skia UI 框架 —— 小部件、布局、事件与热重载集成于同一技术栈。OpenPencil 的 UI 框架，也是本插件回退渲染器的来源。 |
-| **[Zode](https://github.com/ZSeven-W/zode)** | 面向终端、开源、AI 原生的编程助手 —— 阅读你的代码、运行命令，并通过 MCP 驱动 OpenPencil。 |
+| **[OP Studio](https://github.com/ZSeven-W/op-studio)** | 本插件所驱动的设计工具 —— 提示词到画布的生成、并发智能体团队、以代码为设计的 `.op` 文件，以及内置的 MCP 服务器。本文中的精确预览、交互式画布与托管编辑器均由 OP Studio 本身提供支持。 |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | 用于交付 LLM 智能体的纯 Rust 异步运行时 —— 多提供商、端到端工具能力、结构化权限、真正的 MCP、零 `unsafe`。为 OP Studio 的内置智能体运行时提供动力。 |
+| **[jian](https://github.com/ZSeven-W/jian)** | 纯 Rust、GPU-Skia UI 框架 —— 小部件、布局、事件与热重载集成于同一技术栈。OP Studio 的 UI 框架，也是本插件回退渲染器的来源。 |
+| **[Zode](https://github.com/ZSeven-W/zode)** | 面向终端、开源、AI 原生的编程助手 —— 阅读你的代码、运行命令，并通过 MCP 驱动 OP Studio。 |
 | **[noema](https://github.com/ZSeven-W/noema)** | 面向编码智能体的本地优先、非向量记忆系统 —— 以可检查文件形式提供持久记忆，可跨运行时工作。 |
 | **[openpencil-skill](https://github.com/ZSeven-W/openpencil-skill)** | 教会 AI 智能体如何使用 `op` 进行设计的 LLM skill 插件 —— 本 DSH 插件的配套项目。 |
 
@@ -361,7 +361,7 @@ DSH OpenPencil 是 **[OpenPencil](https://github.com/ZSeven-W/openpencil)** 的 
 ## 社区
 
 <a href="https://discord.gg/h9Fmyy6pVh">
-  <img src="https://raw.githubusercontent.com/ZSeven-W/openpencil/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
+  <img src="https://raw.githubusercontent.com/ZSeven-W/op-studio/main/screenshot/logo-discord.svg" alt="Discord" width="16" />
   <strong> 加入我们的 Discord</strong>
 </a>
 —— 提出问题、分享设计、建议功能。

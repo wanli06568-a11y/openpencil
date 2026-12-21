@@ -771,3 +771,6 @@ impl WidgetHostNative {
         self.sync_kit_shell_if_mounted();
     }
 }
+
+#[cfg(test)]
+mod model3d_tests;

@@ -278,11 +278,11 @@ TOML
     cat > "$repo/README.md" <<'MARKDOWN'
 | Image | Includes |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host |
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 The TypeScript editor was retired at `v0.7.5`.

@@ -26,7 +26,7 @@ use op_editor_core::UpdateStatus;
 /// (`GITHUB_OWNER` / `GITHUB_REPO`), the same repo `electron-updater`
 /// reads releases from.
 const GITHUB_OWNER: &str = "ZSeven-W";
-const GITHUB_REPO: &str = "openpencil";
+const GITHUB_REPO: &str = "op-studio";
 
 /// Releases page a found-update notice opens in the browser.
 pub fn releases_url() -> String {
@@ -394,7 +394,7 @@ mod tests {
     /// Shaped like the live feed: a repository-level `<id>` comes first and
     /// must not be mistaken for a release.
     const ATOM_FEED: &str = concat!(
-        "<feed><id>tag:github.com,2008:https://github.com/ZSeven-W/openpencil/releases</id>",
+        "<feed><id>tag:github.com,2008:https://github.com/ZSeven-W/op-studio/releases</id>",
         "<entry><id>tag:github.com,2008:Repository/1159938129/v0.8.3</id></entry>",
         "<entry><id>tag:github.com,2008:Repository/1159938129/v0.8.2</id></entry></feed>",
     );
@@ -468,7 +468,7 @@ mod tests {
     fn releases_api_uses_list_endpoint_so_prereleases_are_visible() {
         assert_eq!(
             latest_release_api(),
-            "https://api.github.com/repos/ZSeven-W/openpencil/releases?per_page=20"
+            "https://api.github.com/repos/ZSeven-W/op-studio/releases?per_page=20"
         );
     }
 
@@ -499,7 +499,7 @@ mod tests {
     fn releases_url_points_at_the_publish_repo() {
         assert_eq!(
             releases_url(),
-            "https://github.com/ZSeven-W/openpencil/releases"
+            "https://github.com/ZSeven-W/op-studio/releases"
         );
     }
 

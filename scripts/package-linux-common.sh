@@ -20,7 +20,7 @@ OP_CLI_BIN_NAME="op"
 op_write_desktop_file() {
   cat > "$1" <<'EOF'
 [Desktop Entry]
-Name=OpenPencil
+Name=OP Studio
 Comment=Open-source AI-native vector design tool
 Exec=openpencil-desktop %U
 Terminal=false
@@ -39,7 +39,7 @@ op_write_mime_xml() {
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-openpencil">
-    <comment>OpenPencil Document</comment>
+    <comment>OP Studio Document</comment>
     <glob pattern="*.op"/>
     <glob pattern="*.pen"/>
     <icon name="openpencil"/>

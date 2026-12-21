@@ -173,7 +173,7 @@ test('accepts the additive document and viewer grants', () => {
         refreshUrl: '/editor/refresh',
       },
       renderer: 'openpencil',
-      rendererBinary: '/Applications/OpenPencil.app/Contents/MacOS/openpencil-desktop',
+      rendererBinary: '/Applications/OP Studio.app/Contents/MacOS/openpencil-desktop',
       fidelity: 'exact',
       warnings: ['one warning'],
     },
@@ -189,7 +189,7 @@ test('accepts the additive document and viewer grants', () => {
   })
   assert.equal(grant.image.width, 375)
   assert.equal(grant.renderer, 'openpencil')
-  assert.equal(grant.rendererBinary, '/Applications/OpenPencil.app/Contents/MacOS/openpencil-desktop')
+  assert.equal(grant.rendererBinary, '/Applications/OP Studio.app/Contents/MacOS/openpencil-desktop')
   assert.equal(grant.fidelity, 'exact')
   assert.deepEqual(grant.warnings, ['one warning'])
 })

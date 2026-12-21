@@ -44,7 +44,7 @@ enum AuthStorage {
             )
             return directory
         } catch {
-            NSLog("OpenPencil could not prepare auth storage: %@", error.localizedDescription)
+            NSLog("OP Studio could not prepare auth storage: %@", error.localizedDescription)
             return nil
         }
     }

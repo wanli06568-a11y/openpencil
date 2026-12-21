@@ -158,7 +158,7 @@ jobs:
             --exclude op-editor-ui \
             --exclude op-render-export \
             --exclude op-host-web \
-            --exclude op-web-sdk \
+            --exclude op-studio-web-sdk \
             --exclude op-engine-ffi
           cargo test \
             -p op-host-native \
@@ -167,7 +167,7 @@ jobs:
             -p op-editor-ui \
             -p op-render-export \
             -p op-host-web \
-            -p op-web-sdk \
+            -p op-studio-web-sdk \
             -p op-engine-ffi \
             -- --test-threads=1
       # Windows: run tests via cargo-nextest with per-process isolation and
@@ -201,7 +201,9 @@ jobs:
         run: cargo test -p op-host-native --features desktop-host -- --test-threads=1
       - name: Run engine-ffi editor-mode tests (non-default editor feature)
         if: runner.os == 'Linux'
-        run: cargo test -p op-engine-ffi --features editor
+        # Editor integration tests create headless devices just like the GPU
+        # crates above. Keep their Mesa JIT and device teardown serialized.
+        run: cargo test -p op-engine-ffi --features editor -- --test-threads=1
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # The workspace clippy above only sees DEFAULT features, so the native
       # desktop widget host and the FFI editor mode are invisible to it. Lint

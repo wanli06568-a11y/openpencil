@@ -101,7 +101,7 @@ final class ImageImportCoordinator: NSObject {
         case .success(let data):
             returnPickedBytes(data, filename: filename)
         case .failure(let error):
-            NSLog("OpenPencil could not read image %@: %@", filename, error.localizedDescription)
+            NSLog("OP Studio could not read image %@: %@", filename, error.localizedDescription)
             presentImportError()
         }
     }

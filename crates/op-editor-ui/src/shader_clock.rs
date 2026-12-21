@@ -28,6 +28,7 @@ thread_local! {
     /// An animated shader was painted in the frame in progress.
     static PAINTED: Cell<bool> = const { Cell::new(false) };
     /// The last completed frame painted an animated shader.
+    static LAST_SECONDS: Cell<f32> = const { Cell::new(0.) };
     static ON_SCREEN: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -42,6 +43,7 @@ pub fn begin_frame(now_ms: u64) -> FrameScope {
     let epoch = EPOCH_MS.with(|epoch| *epoch.get().get_or_insert(now_ms));
     EPOCH_MS.with(|cell| cell.set(Some(epoch)));
     let seconds = now_ms.saturating_sub(epoch) as f64 / 1000.0;
+    LAST_SECONDS.with(|t| t.set(seconds as f32));
     PAINTED.with(|painted| painted.set(false));
     FrameScope {
         previous: FRAME_TIME_S.with(|time| time.replace(Some(seconds as f32))),
@@ -87,11 +89,21 @@ pub fn bind_time(sksl: &str) -> Option<f32> {
     if !declares_time_uniform(sksl) {
         return None;
     }
+    Some(animated_time_seconds())
+}
+
+/// Last displayed host time for hit tests between paints.
+pub(crate) fn last_time_seconds() -> f32 {
+    LAST_SECONDS.with(Cell::get)
+}
+
+/// Time-varying design layers share the canvas redraw and pan-cache gate.
+pub(crate) fn animated_time_seconds() -> f32 {
     let time = FRAME_TIME_S.with(Cell::get);
     if time.is_some() {
         PAINTED.with(|painted| painted.set(true));
     }
-    Some(time.unwrap_or(0.0))
+    time.unwrap_or(0.)
 }
 
 /// Whether the last completed host frame painted an animated shader.

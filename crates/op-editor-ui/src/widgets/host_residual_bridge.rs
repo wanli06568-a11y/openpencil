@@ -565,6 +565,15 @@ pub trait HostResidualExt:
     }
 
     fn apply_toolbar_toggle_shared(&mut self, action: ToolbarAction) -> Option<bool> {
+        if matches!(action, ToolbarAction::Create3d) {
+            let (_, _, width, height) = self.ix_flags();
+            let changed =
+                crate::widgets::model3d::insert(self.host_editor_state_mut(), width, height);
+            if changed {
+                self.host_mark_dirty();
+            }
+            return Some(changed);
+        }
         let handled = apply_toolbar_panel_toggle(self.host_editor_state_mut(), action)?;
         self.host_mark_dirty();
         Some(handled)

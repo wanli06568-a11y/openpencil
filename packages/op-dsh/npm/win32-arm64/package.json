@@ -1,11 +1,11 @@
 {
   "name": "@zseven-w/dsh-openpencil-win32-arm64",
   "version": "0.1.0-rc.17",
-  "description": "Atomic OpenPencil editor runtime for dsh-openpencil on Windows arm64.",
+  "description": "Atomic OP Studio editor runtime for dsh-openpencil on Windows arm64.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-dsh/npm/win32-arm64"
   },
   "os": [

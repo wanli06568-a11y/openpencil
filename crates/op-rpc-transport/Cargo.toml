@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Shared JSON-RPC envelopes and local TCP transport for OpenPencil"
+description = "Shared JSON-RPC envelopes and local TCP transport for OP Studio"
 
 [dependencies]
 serde = { workspace = true }

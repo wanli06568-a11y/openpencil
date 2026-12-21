@@ -331,7 +331,9 @@ impl WidgetHostNative {
         // any pending variable-row edit first so subsequent
         // keystrokes don't keep routing into the variable draft.
         self.commit_variable_row_focus_if_any();
-        if self.editor_state.editor_ui.chat_composer_only() {
+        if self.editor_state.stage_active() {
+            self.editor_state.editor_ui.stage.composer_open = !self.editor_state.chat.focused;
+        } else if self.editor_state.editor_ui.chat_composer_only() {
             self.editor_state.editor_ui.composer_collapsed = false;
         }
         if self.editor_state.chat.focused {

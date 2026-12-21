@@ -8,7 +8,7 @@
 1. **Option A (recommended):** Clone with submodules automatically:
 
     ```bash
-    git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+    git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
     ```
 
     > If already cloned without submodules, run from the repository root:

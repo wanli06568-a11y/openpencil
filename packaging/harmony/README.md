@@ -1,6 +1,6 @@
-# OpenPencil HarmonyOS Player
+# OP Studio HarmonyOS Player
 
-A thin ArkUI shell around the OpenPencil Rust engine, targeting **HarmonyOS 5
+A thin ArkUI shell around the OP Studio Rust engine, targeting **HarmonyOS 5
 (API 12+)** as ONE app for `phone`, `tablet`, and `2in1` (PC). The engine
 paints the entire UI inside a single `XComponent` surface; ArkTS forwards
 lifecycle, raw pointers, keys, the IME, and the file pickers, and nothing
@@ -121,11 +121,11 @@ unavailable. Completion, foreground resume, teardown, and the system expiry
 callback all stop the timer and cancel the grant immediately. Regular 100 ms
 ticks have already persisted each applied revision, so the deadline callback
 does no additional tool or file work. It leaves unfinished generation pending;
-returning to OpenPencil resumes it and shows an honest "background time ended"
+returning to OP Studio resumes it and shows an honest "background time ended"
 notice.
 
 Transient suspension delay needs no manifest permission or persistent
-notification. OpenPencil does not mislabel AI generation as a `DATA_TRANSFER`
+notification. OP Studio does not mislabel AI generation as a `DATA_TRANSFER`
 continuous task, and does not use `TASK_KEEPING`, which is limited to eligible
 2-in-1 computing-task scenarios.
 
@@ -227,7 +227,7 @@ an in-memory `Map`, and nothing in the auth path logs a credential.
 
 - **Background generation is time-bounded by HarmonyOS.** It continues under
   a transient grant for up to 3 minutes normally (1 minute on low battery),
-  then pauses safely until OpenPencil returns to the foreground. It is not a
+  then pauses safely until OP Studio returns to the foreground. It is not a
   promise of unlimited background execution.
 - **Sign-in is native, and splits by form factor.** Shell actions 2
   (OpenLoginWebView), 5 (OpenAccountCenter), and 6 (RequestLogin) are wired
@@ -256,7 +256,7 @@ an in-memory `Map`, and nothing in the auth path logs a credential.
     ability and the user reopens the app.
 - **Collaboration credentials are not stored.** `onCredentialLoad` returns
   null and `onCredentialStoreIfAbsent` returns false: HarmonyOS has no
-  OpenPencil credential store yet, and storing a device key in plaintext
+  OP Studio credential store yet, and storing a device key in plaintext
   would be worse than not having one.
 - **WebP export is hidden**, matching iOS: the pinned mobile Skia archive
   ships no WebP encoder.

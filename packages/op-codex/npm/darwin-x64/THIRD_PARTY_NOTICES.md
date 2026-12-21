@@ -5,7 +5,7 @@ This distribution includes the following third-party components.
 ## OpenPencil 0.9.0
 
 - Platform packages: `@zseven-w/codex-openpencil-<platform>` distribute the native headless `op-host-web-server` and its matching editor web bundle together
-- Source: https://github.com/ZSeven-W/openpencil
+- Source: https://github.com/ZSeven-W/op-studio
 - License: MIT
 
 The platform runtimes are built from the pinned OpenPencil 0.9.0 source. The OpenPencil notice currently distributed by these packages is reproduced below; all other applicable third-party license terms continue to apply.

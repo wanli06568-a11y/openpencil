@@ -20,7 +20,7 @@ validate_inputs() {
         printf 'error: release ref must be an exact version branch or tag\n' >&2
         return 2
     }
-    [[ "$canonical_remote" == https://github.com/ZSeven-W/openpencil.git ]] || {
+    [[ "$canonical_remote" == https://github.com/ZSeven-W/op-studio.git ]] || {
         printf 'error: release ref must use the canonical OpenPencil repository\n' >&2
         return 2
     }
@@ -96,7 +96,7 @@ self_test() {
     local fixture
 
     release_sha=$a
-    canonical_remote=https://github.com/ZSeven-W/openpencil.git
+    canonical_remote=https://github.com/ZSeven-W/op-studio.git
 
     release_ref=refs/heads/v1.2.3
     validate_inputs

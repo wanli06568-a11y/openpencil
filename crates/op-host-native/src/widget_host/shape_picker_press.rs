@@ -83,6 +83,9 @@ impl WidgetHostNative {
 
     fn finish_shape_picker_press(&mut self, action: ShapePickerPress) -> bool {
         match action {
+            ShapePickerPress::Create3d => {
+                self.dispatch_toolbar_action(op_editor_ui::widgets::ToolbarAction::Create3d);
+            }
             ShapePickerPress::SetTool(tool) => self.apply_set_tool(tool),
             ShapePickerPress::Close => {
                 if matches!(

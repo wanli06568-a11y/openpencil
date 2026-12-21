@@ -1,4 +1,4 @@
-# OpenPencil locator SoftHSM signer
+# OP Studio locator SoftHSM signer
 
 This package is the production OPLS Unix-socket adapter for the relay locator.
 It is a separate non-root container with no network namespace. Only this

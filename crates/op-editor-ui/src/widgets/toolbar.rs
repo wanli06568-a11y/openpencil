@@ -54,6 +54,7 @@ pub enum ToolbarItem {
 /// One-shot action a toolbar button can dispatch. Wired in P6.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToolbarAction {
+    Create3d,
     Undo,
     Redo,
     ToggleVariablesPanel,
@@ -111,6 +112,7 @@ impl Toolbar {
             ToolbarItem::Tool(Tool::Text, Icon::Type),
             ToolbarItem::Tool(Tool::Frame, Icon::Frame),
             ToolbarItem::Tool(Tool::Hand, Icon::Hand),
+            ToolbarItem::Action(ToolbarAction::Create3d, Icon::Package),
             ToolbarItem::Separator,
             ToolbarItem::Action(ToolbarAction::Undo, Icon::Undo),
             ToolbarItem::Action(ToolbarAction::Redo, Icon::Redo),
@@ -346,6 +348,9 @@ impl Widget for Toolbar {
     }
 
     fn paint(&self, cx: &mut PaintCx<'_>, rect: Rect) {
+        if rect.size.min_element() <= 0. {
+            return;
+        }
         // Floating column on top of the canvas — paint a translucent
         // popover-ish background so it reads as a panel against any
         // canvas content beneath.
@@ -524,8 +529,8 @@ mod tests {
         assert_eq!(tool_count, 4);
         assert_eq!(widget_tool_count, 0);
         assert_eq!(shape_slot_count, 1);
-        // Undo / Redo / Variables / Design / Comments.
-        assert_eq!(action_count, 5);
+        // 3D / Undo / Redo / Variables / Design / Comments.
+        assert_eq!(action_count, 6);
         assert_eq!(toolbar.active, Tool::Select);
     }
 
@@ -533,9 +538,9 @@ mod tests {
     fn intrinsic_height_accommodates_all_items() {
         let toolbar = Toolbar::default_set();
         let h = toolbar.intrinsic_height();
-        // 4 direct tools + shape slot + 5 action buttons = 10 button
-        // slots; total is at least 10 * BUTTON_SIZE plus padding + gaps.
-        let buttons = 10.0;
+        // 4 direct tools + shape slot + 6 action buttons = 11 button
+        // slots; total is at least 11 * BUTTON_SIZE plus padding + gaps.
+        let buttons = 11.0;
         assert!(
             h > buttons * BUTTON_SIZE,
             "toolbar shorter than its buttons"

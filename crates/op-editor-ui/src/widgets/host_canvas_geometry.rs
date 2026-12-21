@@ -263,7 +263,7 @@ pub fn pinned_chat(state: &EditorState, viewport_w: f32, viewport_h: f32) -> Opt
     }
     if ui.chat_composer_only() {
         let (cx0, cy0, cw, ch) = canvas_region(state, viewport_w, viewport_h);
-        if ui.composer_collapsed {
+        if state.composer_collapsed() {
             let size = 36.0;
             if cw < size + AICHAT_INSET_LEFT || ch < size + AICHAT_INSET_BOTTOM {
                 return Some(PinnedChat::Closed);
@@ -588,6 +588,9 @@ pub fn mobile_sheet_close_rect(sheet: Rect) -> Rect {
 /// comes from the widget's own layout pass (it depends on how many tool
 /// slots are live), which is why it is a parameter rather than derived.
 pub fn toolbar_rect(state: &EditorState, toolbar_h: f32) -> Rect {
+    if state.stage_active() {
+        return Rect::ZERO;
+    }
     let (canvas_left, canvas_top) = canvas_origin(state);
     Rect {
         origin: Point2D::new(canvas_left + TOOLBAR_INSET_X, canvas_top + TOOLBAR_INSET_Y),
@@ -627,7 +630,7 @@ pub fn toolbar_rect_for(state: &EditorState) -> Rect {
 /// narrow to float it — the hosts' paint guard and their event-time
 /// hit-test must agree, so both read this one answer.
 pub fn status_bar_rect(state: &EditorState, viewport_w: f32, viewport_h: f32) -> Option<Rect> {
-    if state.editor_ui.preview.mode && !canvas_preview_active(state) {
+    if state.stage_active() || (state.editor_ui.preview.mode && !canvas_preview_active(state)) {
         return None;
     }
     let (canvas_left, canvas_top, canvas_w, canvas_h) =

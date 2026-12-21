@@ -9,9 +9,9 @@ enum UpdateChecker {
     /// Connect); an empty value falls back to the releases page.
     private static let appStoreID = ""
     private static let releasesAPI =
-        URL(string: "https://api.github.com/repos/ZSeven-W/openpencil/releases/latest")!
+        URL(string: "https://api.github.com/repos/ZSeven-W/op-studio/releases/latest")!
     private static let releasesPage =
-        URL(string: "https://github.com/ZSeven-W/openpencil/releases/latest")!
+        URL(string: "https://github.com/ZSeven-W/op-studio/releases/latest")!
     private static let lastCheckKey = "update.lastCheck"
     private static let checkInterval: TimeInterval = 24 * 60 * 60
 
@@ -83,7 +83,7 @@ enum UpdateChecker {
             ),
             message: NSLocalizedString(
                 "update.availableBody",
-                value: "A newer version of OpenPencil is available.",
+                value: "A newer version of OP Studio is available.",
                 comment: "Update prompt body"
             ),
             preferredStyle: .alert

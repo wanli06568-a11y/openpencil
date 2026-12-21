@@ -81,6 +81,9 @@ pub fn editable_input_rects_with_interactions(
 
     let mut y = panel_rect.origin.y;
     y += TAB_HEIGHT;
+    if let Some(stage) = visible.stage {
+        return super::property_panel_3d::fields(x0, y, w, stage);
+    }
     y += HEADER_HEIGHT;
     if visible.create_component {
         // Variant-aware: the instance pair adds a second button row.
@@ -128,6 +131,9 @@ pub fn editable_input_rects_with_interactions(
     }
     y += 12.0;
     y += SECTION_GAP;
+    if visible.model3d {
+        y += super::property_panel_3d::SUMMARY_HEIGHT;
+    }
     if visible.flex_layout {
         crate::widgets::property_panel_flex::push_flex_input_rects(
             &mut rects,

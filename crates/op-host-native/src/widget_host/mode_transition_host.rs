@@ -33,14 +33,11 @@ impl WidgetHostNative {
     }
 
     pub fn can_space_pan(&self) -> bool {
-        match &self.preview {
-            Some(preview) => {
-                op_editor_ui::widgets::host_canvas_geometry::canvas_preview_active(
-                    &self.editor_state,
-                ) && !preview.text_input_focused()
-            }
-            None => !self.input_active(),
-        }
+        crate::preview::PreviewSession::space_pan_allowed(
+            self.preview.as_ref(),
+            &self.editor_state,
+            || self.input_active(),
+        )
     }
 
     /// Enter Preview (Play) mode: flip the editor flag + build a live

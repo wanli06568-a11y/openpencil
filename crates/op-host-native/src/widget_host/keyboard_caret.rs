@@ -68,6 +68,11 @@ impl WidgetHostNative {
         let Some(focus) = self.editor_state.ui.property_focus else {
             return false;
         };
+        if matches!(focus, op_editor_core::PropertyFocus::Stage(_))
+            && (focus.is_free_text() || focus.is_hex())
+        {
+            return true;
+        }
         // Hex colour fields aren't numerically steppable.
         if focus.is_hex() {
             return false;
@@ -91,7 +96,19 @@ impl WidgetHostNative {
         // Instance-write redirect (GAP #10) — see property_dispatch
         // for the choke-point note.
         let instance_scope = self.editor_state.begin_instance_write_for_anchor();
-        let _ = self.editor_state.commit_property_edit(focus, next);
+        if matches!(focus, op_editor_core::PropertyFocus::Stage(_)) {
+            if !op_editor_core::host_press_transitions::with_doc_history(
+                &mut self.editor_state,
+                |state| state.commit_property_edit(focus, next),
+            ) {
+                if let Some(scope) = instance_scope {
+                    self.editor_state.finish_instance_write(scope);
+                }
+                return true;
+            }
+        } else {
+            let _ = self.editor_state.commit_property_edit(focus, next);
+        }
         if let Some(scope) = instance_scope {
             self.editor_state.finish_instance_write(scope);
         }

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil Figma import — .fig file detection + clipboard-node parsing onto PenNode"
+description = "OP Studio Figma import — .fig file detection + clipboard-node parsing onto PenNode"
 
 [lib]
 name = "op_figma"

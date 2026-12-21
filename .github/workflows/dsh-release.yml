@@ -186,7 +186,7 @@ jobs:
         run: bash tools/check-wasm-bundle.sh
 
       - name: Build and gate the read-only viewer web bundle
-        run: bash crates/op-web-sdk/tools/build-wasm.sh
+        run: bash crates/op-studio-web-sdk/tools/build-wasm.sh
 
       - name: Test native design planning and MCP tools
         run: >-

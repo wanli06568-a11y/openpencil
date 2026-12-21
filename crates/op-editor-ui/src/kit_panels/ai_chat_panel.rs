@@ -44,7 +44,7 @@ impl AiChatKitPanel {
         if messages.is_empty() {
             messages.push(AiChatEntry {
                 role: ChatRole::Assistant,
-                markdown: "## OpenPencil AI\nDescribe a layout or ask to refine **tokens**, `auto-layout`, or export settings.".to_owned(),
+                markdown: "## OP Studio AI\nDescribe a layout or ask to refine **tokens**, `auto-layout`, or export settings.".to_owned(),
             });
         }
         let content_h = estimated_transcript_height(&messages);
@@ -52,7 +52,7 @@ impl AiChatKitPanel {
             ScrollAreaState::new(Point2D::new(340.0, content_h), Point2D::new(340.0, 260.0))
         });
         let prompt = cx.new_entity(|_| {
-            InputState::new("").with_placeholder("Ask OpenPencil AI to design or refine...")
+            InputState::new("").with_placeholder("Ask OP Studio AI to design or refine...")
         });
         let multiline_prompt = cx.new_entity(|_| {
             TextAreaState::new("")

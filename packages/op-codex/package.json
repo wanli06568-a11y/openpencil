@@ -1,7 +1,7 @@
 {
   "name": "@zseven-w/codex-openpencil",
   "version": "0.3.14",
-  "description": "OpenPencil design workflows, interactive Rust canvas, and local MCP bridge for Codex.",
+  "description": "OP Studio design workflows, interactive Rust canvas, and local MCP bridge for Codex.",
   "license": "MIT",
   "keywords": [
     "codex",
@@ -12,7 +12,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-codex"
   },
   "type": "module",

@@ -32,6 +32,15 @@ pub(crate) fn in_view_window(frame: &DeviceFrame, scroll_y: f32) -> InViewWindow
 }
 
 impl PreviewSession {
+    /// No repaint is necessary when there is no live preview.
+    pub fn sync_host_viewport(
+        session: Option<&mut Self>,
+        frame: Option<&DeviceFrame>,
+        scroll_y: f32,
+    ) -> bool {
+        session.is_some_and(|preview| preview.sync_in_view_viewport(frame, scroll_y))
+    }
+
     /// Feed the device frame's visible window into in-view motion triggers.
     /// `None` (no device frame) keeps the whole framed root as the
     /// viewport. Returns whether the window changed, so the host can

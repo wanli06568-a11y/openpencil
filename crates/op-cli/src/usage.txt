@@ -1,4 +1,4 @@
-op - OpenPencil CLI (drives the editor over the HTTP MCP transport)
+op - OP Studio CLI (drives the editor over the HTTP MCP transport)
 
 USAGE:
   op [--port N] tools                     list every MCP tool + input schema

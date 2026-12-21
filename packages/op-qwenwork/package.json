@@ -1,7 +1,7 @@
 {
   "name": "@zseven-w/qwenwork-openpencil",
   "version": "0.1.1",
-  "description": "OpenPencil design connector, interactive Rust canvas, and local MCP plugin package for QwenWork (千问办公).",
+  "description": "OP Studio design connector, interactive Rust canvas, and local MCP plugin package for QwenWork (千问办公).",
   "license": "MIT",
   "keywords": [
     "qwenwork",
@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-qwenwork"
   },
   "type": "module",

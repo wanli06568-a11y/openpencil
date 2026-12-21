@@ -8,7 +8,7 @@
 1. **方式一（推荐）：** 使用 git 克隆并自动拉取子模块：
 
     ```bash
-    git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+    git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
     ```
 
     > 如果已经克隆过但未拉取子模块，可以在仓库根目录执行：

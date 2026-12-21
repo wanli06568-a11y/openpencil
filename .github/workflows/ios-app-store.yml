@@ -136,7 +136,7 @@ jobs:
         env:
           OPENPENCIL_RELEASE_SHA: ${{ inputs.release_sha }}
           OPENPENCIL_RELEASE_REF: ${{ inputs.release_ref }}
-          OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/openpencil.git
+          OPENPENCIL_CANONICAL_REMOTE: https://github.com/ZSeven-W/op-studio.git
         run: |
           set -euo pipefail
           [[ "$(git rev-parse HEAD)" == "$OPENPENCIL_RELEASE_SHA" ]] || {

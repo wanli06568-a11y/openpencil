@@ -25,7 +25,7 @@ release_flattener_test=$repo_root/tools/flatten-release-artifacts.test.sh
 appimage_packager=$repo_root/scripts/package-appimage.sh
 macos_bundler=$repo_root/scripts/bundle-macos.sh
 wasm_builder=$repo_root/tools/check-wasm-bundle.sh
-sdk_wasm_builder=$repo_root/crates/op-web-sdk/tools/build-wasm.sh
+sdk_wasm_builder=$repo_root/crates/op-studio-web-sdk/tools/build-wasm.sh
 dockerfile=${OPENPENCIL_WEB_DOCKERFILE:-$repo_root/Dockerfile.web-rust}
 vscode_package=$repo_root/packages/op-vscode/package.json
 bun_lock=$repo_root/packages/bun.lock
@@ -462,7 +462,7 @@ scoop_update = package_steps.find { |step| step["name"] == "Update Scoop manifes
 raise "missing Scoop manifest generation" unless scoop_update
 scoop_source = scoop_update.fetch("run")
 unless scoop_source.scan(/^write_scoop_manifest \\$/).length == 2 &&
-    scoop_source.include?("scoop-bucket/bucket/openpencil.json") &&
+    scoop_source.include?("scoop-bucket/bucket/op-studio.json") &&
     scoop_source.include?("scoop-bucket/bucket/op.json") &&
     scoop_source.include?("openpencil-desktop.exe") && scoop_source.include?("op.exe")
   raise "Scoop desktop and CLI must both use the reviewed shared manifest generator"
@@ -589,7 +589,8 @@ require_count 2 'tools/pinned-release-tools.sh binaryen "$GITHUB_WORKSPACE"' "$w
 require_literal 'tools/pinned-release-tools.sh appimage' "$workflow"
 require_literal 'tools/pinned-release-tools.sh buildx "$buildx"' "$workflow"
 reject_literal 'docker/setup-buildx-action@' "$workflow"
-require_literal 'docker buildx create --name openpencil-release --driver docker-container' "$workflow"
+require_literal 'image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/op-studio-web"' "$workflow"
+require_literal 'docker buildx create --name op-studio-release --driver docker-container' "$workflow"
 require_literal '--driver-opt "image=$buildkit" --use' "$workflow"
 require_literal 'moby/buildkit:v0.32.2@sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8' "$workflow"
 require_literal 'snapshot_url=https://snapshot.ubuntu.com/ubuntu/20261209T000000Z/' "$workflow"

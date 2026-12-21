@@ -18,7 +18,7 @@
 set -euo pipefail
 
 OWNER="ZSeven-W"
-REPO="openpencil"
+REPO="op-studio"
 INSTALL_DIR="${INSTALL_DIR:-/usr/local/bin}"
 
 DEFAULT_OP_VERSION=""

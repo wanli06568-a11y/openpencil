@@ -1,0 +1,575 @@
+//! Full editor-only stage for the selected layer. Painting and picking use
+//! one perspective camera and the same screen-space handle segments.
+use super::{model3d, text_metrics, PaintCx};
+use crate::{Color, Point2D as P, Rect, TextLayout, Theme};
+use jian_widgets::scene3d::{Camera3d, Quat, Vec3};
+use op_editor_core::{
+    model3d::{AxisDrag, Model3d, StageTool},
+    EditorState, Locale,
+};
+use std::{f32::consts::TAU, sync::Arc};
+
+#[path = "stage_pat.rs"]
+mod pat;
+const TOOLS: [StageTool; 5] = [
+    StageTool::Move,
+    StageTool::Rotate,
+    StageTool::Scale,
+    StageTool::View,
+    StageTool::Pat,
+];
+const XYZ: [Vec3; 3] = [Vec3::X, Vec3::Y, Vec3::Z];
+const LABEL: [&str; 3] = ["X", "Y", "Z"];
+fn color(i: usize) -> Color {
+    let [r, g, b] = [[234, 68, 82], [26, 174, 105], [50, 127, 255]][i];
+    Color::rgb_u8(r, g, b)
+}
+fn centered(p: P, w: f32, h: f32) -> Rect {
+    Rect {
+        origin: p - P::new(w, h) * 0.5,
+        size: P::new(w, h),
+    }
+}
+fn dot(cx: &mut PaintCx<'_>, p: P, r: f32, c: Color) {
+    cx.backend
+        .fill_round_rect(centered(p, r * 2., r * 2.), r, c);
+}
+fn text(cx: &mut PaintCx<'_>, at: P, s: &str, c: Color) {
+    let w = text_metrics::measure_chrome(cx.backend, s, 12.);
+    let t = TextLayout::single_run(s, "system-ui", 12., c.to_jian(), P::ZERO);
+    cx.backend.draw_text(&t, at + P::new(-w * 0.5, 4.));
+}
+// Reserve a band for the manipulator palette. The exact same adjusted
+// viewport must be used by the camera, the gizmos, and the picking ray.
+fn scene_bounds(rect: Rect) -> Rect {
+    let inset = (rect.size.y * 0.075).min(56.);
+    Rect::xywh(
+        rect.origin.x,
+        rect.origin.y + inset,
+        rect.size.x,
+        rect.size.y - inset,
+    )
+}
+
+const LABELS: [(&str, &str, &str); 10] = [
+    ("stage.move", "Move", "移动"),
+    ("stage.rotate", "Rotate", "旋转"),
+    ("stage.scale", "Scale", "缩放"),
+    ("stage.orbit", "Orbit view", "环绕视角"),
+    ("stage.pat", "Pat surface", "手掌轻拍"),
+    ("stage.exit", "Exit stage", "退出舞台"),
+    ("stage.previous", "Previous part", "上一个部件"),
+    ("stage.next", "Next part", "下一个部件"),
+    ("stage.visible", "Show / hide part", "显示或隐藏部件"),
+    ("stage.lock", "Lock / unlock part", "锁定或解锁部件"),
+];
+pub(super) fn part_hint(c: op_editor_core::model3d::Control3d) -> Option<&'static str> {
+    use op_editor_core::model3d::Control3d::*;
+    Some(
+        LABELS[match c {
+            Previous => 6,
+            Next => 7,
+            Visibility => 8,
+            Lock => 9,
+            _ => return None,
+        }]
+        .0,
+    )
+}
+pub(super) fn hint_label(key: &str, locale: Locale) -> Option<&'static str> {
+    let (_, en, zh) = LABELS.iter().find(|s| s.0 == key)?;
+    Some(if matches!(locale, Locale::ZhCn | Locale::ZhTw) {
+        zh
+    } else {
+        en
+    })
+}
+fn bar(rect: Rect) -> [Rect; 6] {
+    let step = ((rect.size.x - 22.) / 6.).clamp(16., 40.);
+    let side = (step - 4.).min(34.);
+    let x = rect.origin.x + (rect.size.x - 6. * step - 8.) * 0.5;
+    std::array::from_fn(|i| {
+        centered(
+            P::new(
+                x + (i as f32 + 0.5) * step + if i == TOOLS.len() { 8. } else { 0. },
+                rect.origin.y + 34.,
+            ),
+            side,
+            side,
+        )
+    })
+}
+fn pill(buttons: &[Rect; 6]) -> Rect {
+    let a = buttons[0];
+    Rect {
+        origin: a.origin - P::splat(5.),
+        size: buttons[5].origin - a.origin + a.size + P::splat(10.),
+    }
+}
+pub(super) fn hint_at(rect: Rect, p: P) -> Option<(&'static str, Rect, Option<&'static str>)> {
+    let buttons = bar(rect);
+    let i = buttons.iter().position(|r| r.contains(p))?;
+    Some((LABELS[i].0, buttons[i], (i == TOOLS.len()).then_some("Esc")))
+}
+fn palette(
+    cx: &mut PaintCx<'_>,
+    rect: Rect,
+    theme: &Theme,
+    mode: StageTool,
+    hover: Option<&'static str>,
+) {
+    let buttons = bar(rect);
+    let outer = pill(&buttons);
+    let shade = Color {
+        r: 0.,
+        g: 0.,
+        b: 0.,
+        a: if theme.card.r > 0.5 { 0.06 } else { 0.19 },
+    };
+    cx.backend.fill_round_rect(
+        Rect {
+            origin: outer.origin + P::new(0., 2.),
+            ..outer
+        },
+        13.,
+        shade,
+    );
+    cx.backend.fill_round_rect(outer, 13., theme.popover);
+    cx.backend.stroke_round_rect(outer, 13., theme.border, 1.);
+    let mark = (buttons[4].origin.x + buttons[4].size.x + buttons[5].origin.x) * 0.5;
+    cx.backend.fill_rect(
+        Rect::xywh(mark, center_y(outer) - 10., 1., 20.),
+        theme.border,
+    );
+    // Distinct silhouettes for translate, rotate, scale, orbit, pat and leave.
+    let paths = [
+        "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
+        "M3 4v6h6M3 10a9 9 0 1 1 2.3 8.2",
+        "M3 13h8v8H3zM14 3h7v7M20 4l-9 9M4 10V4h6M14 20h6v-6",
+        "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4M18 15a2 2 0 1 0 0 4a2 2 0 0 0 0-4M8 4A9 9 0 0 1 21 14M16 20A9 9 0 0 1 3 10",
+        "M7 12V5.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v7V8a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-3-5a1.6 1.6 0 0 1 2.5-2L7 13Z",
+        "M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11M16 7l5 5-5 5",
+    ];
+    for (i, b) in buttons.iter().enumerate() {
+        let active = TOOLS.get(i) == Some(&mode);
+        let hovered = hover == Some(LABELS[i].0);
+        if active || hovered {
+            cx.backend.fill_round_rect(
+                *b,
+                8.,
+                if active {
+                    theme.primary
+                } else {
+                    theme.button_hover
+                },
+            );
+        }
+        let side = 20f32.min(b.size.x - 3.);
+        let color = if active {
+            theme.primary_foreground
+        } else if i == TOOLS.len() {
+            theme.muted_foreground
+        } else {
+            theme.foreground
+        };
+        cx.backend.stroke_svg_path(
+            paths[i],
+            b.origin + (b.size - P::splat(side)) * 0.5,
+            side,
+            color,
+            1.7,
+        );
+    }
+}
+fn center_y(r: Rect) -> f32 {
+    r.origin.y + r.size.y * 0.5
+}
+fn project(camera: &Camera3d, rect: Rect, v: Vec3) -> Option<P> {
+    let m = camera.view_projection(rect.size.x / rect.size.y)?;
+    let q = m.project_point3(v);
+    if !(0.0..=1.).contains(&q.z) || !q.is_finite() {
+        return None;
+    }
+    Some(rect.origin + P::new(1. + q.x, 1. - q.y) * rect.size * 0.5)
+}
+fn compass(c: &Camera3d, r: Rect) -> (P, [P; 3]) {
+    let origin = r.origin + P::new(r.size.x - 58., 99.);
+    let z = (c.eye - c.target).normalize();
+    let x = c.up.cross(z).normalize();
+    let y = z.cross(x);
+    (
+        origin,
+        XYZ.map(|v| origin + P::new(x.dot(v), -y.dot(v)) * 37.),
+    )
+}
+struct Handle {
+    axis: usize,
+    points: Vec<P>,
+    units: f32,
+}
+impl Handle {
+    fn closest(&self, p: P) -> Option<(f32, P)> {
+        self.points
+            .windows(2)
+            .filter_map(|s| {
+                let delta = s[1] - s[0];
+                let dir = delta.try_normalize()?;
+                let foot = s[0] + dir * (p - s[0]).dot(dir).clamp(0., delta.length());
+                let distance = (p - foot).length();
+                (distance <= 8.).then_some((distance, dir))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+    }
+}
+pub struct Stage {
+    spec: Model3d,
+    mode: StageTool,
+    pats: Vec<op_editor_core::model3d::StagePat>,
+    zh: bool,
+    hover: Option<&'static str>,
+}
+impl Stage {
+    pub fn new(state: &EditorState) -> Option<Self> {
+        let mut spec = state.stage_spec()?;
+        spec.zoom = (spec.zoom * 0.86 * state.editor_ui.stage.wheel_zoom.exp()).clamp(0.05, 4.);
+        Some(Self {
+            spec,
+            mode: state.editor_ui.stage.tool,
+            pats: pat::active(state),
+            hover: state.editor_ui.control_hint.map(|h| h.key),
+            zh: matches!(
+                state.editor_ui.effective_locale(),
+                Locale::ZhCn | Locale::ZhTw
+            ),
+        })
+    }
+    pub fn label(&self) -> &'static str {
+        if self.zh {
+            "3D 舞台"
+        } else {
+            "3D Stage"
+        }
+    }
+    fn handles(&self, c: &Camera3d, r: Rect) -> Vec<Handle> {
+        let part = &self.spec.parts[self.spec.active];
+        if matches!(self.mode, StageTool::View | StageTool::Pat)
+            || part.locked
+            || part.hidden
+            || self.spec.spin
+        {
+            return vec![];
+        }
+        let center = Vec3::from(part.at);
+        let Some(start) = c.project(r, center) else {
+            return vec![];
+        };
+        let [x, y, z] = part.rotate.map(f32::to_radians);
+        let rx = Quat::from_rotation_x(x);
+        let rxy = rx * Quat::from_rotation_y(y);
+        let local = rxy * Quat::from_rotation_z(z);
+        let radius = (r.size.min_element() * 0.09).clamp(38., 72.);
+        (0..3)
+            .filter_map(|axis| {
+                if self.mode == StageTool::Rotate {
+                    // XYZ Euler editing rotates about X, Rx Y and Rx Ry Z.
+                    let rot = [Quat::IDENTITY, rx, rxy][axis];
+                    let a = rot * XYZ[(axis + 1) % 3];
+                    let b = rot * XYZ[(axis + 2) % 3];
+                    let span = 2.
+                        * (c.fov_y * 0.5).tan()
+                        * (center - c.eye).dot((c.target - c.eye).normalize());
+                    let length = radius * span / r.size.y;
+                    let points = (0..=72)
+                        .map(|i| {
+                            let (s, k) = (TAU * i as f32 / 72.).sin_cos();
+                            project(c, r, center + (a * k + b * s) * length)
+                        })
+                        .collect::<Option<Vec<_>>>()?;
+                    Some(Handle {
+                        axis,
+                        points,
+                        units: 57.29578 / radius,
+                    })
+                } else {
+                    let basis = if self.mode == StageTool::Scale {
+                        local * XYZ[axis]
+                    } else {
+                        XYZ[axis]
+                    };
+                    let delta = project(c, r, center + basis)? - start;
+                    let dir = delta.try_normalize()?;
+                    let units = 1. / delta.length().max(0.24);
+                    let end = start + dir * (radius + 4.);
+                    Some(Handle {
+                        axis,
+                        points: vec![start + dir * 9., end],
+                        units,
+                    })
+                }
+            })
+            .collect()
+    }
+    fn grid(&self, cx: &mut PaintCx<'_>, r: Rect, c: &Camera3d, t: &Theme) {
+        let floor = self
+            .spec
+            .parts
+            .iter()
+            .filter(|p| !p.hidden)
+            .map(|p| p.at[1] - p.size[1] * 0.5)
+            .reduce(f32::min)
+            .unwrap_or(0.);
+        let step = 20. / self.spec.zoom;
+        for i in -14..=14 {
+            for axis in [0, 2] {
+                let base = Vec3::Y * floor + XYZ[2 - axis] * i as f32 * step;
+                let reach = XYZ[axis] * step * 14.;
+                let (Some(a), Some(b)) = (project(c, r, base - reach), project(c, r, base + reach))
+                else {
+                    continue;
+                };
+                let mut col = if i == 0 {
+                    color(axis)
+                } else {
+                    t.muted_foreground
+                };
+                col.a = if i == 0 {
+                    0.52
+                } else if i % 5 == 0 {
+                    0.26
+                } else {
+                    0.12
+                };
+                cx.backend.stroke_line(a, b, col, 1.);
+            }
+        }
+    }
+    pub fn paint(&self, cx: &mut PaintCx<'_>, r: Rect, t: &Theme) {
+        let time = if self.spec.spin {
+            crate::shader_clock::animated_time_seconds()
+        } else {
+            0.
+        };
+        let full = r;
+        let r = scene_bounds(full);
+        let mut scene = model3d::scene(&self.spec, r.size.x / r.size.y, time);
+        if !self.pats.is_empty() {
+            pat::animate(
+                &mut scene,
+                &self.spec,
+                &self.pats,
+                crate::shader_clock::animated_time_seconds(),
+            );
+        }
+        let c = scene.camera;
+        let background = if t.background.r > 0.5 {
+            Color::rgb_u8(240, 243, 249)
+        } else {
+            Color::rgb_u8(28, 32, 41)
+        };
+        cx.backend.fill_rect(full, background);
+        self.grid(cx, r, &c, t);
+        cx.backend.draw_scene_3d(r, Arc::new(scene));
+        let handles = self.handles(&c, r);
+        for handle in &handles {
+            let col = color(handle.axis);
+            for seg in handle.points.windows(2) {
+                cx.backend.stroke_line(seg[0], seg[1], col, 2.6);
+            }
+            if self.mode != StageTool::Rotate {
+                let end = handle.points[1];
+                let dir = (end - handle.points[0]).normalize();
+                if self.mode == StageTool::Scale {
+                    cx.backend.fill_round_rect(centered(end, 11., 11.), 2., col);
+                } else {
+                    for side in [-1., 1.] {
+                        let delta = dir.perp() * side * 5. - dir * 10.;
+                        cx.backend.stroke_line(end, end + delta, col, 3.);
+                    }
+                }
+                let label = end + dir * 16.;
+                dot(cx, label, 9., t.card);
+                text(cx, label, LABEL[handle.axis], col);
+            }
+        }
+        let part = &self.spec.parts[self.spec.active];
+        if !handles.is_empty() {
+            if let Some(center) = c.project(r, part.at.into()) {
+                dot(cx, center, 5., t.card);
+                dot(cx, center, 3., t.primary);
+            }
+        }
+        palette(cx, full, t, self.mode, self.hover);
+        let (origin, ends) = compass(&c, full);
+        for (i, &p) in ends.iter().enumerate() {
+            cx.backend.stroke_line(origin, p, color(i), 2.);
+            dot(cx, p, 10., color(i));
+            text(cx, p, LABEL[i], Color::rgb_u8(255, 255, 255));
+        }
+    }
+}
+
+pub fn press(state: &mut EditorState, r: Rect, p: P) -> bool {
+    let Some(stage) = Stage::new(state) else {
+        return false;
+    };
+    let buttons = bar(r);
+    if pill(&buttons).contains(p) {
+        if let Some(i) = buttons.iter().position(|b| b.contains(p)) {
+            if let Some(tool) = TOOLS.get(i) {
+                state.editor_ui.stage.pats.clear();
+                state.editor_ui.stage.tool = *tool;
+            } else {
+                state.close_stage();
+            }
+        }
+        return true;
+    }
+    let full = r;
+    let r = scene_bounds(full);
+    let time = crate::shader_clock::last_time_seconds();
+    let scene = model3d::scene(&stage.spec, r.size.x / r.size.y, time);
+    let c = scene.camera;
+    let root = state.selection.anchor.clone();
+    if !state.model_editable(&root) {
+        return true;
+    }
+    let (_, ends) = compass(&c, full);
+    if let Some(i) = ends.iter().position(|&q| (q - p).length() <= 11.) {
+        let Some(mut spec) = state.stage_spec() else {
+            return false;
+        };
+        spec.yaw = [90., 0., 0.][i];
+        spec.pitch = if i == 1 { 85. } else { 0. };
+        spec.spin = false;
+        op_editor_core::host_press_transitions::with_doc_history(state, |s| {
+            s.set_model_3d(&root, &spec)
+        });
+        return true;
+    }
+    if stage.mode == StageTool::Pat {
+        if let Some(hit) = scene.pick(r, p) {
+            pat::strike(state, &stage.spec, &scene.camera, r, hit, time);
+        } else {
+            state.begin_model_orbit(root, p.to_array(), None, time);
+        }
+        return true;
+    }
+    let part = &stage.spec.parts[stage.spec.active];
+    if let Some((_, dir, h)) = stage
+        .handles(&c, r)
+        .into_iter()
+        .filter_map(|h| h.closest(p).map(|(d, dir)| (d, dir, h)))
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+    {
+        let initial = match stage.mode {
+            StageTool::Move => part.at,
+            StageTool::Rotate => part.rotate,
+            StageTool::Scale => part.size,
+            StageTool::View | StageTool::Pat => unreachable!(),
+        }[h.axis];
+        state.begin_axis(
+            p.to_array(),
+            AxisDrag {
+                axis: h.axis,
+                tool: stage.mode,
+                direction: dir.to_array(),
+                initial,
+                part: part.id.clone(),
+                units_per_pixel: h.units,
+            },
+            time,
+        );
+    } else {
+        let hit = if stage.mode == StageTool::View {
+            None
+        } else {
+            scene.pick(r, p).map(|h| h.id as usize)
+        };
+        state.begin_model_orbit(root, p.to_array(), hit, time);
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn model3d_drag_stage_handles_and_undo_as_one_gesture() {
+        let mut state = EditorState::starter();
+        state.create_model_3d(Model3d::default(), (0., 0.)).unwrap();
+        let r = Rect::xywh(240., 40., 934., 840.);
+        for (i, tool) in TOOLS.into_iter().take(3).enumerate() {
+            let b = bar(r)[i];
+            assert!(press(&mut state, r, b.origin + b.size * 0.5));
+            let stage = Stage::new(&state).unwrap();
+            assert_eq!(stage.mode, tool);
+            let view = scene_bounds(r);
+            let c = model3d::scene(&stage.spec, view.size.x / view.size.y, 0.).camera;
+            let handles = stage.handles(&c, view);
+            assert_eq!(handles.len(), 3);
+            for h in &handles {
+                let start = h
+                    .points
+                    .windows(2)
+                    .map(|s| (s[0] + s[1]) * 0.5)
+                    .find(|&p| handles.iter().filter(|k| k.closest(p).is_some()).count() == 1)
+                    .unwrap();
+                let dir = h.closest(start).unwrap().1;
+                let past = state.history.past.len();
+                assert!(press(&mut state, r, start));
+                for i in 1..25 {
+                    let p = start + dir * (i as f32);
+                    assert!(state.move_model_orbit(p.x, p.y));
+                }
+                state.editor_ui.model_orbit = None;
+                let m = state.stage_spec().unwrap();
+                let p = &m.parts[0];
+                let field = match tool {
+                    StageTool::Move => p.at,
+                    StageTool::Scale => p.size,
+                    StageTool::Rotate => p.rotate,
+                    _ => unreachable!(),
+                };
+                assert!(field[h.axis] > if tool == StageTool::Scale { 140. } else { 0. });
+                assert_eq!(state.history.past.len(), past + 1);
+                assert!(state.undo());
+                assert_eq!(Stage::new(&state).unwrap().spec, stage.spec);
+            }
+        }
+        assert!(state.close_stage());
+        assert!(Stage::new(&state).is_none());
+    }
+}
+#[cfg(test)]
+mod palette_tests {
+    use super::*;
+    use crate::widgets::{control_tooltip, host_canvas_geometry};
+    #[test]
+    fn model3d_stage_palette_hits_and_shows_hints_at_desktop_and_narrow_widths() {
+        for w in [810., 1440.] {
+            let mut state = EditorState::starter();
+            state
+                .create_model_3d(Model3d::default(), (100., 100.))
+                .unwrap();
+            let viewport = P::new(w, 890.);
+            let rect = host_canvas_geometry::canvas_rect(&state, w, viewport.y);
+            let buttons = bar(rect);
+            assert!(rect.contains(pill(&buttons).origin));
+            for (i, b) in buttons.iter().enumerate() {
+                let point = b.origin + b.size * 0.5;
+                control_tooltip::update(&mut state, point, viewport, None, 0, 1000);
+                let hint = state.editor_ui.control_hint.unwrap();
+                assert_eq!(hint.key, LABELS[i].0);
+                assert_eq!(hint_label(hint.key, Locale::ZhCn), Some(LABELS[i].2));
+                assert!(control_tooltip::visible(&state.editor_ui, 1900));
+                assert!(press(&mut state, rect, point));
+                if i < TOOLS.len() {
+                    assert_eq!(state.editor_ui.stage.tool, TOOLS[i]);
+                } else {
+                    assert!(!state.stage_active());
+                }
+                assert!(state.editor_ui.model_orbit.is_none());
+            }
+        }
+    }
+}

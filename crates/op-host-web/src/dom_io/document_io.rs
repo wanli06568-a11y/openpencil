@@ -68,6 +68,23 @@ pub(crate) fn drain_pending_file_action<C: RepaintContext + 'static>(inner: &Inn
             b.host_mut().mark_editor_state_dirty();
             let _ = b.repaint();
         }
+        FileAction::ExportGlb => {
+            use op_editor_ui::glb_export;
+            let b = inner.borrow();
+            let state = b.host().editor_state();
+            match glb_export::selected(state) {
+                Ok(bytes) => {
+                    if let Err(e) = crate::web_clipboard::download_bytes(
+                        &glb_export::file_name(state),
+                        glb_export::MIME,
+                        &bytes,
+                    ) {
+                        web_sys::console::error_1(&e);
+                    }
+                }
+                Err(e) => console_error(&format!("[export-glb] {e}")),
+            }
+        }
         FileAction::ExportImageConfirm => export_image(inner),
         FileAction::ExportMotionConfirm => export_motion(inner),
         FileAction::ExportDeckPdfSelection => {

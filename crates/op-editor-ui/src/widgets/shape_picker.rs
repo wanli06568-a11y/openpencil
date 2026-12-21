@@ -1,14 +1,13 @@
-//! `ShapePicker` — dropdown panel listing the seven shape options
+//! `ShapePicker` — dropdown panel listing the shape options
 //! the Toolbar's shape slot exposes (mirrors
 //! `apps/web/src/components/editor/shape-tool-dropdown.tsx`).
 //!
 //! Anchored to the right of the Toolbar shape slot when
 //! `Document.ui.shape_picker.open == true`. Picking a row sets
 //! `ui.shape_tool` (drives the toolbar slot's icon), sets
-//! `doc.tool` (active tool), and closes the panel. Two of the
-//! seven rows are one-shot actions rather than tool changes:
+//! `doc.tool` (active tool), and closes the panel. Some rows run one-shot actions:
 //! `Icon` opens an icon picker (Step N+ follow-up) and
-//! `ImportImageOrSvg` opens a file dialog. Both are reported
+//! `ImportImageOrSvg` opens a file dialog. `Create3d` creates a solid. They are reported
 //! verbatim by the host so it can dispatch to the right place.
 
 use crate::theme::Theme;
@@ -28,7 +27,7 @@ const ROW_PAD_X: f32 = 12.0;
 const ICON_SIZE: f32 = 16.0;
 /// Rows every host shows; generator starter rows follow them only when
 /// this process can run generator programs (see [`generator_rows_shown`]).
-const BASE_ROW_COUNT: usize = 7;
+const BASE_ROW_COUNT: usize = 8;
 /// Top + bottom padding inside the panel, so the first / last rows don't sit
 /// flush against the rounded panel edge. Hit-testing accounts for it (see
 /// `hit_popup`), so paint + hit stay aligned.
@@ -45,6 +44,7 @@ pub enum ShapeChoice {
     /// Open the icon picker (host concern; this widget only
     /// reports the intent).
     OpenIconPicker,
+    Create3d,
     /// Open a file dialog to import an image / SVG.
     ImportImageOrSvg,
     /// Insert the built-in generator starter at this index of
@@ -146,6 +146,11 @@ impl ShapePicker {
                 icon: Icon::ImagePlus,
                 label: labels.import_image,
                 choice: ShapeChoice::ImportImageOrSvg,
+            },
+            PickerRow {
+                icon: Icon::Package,
+                label: translate(ui, "toolbar.create3d").to_owned(),
+                choice: ShapeChoice::Create3d,
             },
             PickerRow {
                 icon: Icon::PenTool,

@@ -94,7 +94,7 @@ fn desktop_bundled_fonts_and_jian_text_measure_vertical_stack() {
 
     let measure = JianTextMeasure::new();
     let single_run = [StyledRun {
-        text: "OpenPencil Pure-Rust WGPU",
+        text: "OP Studio Pure-Rust WGPU",
         font_family: Some("Inter"),
         font_size: 16.0,
         font_weight: 400,
@@ -113,7 +113,7 @@ fn desktop_bundled_fonts_and_jian_text_measure_vertical_stack() {
     assert_eq!(single.line_count, 1);
 
     let wrapped_run = [StyledRun {
-        text: "OpenPencil desktop typography shaping and multiline wrapping verification",
+        text: "OP Studio desktop typography shaping and multiline wrapping verification",
         font_family: Some("Inter"),
         font_size: 16.0,
         font_weight: 600,

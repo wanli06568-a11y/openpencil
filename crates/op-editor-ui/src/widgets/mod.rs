@@ -92,6 +92,7 @@ mod panel_controls;
 #[cfg(test)]
 mod prompt_center_shared_flow_tests;
 pub mod property_panel;
+pub mod property_panel_3d;
 pub mod property_panel_action;
 pub mod property_panel_code;
 pub mod property_panel_collab;
@@ -237,10 +238,14 @@ mod canvas_viewport_paint_pop_tests;
 mod canvas_viewport_text;
 pub use canvas_viewport_text::paint_text_node;
 pub(crate) mod canvas_viewport_widget;
+mod material3d;
+pub mod model3d;
 pub mod preview_device_switcher;
 pub mod preview_frame_area;
 pub mod scene_paint_options;
 pub mod screen_switcher_pills;
+pub mod stage3d;
+mod stage_layers;
 
 // Phase 6 — shell-core-side `theme()` / `t()` derivations over
 // `op_editor_core::EditorUiState` for widgets ported off `Document`.

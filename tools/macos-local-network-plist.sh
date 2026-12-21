@@ -5,7 +5,7 @@
 # hostname data. Both bundle implementations source this file so their final
 # Info.plist values cannot drift.
 
-OPENPENCIL_LOCAL_NETWORK_USAGE_DESCRIPTION='OpenPencil uses your local network to discover and connect to collaboration sessions you start or join.'
+OPENPENCIL_LOCAL_NETWORK_USAGE_DESCRIPTION='OP Studio uses your local network to discover and connect to collaboration sessions you start or join.'
 OPENPENCIL_BONJOUR_SERVICE='_openpencil-collab._tcp'
 
 openpencil_apply_macos_local_network_plist() (

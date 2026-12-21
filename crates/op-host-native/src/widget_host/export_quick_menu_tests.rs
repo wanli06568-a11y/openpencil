@@ -259,33 +259,27 @@ fn escape_closes_the_export_menu_one_layer_at_a_time() {
     assert_eq!(host.editor_state.editor_ui.export_quick_menu_hover, None);
 }
 
-/// The TopBar stays painted while a deck presents (it carries the exit
-/// control), so its buttons must keep working — including this one, which
-/// is how a presenter exports the deck they are showing.
-///
-/// Windows-gated for the same reason the other preview host tests are:
-/// entering preview solves layout through `jian_skia::SkiaMeasure`, which
-/// aborts the process under Windows CI's DirectWrite.
+/// Presentations are immersive. A press where the design toolbar used
+/// to be must never dispatch an invisible export action.
 #[cfg(not(target_os = "windows"))]
 #[test]
-fn presenting_leaves_the_export_button_reachable() {
+fn export_menu_is_available_only_after_leaving_the_presentation() {
     let mut host = deck_host();
+    let point = export_button_point(&host);
     assert!(host.enter_preview((VIEWPORT_W, VIEWPORT_H)));
     assert!(host.preview_slideshow_active());
+    host.apply_press(point.x, point.y, VIEWPORT_W, VIEWPORT_H);
+    assert!(!host.editor_state.editor_ui.export_quick_menu_open);
+    assert_eq!(host.editor_state.editor_ui.pending_file_action, None);
+    assert!(host.preview_slideshow_active());
+    assert!(host.apply_escape());
+    assert!(!host.preview_slideshow_active());
 
-    let point = export_button_point(&host);
-    assert!(host.apply_press(point.x, point.y, VIEWPORT_W, VIEWPORT_H));
-    assert!(host.editor_state.editor_ui.export_quick_menu_open);
-    assert!(
-        host.preview_slideshow_active(),
-        "opening the menu must not end the presentation"
-    );
-
+    open_menu(&mut host);
     let point = row_point(&host, ExportQuickRow::Pptx);
     assert!(host.apply_press(point.x, point.y, VIEWPORT_W, VIEWPORT_H));
     assert_eq!(
         host.editor_state.editor_ui.pending_file_action,
         Some(FileAction::ExportPptx)
     );
-    assert!(host.preview_slideshow_active());
 }

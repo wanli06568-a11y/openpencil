@@ -57,7 +57,8 @@ pub fn collab_gate_action(action: &PropertyPanelAction) -> op_editor_core::Colla
         | A::SelectImageSearchResult(_)
         | A::ApplyGeneratedImage
         | A::RelinkImage => G::Document(D::Unsupported(U::ExternalAssets)),
-        A::AddVideo
+        A::Model3d(_)
+        | A::AddVideo
         | A::RemoveVideo
         | A::ToggleVideoAutoplay
         | A::ToggleVideoLoop
@@ -87,6 +88,10 @@ pub fn collab_gate_action(action: &PropertyPanelAction) -> op_editor_core::Colla
         | A::ToggleExportFormatPicker
         | A::SetExportScale(_)
         | A::SetExportFormat(_)
+        | A::ExportGlb
+        | A::ToggleStageMaterial
+        | A::ToggleStageShapes
+        | A::OpenStage
         | A::ExportImageNow
         | A::ToggleEffectAddPicker
         | A::FocusEffectParam { .. }

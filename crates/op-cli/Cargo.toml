@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil `op` CLI — drives the editor via the HTTP MCP transport"
+description = "OP Studio `op` CLI — drives the editor via the HTTP MCP transport"
 
 # The binary is `op` (the command users type); the crate is `op-cli`.
 [[bin]]

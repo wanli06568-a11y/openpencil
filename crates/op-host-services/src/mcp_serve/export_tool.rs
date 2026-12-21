@@ -1,5 +1,5 @@
 //! MCP tool `export_nodes` — renders one or more nodes to base64-encoded
-//! image bytes (PNG / JPEG / WEBP) or PDF bytes, returning one entry per
+//! image bytes (PNG / JPEG / WEBP) or PDF / GLB bytes, returning one entry per
 //! requested node.
 //!
 //! Input: `{ "nodeIds": [String], "format": "png"|"jpeg"|"webp"|"pdf",
@@ -68,7 +68,7 @@ impl McpTool for ExportNodes {
             _ => {
                 return ToolOutcome::Err(
                     ToolErrorCode::MissingArgument,
-                    "format is required (png|jpeg|webp|pdf)".into(),
+                    "format is required (png|jpeg|webp|pdf|glb)".into(),
                 )
             }
         };
@@ -81,6 +81,18 @@ impl McpTool for ExportNodes {
 
         // --- render ---
         match format_str {
+            "glb" => {
+                let files:Vec<_>=node_ids.iter().map(|id|{
+                    let model=self.scene.active_page().and_then(|p|p.find(id)).and_then(|n|n.widget.as_ref()).filter(|w|w.kind=="model3d")
+                        .and_then(|w|w.value_str.as_deref()).ok_or_else(||"expected a native 3D layer".to_owned())
+                        .and_then(op_editor_core::model3d::Model3d::parse);
+                    match model.and_then(|m|op_editor_ui::glb_export::encode(&m)){
+                        Ok(bytes)=>serde_json::json!({"nodeId":id,"format":"glb","bytes_base64":base64::engine::general_purpose::STANDARD.encode(bytes)}),
+                        Err(e)=>serde_json::json!({"nodeId":id,"format":"glb","error":e})
+                    }
+                }).collect();
+                ToolOutcome::OkJson(serde_json::json!({"files":files}).to_string())
+            }
             "pdf" => render_pdf(&self.scene, &node_ids, scale),
             fmt => {
                 let raster_fmt = match fmt {
@@ -91,7 +103,7 @@ impl McpTool for ExportNodes {
                         return ToolOutcome::Err(
                             ToolErrorCode::InvalidArgument,
                             format!(
-                                "unknown format {other:?}: must be one of png, jpeg, webp, pdf"
+                                "unknown format {other:?}: must be one of png, jpeg, webp, pdf, glb"
                             ),
                         )
                     }

@@ -166,20 +166,20 @@ final class OpEngineHost: NSObject {
                 let documentURL = Bundle.main.url(forResource: docName, withExtension: "op"),
                 let bundledDocument = try? Data(contentsOf: documentURL)
             else {
-                NSLog("OpenPencil Player could not load bundled document %@.op", docName)
+                NSLog("OP Studio Player could not load bundled document %@.op", docName)
                 return
             }
             document = bundledDocument
         }
         guard let storageURL = AuthStorage.prepare() else {
-            NSLog("OpenPencil Player could not prepare its private storage")
+            NSLog("OP Studio Player could not prepare its private storage")
             return
         }
 
         let assetBase = Data((Bundle.main.resourceURL?.path ?? "").utf8)
         let storageRoot = Data(storageURL.path.utf8)
         guard !storageRoot.isEmpty else {
-            NSLog("OpenPencil Player resolved an empty private storage path")
+            NSLog("OP Studio Player resolved an empty private storage path")
             return
         }
         // Saves must land where the user can find them: NSDocumentDirectory
@@ -688,7 +688,7 @@ final class OpEngineHost: NSObject {
     func deferRuntimeError(_ message: String, source: String, kind: Int32) {
         DispatchQueue.main.async {
             let suffix = source.isEmpty ? "" : " [\(source)]"
-            NSLog("OpenPencil runtime diagnostic kind=%d: %@%@", kind, message, suffix)
+            NSLog("OP Studio runtime diagnostic kind=%d: %@%@", kind, message, suffix)
         }
     }
 

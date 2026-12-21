@@ -578,6 +578,8 @@ export function findOpenPencilBinary(): string | undefined {
     || pluginEnv('OPENPENCIL_DESKTOP')?.trim()
   const candidates = [
     ...(override === undefined || override.length === 0 ? [] : platformExecutableCandidates(expandUserHome(override))),
+    '/Applications/OP Studio.app/Contents/MacOS/openpencil-desktop',
+    join(homedir(), 'Applications', 'OP Studio.app', 'Contents', 'MacOS', 'openpencil-desktop'),
     '/Applications/OpenPencil.app/Contents/MacOS/openpencil-desktop',
     join(homedir(), 'Applications', 'OpenPencil.app', 'Contents', 'MacOS', 'openpencil-desktop'),
   ]

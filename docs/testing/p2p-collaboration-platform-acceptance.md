@@ -115,7 +115,7 @@ On macOS, an accepted package must also contain the canonical
 `NSLocalNetworkUsageDescription` and exactly one `NSBonjourServices` entry,
 `_openpencil-collab._tcp`. The checked-in plist and both macOS bundle scripts
 use one canonical helper and validate the final bundle plist. The release
-workflow checks the exact `OpenPencil.app/Contents/Info.plist` path that it
+workflow checks the exact `OP Studio.app/Contents/Info.plist` path that it
 submits before app notarization. Missing, wrong, empty, or extra values fail the
 package gate.
 

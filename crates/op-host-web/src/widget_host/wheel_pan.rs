@@ -250,6 +250,9 @@ impl WidgetHost {
         if !self.over_canvas(x, y, viewport_width, viewport_height) {
             return false;
         }
+        if self.editor_state.zoom_stage(canvas_delta_y) {
+            return true;
+        }
         // Cursor is in canvas-local coords — subtract the live
         // canvas-region offset (sidebar collapse aware).
         let (cx0, cy0, _cw, _ch) = self.canvas_region(viewport_width, viewport_height);

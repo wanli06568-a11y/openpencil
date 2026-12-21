@@ -54,7 +54,7 @@ fn queue_refine(host: &mut WidgetHostNative) {
     // to every keyword classifier ("做一份 5 页 … PPT").
     let prompt = op_editor_core::refine_prompt(
         op_editor_core::HomeFamily::Presentation,
-        "为 OpenPencil 做一份 5 页产品介绍 PPT，包含封面和结束页。",
+        "为 OP Studio 做一份 5 页产品介绍 PPT，包含封面和结束页。",
     );
     let chat = &mut host.editor_state_mut().chat;
     chat.set_input_text(prompt);

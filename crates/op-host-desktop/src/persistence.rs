@@ -421,6 +421,19 @@ pub fn run_action(
             host.mark_editor_state_dirty();
             ActionOutcome::Noop
         }
+        FileAction::ExportGlb => {
+            use op_host_services::export::{self, EditorExportScope};
+            let scope = EditorExportScope::Glb;
+            let name = export::default_export_file_name(host.editor_state(), &scope);
+            if let Some(path) = pick_export_path(host, "glTF Binary", &["glb"], &name) {
+                if let Err(e) =
+                    export::export_editor_state_to_path(host.editor_state(), &scope, &path)
+                {
+                    show_error_dialog(host, ErrorKind::Export, Some(&path), &e.to_string());
+                }
+            }
+            ActionOutcome::Noop
+        }
         FileAction::ExportImageConfirm => {
             use op_editor_core::editor_ui_state::ExportFormat as Fmt;
             let fmt = host.editor_state().editor_ui.export_format;

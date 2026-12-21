@@ -1,11 +1,11 @@
 {
   "name": "@zseven-w/codex-openpencil-darwin-x64",
   "version": "0.3.14",
-  "description": "Atomic OpenPencil editor runtime for codex-openpencil on macOS x64.",
+  "description": "Atomic OP Studio editor runtime for codex-openpencil on macOS x64.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-codex/npm/darwin-x64"
   },
   "os": [

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil headless host services — the GUI-free backend (serve-web daemon, MCP, AI chat/orchestration, pure-Rust wgpu/krilla export, persistence) shared by op-host-desktop + op-host-web-server; no winit/desktop windowing"
+description = "OP Studio headless host services — the GUI-free backend (serve-web daemon, MCP, AI chat/orchestration, pure-Rust wgpu/krilla export, persistence) shared by op-host-desktop + op-host-web-server; no winit/desktop windowing"
 
 [lib]
 name = "op_host_services"

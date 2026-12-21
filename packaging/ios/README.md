@@ -1,8 +1,8 @@
-# OpenPencil iOS Player
+# OP Studio iOS Player
 
 This directory is a source-only SwiftUI/UIKit shell for `op-engine-ffi`. XcodeGen creates the project; the Rust archive remains an external build input and is not copied into this directory.
 
-The full editor starts with a new untitled `.op` document instead of loading demo content. Pass `-doc ppt-demo` to load the bundled six-slide, 16:9 presentation deck, or `-doc sample` to load `Resources/sample.op` (a byte-for-byte copy of `crates/op-editor-core/assets/scene_templates/daily-sign-card.op`); more generally, `-doc <name>` selects any bundled `<name>.op` document. A viewer-only build still falls back to `Resources/ppt-demo.op` when no override is supplied. `OpPlayerView` owns its `CAMetalLayer`; the pointer passed to OpenPencil is borrowed and is valid until `op_suspend`/`op_destroy` returns. UIKit, CADisplayLink, all engine calls, and all callback reactions run on the main thread. A collaboration worker may enter only the redraw callback to restart a paused pump; that callback immediately dispatches its reaction to the main queue. Other callback payloads are copied synchronously, then their reactions are also dispatched asynchronously so callbacks never re-enter the ABI.
+The full editor starts with a new untitled `.op` document instead of loading demo content. Pass `-doc ppt-demo` to load the bundled six-slide, 16:9 presentation deck, or `-doc sample` to load `Resources/sample.op` (a byte-for-byte copy of `crates/op-editor-core/assets/scene_templates/daily-sign-card.op`); more generally, `-doc <name>` selects any bundled `<name>.op` document. A viewer-only build still falls back to `Resources/ppt-demo.op` when no override is supplied. `OpPlayerView` owns its `CAMetalLayer`; the pointer passed to OP Studio is borrowed and is valid until `op_suspend`/`op_destroy` returns. UIKit, CADisplayLink, all engine calls, and all callback reactions run on the main thread. A collaboration worker may enter only the redraw callback to restart a paused pump; that callback immediately dispatches its reaction to the main queue. Other callback payloads are copied synchronously, then their reactions are also dispatched asynchronously so callbacks never re-enter the ABI.
 
 User-started AI generation submits a uniquely identified iOS 26 continued-processing task while the app is still in the foreground. A short `beginBackgroundTask` handoff covers the gap until that task's handler starts; iOS 15–25 uses the same API as its time-limited fallback. In the background the host detaches Metal with `op_suspend` and advances only the render-free generation pump on the engine's main-thread owner. Returning to the foreground stops that pump before Metal reattaches. System expiration or user cancellation stops the current generation before releasing the allowance; force-quitting ends the process outright.
 
@@ -57,7 +57,7 @@ only the adopted complete signed matrix under `crates/op-auth-bridge/prebuilt/`:
 every target is SHA-pinned and Ed25519-signed, while the source-owned
 `AUTH-RELEASE-POLICY` pins the exact complete matrix and private build identity.
 The matrix's signed `VERSION` and `openpencil_revision` record its own release
-provenance; they do not have to equal the consuming OpenPencil version or
+provenance; they do not have to equal the consuming OP Studio version or
 commit. Never copy a local private archive into this source tree or into an
 Xcode resource phase.
 

@@ -33,6 +33,12 @@ use crate::Color;
 pub fn property_focus_initial(focus: PropertyFocus, panel: &PropertyPanel) -> String {
     use PropertyFocus as F;
     match focus {
+        F::Stage(field) => panel
+            .snapshot
+            .model3d
+            .as_ref()
+            .map(|m| field.seed(m))
+            .unwrap_or_default(),
         F::PageBackgroundHex => panel.page_background.clone().unwrap_or_default(),
         F::PositionX => panel.snapshot.x.to_string(),
         F::PositionY => panel.snapshot.y.to_string(),
@@ -313,6 +319,9 @@ pub fn commit_property_focus(state: &mut EditorState) -> bool {
     let before = state.snapshot_for_history();
     let instance_scope = state.begin_instance_write_for_anchor();
     match focus {
+        PropertyFocus::Stage(field) => {
+            state.edit_stage_field(field, &draft);
+        }
         PropertyFocus::PageBackgroundHex => {
             let authored = draft.trim();
             // A page with no authored background seeds an empty draft.

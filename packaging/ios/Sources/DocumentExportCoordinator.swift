@@ -45,7 +45,7 @@ final class DocumentExportCoordinator: NSObject {
         do {
             stagedFile = try makeStagedFileURL(filename: filename)
         } catch {
-            NSLog("OpenPencil could not prepare an export file: %@", error.localizedDescription)
+            NSLog("OP Studio could not prepare an export file: %@", error.localizedDescription)
             cancelPendingEngineRequest()
             cleanupStagingDirectory()
             presentExportError()
@@ -216,7 +216,7 @@ final class DocumentExportCoordinator: NSObject {
         } catch {
             if (error as NSError).code != NSFileNoSuchFileError {
                 NSLog(
-                    "OpenPencil could not remove export staging directory: %@",
+                    "OP Studio could not remove export staging directory: %@",
                     error.localizedDescription
                 )
             }
@@ -252,7 +252,7 @@ final class DocumentExportCoordinator: NSObject {
         let alert = UIAlertController(
             title: NSLocalizedString("Unable to Export File", comment: "Export failure title"),
             message: NSLocalizedString(
-                "OpenPencil could not create the requested export.",
+                "OP Studio could not create the requested export.",
                 comment: "Export failure message"
             ),
             preferredStyle: .alert

@@ -184,7 +184,7 @@ impl LayerPanel {
             drag_ghost: None,
             now_ms: 0,
             rename_input: state.ui.layer_rename.as_ref().map(|r| r.input.clone()),
-            selection: state.selection.clone(),
+            selection: super::stage_layers::selection(state),
             hovered_layer: state.editor_ui.hovered_layer_id.clone(),
             hovered_page: state.editor_ui.hovered_page_index,
             pages_scroll: LayerScrollSnapshot::new(

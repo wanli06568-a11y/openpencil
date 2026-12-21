@@ -1,11 +1,11 @@
 {
   "name": "@zseven-w/doubao-openpencil-linux-x64",
   "version": "0.1.1",
-  "description": "Atomic OpenPencil Rust editor runtime (linux-x64) for @zseven-w/doubao-openpencil.",
+  "description": "Atomic OP Studio Rust editor runtime (linux-x64) for @zseven-w/doubao-openpencil.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZSeven-W/openpencil.git",
+    "url": "git+https://github.com/ZSeven-W/op-studio.git",
     "directory": "packages/op-doubao/npm/linux-x64"
   },
   "publishConfig": {

@@ -122,6 +122,7 @@ pub struct CanvasViewport<'a> {
     pub(super) text_edit_input: TextInputState,
     /// Background fill outside any Frame.
     pub canvas_background: Color,
+    pub(super) stage: Option<super::stage3d::Stage>,
     /// Authored Figma page backgrounds replace the editor grid.
     pub(super) show_grid: bool,
     pub theme: Theme,
@@ -180,6 +181,11 @@ impl<'a> Widget for CanvasViewport<'a> {
         cx.backend.save();
         cx.backend.clip_rect(rect);
 
+        if let Some(stage) = &self.stage {
+            stage.paint(cx, rect, &self.theme);
+            cx.backend.restore();
+            return;
+        }
         // 1–3 during a pan: background, grid and nodes come from one
         // retained layer; the overlays below still paint live.
         let layer_drawn = self.paint_through_pan_layer(cx, rect);
@@ -607,7 +613,7 @@ impl<'a> Widget for CanvasViewport<'a> {
 
     fn access_node(&self) -> accesskit::Node {
         let mut node = accesskit::Node::new(accesskit::Role::Canvas);
-        node.set_label("Canvas");
+        node.set_label(self.stage.as_ref().map_or("Canvas", |s| s.label()));
         node
     }
 }

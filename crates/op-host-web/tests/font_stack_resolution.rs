@@ -7,9 +7,9 @@ fn wgpu_backend_measures_latin_and_cjk_text_with_pure_rust_jian_text() {
     use op_host_web::wgpu_backend::WgpuWebBackend;
 
     let mut backend = WgpuWebBackend::new_headless(1.0, 240, 120).expect("headless wgpu");
-    let latin_w = backend.measure_text("Hello OpenPencil", 16.0);
+    let latin_w = backend.measure_text("Hello OP Studio", 16.0);
     let cjk_w = backend.measure_text("你好世界", 16.0);
-    let bold_w = backend.measure_text_styled("OpenPencil", 16.0, 700, false);
+    let bold_w = backend.measure_text_styled("OP Studio", 16.0, 700, false);
     let ascent = backend.text_ascent(16.0, 400);
 
     assert!(

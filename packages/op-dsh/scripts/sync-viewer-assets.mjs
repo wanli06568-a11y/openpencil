@@ -78,8 +78,8 @@ async function locateCheckout(configured) {
   ].filter(Boolean).map(value => resolve(value))
   for (const candidate of [...new Set(candidates)]) {
     if (
-      await exists(join(candidate, 'packages', 'op-web-sdk', 'src', 'index.ts'))
-      && await exists(join(candidate, 'crates', 'op-web-sdk', 'pkg', 'op_web_sdk.js'))
+      await exists(join(candidate, 'packages', 'op-studio-web-sdk', 'src', 'index.ts'))
+      && await exists(join(candidate, 'crates', 'op-studio-web-sdk', 'pkg', 'op_web_sdk.js'))
     ) return realpath(candidate)
   }
   throw new Error(`OpenPencil checkout not found (pass --openpencil-root or OPENPENCIL_ROOT)`)
@@ -125,8 +125,8 @@ async function patchCheckoutSources(tempRoot) {
 async function stageFromCheckout(checkout, destination, configuredEsbuild) {
   const tempRoot = join(destination, '.sdk-build')
   await mkdir(tempRoot, { recursive: true })
-  await cp(join(checkout, 'packages', 'op-web-sdk', 'src'), join(tempRoot, 'src'), { recursive: true })
-  await cp(join(checkout, 'crates', 'op-web-sdk', 'pkg'), join(tempRoot, 'wasm'), { recursive: true })
+  await cp(join(checkout, 'packages', 'op-studio-web-sdk', 'src'), join(tempRoot, 'src'), { recursive: true })
+  await cp(join(checkout, 'crates', 'op-studio-web-sdk', 'pkg'), join(tempRoot, 'wasm'), { recursive: true })
   await patchCheckoutSources(tempRoot)
   const esbuild = await locateEsbuild(checkout, configuredEsbuild)
   await run(esbuild, [
@@ -141,7 +141,7 @@ async function stageFromCheckout(checkout, destination, configuredEsbuild) {
     `--outfile=${join(destination, 'sdk.js')}`,
     '--log-level=warning',
   ], projectRoot)
-  const wasmRoot = join(checkout, 'crates', 'op-web-sdk', 'pkg')
+  const wasmRoot = join(checkout, 'crates', 'op-studio-web-sdk', 'pkg')
   const rawWasm = join(wasmRoot, 'op_web_sdk_bg.wasm')
   const optimizedWasm = join(wasmRoot, 'op_web_sdk_bg.opt.wasm')
   let wasm = rawWasm
