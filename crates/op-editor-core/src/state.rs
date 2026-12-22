@@ -50,6 +50,17 @@ use crate::ui_draft::UiDraftState;
 use crate::viewport::Viewport;
 use jian_ops_schema::node::PenNode;
 
+/// One decoded pose, owned by this document and outside undo history.
+#[derive(Debug)]
+pub(crate) struct CommittedPose {
+    pub id: crate::NodeId,
+    pub page: usize,
+    pub generation: u64,
+    pub previous: u64,
+    pub revision: u64,
+    pub model: Box<crate::model3d::Model3d>,
+}
+
 /// The editor's runtime state — the canonical document plus the
 /// editor-only state layered on top of it.
 #[derive(Debug, Clone)]
@@ -65,6 +76,7 @@ pub struct EditorState {
     pub tool: Tool,
     /// Infinite-canvas pan / zoom.
     pub viewport: Viewport,
+    pub find: Option<crate::document_find::DocumentFind>,
     /// Undo / redo stacks.
     pub history: History,
     /// Monotonic local document-content revision. Selection, viewport,
@@ -85,6 +97,8 @@ pub struct EditorState {
     /// Instance-write scopes use the delta to identify newly pushed
     /// snapshots even when the 100-entry deque evicts from the front.
     pub(crate) history_push_count: u64,
+    pub(crate) committed_pose: Option<std::sync::Arc<CommittedPose>>,
+    pub(crate) page_facts: crate::page_facts::PageFactsCache,
     /// Cross-action clipboard buffer. Copy / cut fill it; paste
     /// drains it (clones, so repeated paste works). Not part of the
     /// `.op` file — transient editor state.
@@ -150,12 +164,15 @@ impl EditorState {
             selection: SelectionState::empty(),
             tool: Tool::default(),
             viewport: Viewport::IDENTITY,
+            find: None,
             history: History::new(),
             revision: 0,
             saved_revision: 0,
             revision_counter: 0,
             document_generation: 0,
             history_push_count: 0,
+            committed_pose: None,
+            page_facts: Default::default(),
             clipboard: Vec::new(),
             ui: UiDraftState::new(),
             editor_ui: EditorUiState::new(),
@@ -211,6 +228,8 @@ impl EditorState {
         self.saved_revision = 0;
         self.revision_counter = 0;
         self.document_generation = self.document_generation.saturating_add(1);
+        self.find = None;
+        self.editor_ui.image_panel.receipts = Default::default();
         self.history_push_count = 0;
         self.ui = UiDraftState::new();
         self.editor_ui.clear_document_derived();
@@ -240,6 +259,8 @@ impl EditorState {
         self.selection = SelectionState::empty();
         self.history_push_past(snap);
         self.document_generation = self.document_generation.saturating_add(1);
+        self.find = None;
+        self.editor_ui.image_panel.receipts = Default::default();
         self.ui = UiDraftState::new();
         self.editor_ui.clear_document_derived();
         self.codegen.reset_for_document_replacement();
@@ -276,6 +297,11 @@ impl EditorState {
             return false;
         }
         self.saved_revision = revision;
+        if self.committed_pose.as_ref().is_some_and(|p| {
+            p.generation != self.document_generation || p.revision != self.revision
+        }) {
+            self.committed_pose = None;
+        }
         self.editor_ui.document_dirty = self.is_dirty();
         true
     }

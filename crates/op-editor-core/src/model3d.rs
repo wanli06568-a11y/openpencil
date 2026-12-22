@@ -11,6 +11,10 @@ use jian_ops_schema::node::PenNode;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+#[path = "model_rig.rs"]
+mod rig;
+pub use rig::{Bone, Clip, Influence, Key, Palette, Rig, Skin, Track, VertexWeights};
+
 pub const PREFIX: &str = "op:3d ";
 pub const MAX_PARTS: usize = 256;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -25,8 +29,20 @@ pub enum StageTool {
 
 #[path = "stage_interaction.rs"]
 mod interaction;
-pub use interaction::{StagePat, StageState};
+pub use interaction::{BindingDraft, RigPreview, StagePat, StageState};
 
+fn coat_roughness() -> f32 {
+    0.15
+}
+fn sheen_roughness() -> f32 {
+    0.45
+}
+fn default_coat(v: &f32) -> bool {
+    *v == coat_roughness()
+}
+fn default_sheen(v: &f32) -> bool {
+    *v == sheen_roughness()
+}
 fn default_roughness() -> f32 {
     0.72
 }
@@ -97,6 +113,8 @@ pub struct Part {
     pub id: String,
     pub kind: Solid,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skin: Option<Skin>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<crate::model_surface::Surface>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub group: String,
@@ -120,6 +138,18 @@ pub struct Part {
     pub metallic: f32,
     #[serde(default = "default_roughness")]
     pub roughness: f32,
+    #[serde(default = "unit_default", skip_serializing_if = "opaque")]
+    pub specular: f32,
+    #[serde(default, skip_serializing_if = "solid")]
+    pub clearcoat: f32,
+    #[serde(default = "coat_roughness", skip_serializing_if = "default_coat")]
+    pub coat_roughness: f32,
+    #[serde(default, skip_serializing_if = "solid")]
+    pub sheen: f32,
+    #[serde(default = "sheen_roughness", skip_serializing_if = "default_sheen")]
+    pub sheen_roughness: f32,
+    #[serde(default, skip_serializing_if = "solid")]
+    pub anisotropy: f32,
     #[serde(default)]
     pub emission: f32,
     #[serde(default)]
@@ -136,6 +166,7 @@ impl Part {
         Self {
             id,
             kind,
+            skin: None,
             surface: None,
             group: String::new(),
             hidden: false,
@@ -148,6 +179,12 @@ impl Part {
             openwork: 0.,
             metallic: 0.,
             roughness: default_roughness(),
+            specular: 1.0,
+            clearcoat: 0.0,
+            coat_roughness: 0.15,
+            sheen: 0.0,
+            sheen_roughness: 0.45,
+            anisotropy: 0.0,
             emission: 0.,
             finish: Finish::Plain,
             tile_size: default_repeat(),
@@ -181,12 +218,23 @@ pub struct Model3d {
     pub light: f32,
     pub zoom: f32,
     pub spin: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rig: Option<Rig>,
     pub shadows: bool,
     #[serde(skip_serializing_if = "off")]
     pub softbox: bool,
     pub fov: f32,
     pub fill_light: f32,
 }
+// The serialized value, never a node id, identifies the decoded mesh.
+// A committed pose can seed this same single-entry cache without reparsing.
+thread_local! {
+    static LAST_MODEL: std::cell::RefCell<Option<(String, Model3d)>> = const { std::cell::RefCell::new(None) };
+    /// Names the content of [`LAST_MODEL`]; never repeats, on any thread.
+    static LAST_STAMP: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+static NEXT_STAMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
 impl Default for Model3d {
     fn default() -> Self {
         Self {
@@ -198,6 +246,7 @@ impl Default for Model3d {
             light: -46.,
             zoom: 1.,
             spin: false,
+            rig: None,
             shadows: false,
             softbox: false,
             fov: 36.,
@@ -251,9 +300,15 @@ impl Model3d {
         if !(6.0..=100.).contains(&self.fov) || !(0.0..=1.).contains(&self.fill_light) {
             return Err("expected FOV 6..100 degrees and fill light 0..1".into());
         }
+        if let Some(rig) = &self.rig {
+            rig.validate()?;
+        }
         let mut names = HashSet::new();
         let mut triangles = 0;
         for p in &self.parts {
+            if let Some(skin) = &p.skin {
+                skin.validate(self.rig.as_ref().ok_or("binding requires a skeleton")?)?;
+            }
             if let Some(surface) = &p.surface {
                 triangles += surface.mesh.indices().len() / 3;
             }
@@ -273,6 +328,19 @@ impl Model3d {
                 || !(0.0..=180.).contains(&p.smooth)
             {
                 return Err("expected bump 0..4, tile_size 0.1..1000, smooth 0..180".into());
+            }
+            if [
+                p.specular,
+                p.clearcoat,
+                p.coat_roughness,
+                p.sheen,
+                p.sheen_roughness,
+                p.anisotropy,
+            ]
+            .into_iter()
+            .any(|v| !(0.0..=1.).contains(&v))
+            {
+                return Err(format!("{}: specular, clearcoat, coat_roughness, sheen, sheen_roughness and anisotropy must be in 0..1",p.id));
             }
             if [p.metallic, p.roughness, p.emission, p.opacity, p.openwork]
                 .into_iter()
@@ -294,8 +362,7 @@ impl Model3d {
         }
         // The inspector, stage, layers and pointer handlers all sample the same
         // scene. Reuse its decoded model but never key this by an ambiguous id.
-        thread_local! {static LAST:std::cell::RefCell<Option<(String,Model3d)>>=const{std::cell::RefCell::new(None)};}
-        if let Some(model) = LAST.with(|c| {
+        if let Some(model) = LAST_MODEL.with(|c| {
             c.borrow()
                 .as_ref()
                 .filter(|(key, _)| key == raw)
@@ -305,9 +372,14 @@ impl Model3d {
         }
         let spec: Self = serde_json::from_str(raw).map_err(|e| e.to_string())?;
         spec.validate()?;
-        LAST.with(|c| *c.borrow_mut() = Some((raw.into(), spec.clone())));
+        spec.remember(raw);
         Ok(spec)
     }
+    fn remember(&self, raw: &str) {
+        LAST_MODEL.with(|c| *c.borrow_mut() = Some((raw.into(), self.clone())));
+        LAST_STAMP.set(NEXT_STAMP.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
+    }
+
     pub fn read(node: &PenNode) -> Option<Self> {
         let PenNode::Rectangle(n) = node else {
             return None;
@@ -316,11 +388,23 @@ impl Model3d {
     }
     pub fn encode(&self) -> Result<String, String> {
         self.validate()?;
-        let raw = serde_json::to_string(self).map_err(|e| e.to_string())?;
-        if raw.len() > 24 * 1024 * 1024 {
+        const MAX_BYTES: usize = 24 * 1024 * 1024;
+        let surfaces: usize = self
+            .parts
+            .iter()
+            .filter_map(|p| p.surface.as_ref())
+            .map(|s| s.encoded_len())
+            .sum();
+        if surfaces > MAX_BYTES {
             return Err("3D scene exceeds 24 MiB".into());
         }
-        Ok(format!("{PREFIX}{raw}"))
+        let mut bytes = Vec::with_capacity(surfaces + self.parts.len() * 512 + PREFIX.len());
+        bytes.extend_from_slice(PREFIX.as_bytes());
+        serde_json::to_writer(&mut bytes, self).map_err(|e| e.to_string())?;
+        if bytes.len() - PREFIX.len() > MAX_BYTES {
+            return Err("3D scene exceeds 24 MiB".into());
+        }
+        String::from_utf8(bytes).map_err(|e| e.to_string())
     }
     fn free_name(&self, kind: Solid) -> String {
         (1..)
@@ -350,12 +434,10 @@ impl Model3d {
                 part.surface = Some(crate::model_surface::Surface::prototype(relief));
                 part.smooth = if relief { 72. } else { 52. };
                 let preset = if relief { Finish::Stone } else { Finish::Gold };
-                part.finish = preset;
-                [part.metallic, part.roughness, part.bump, part.tile_size] = preset.preset();
+                part.apply_finish(preset);
             }
             FinishType(f) => {
-                part.finish = f;
-                [part.metallic, part.roughness, part.bump, part.tile_size] = f.preset();
+                part.apply_finish(f);
             }
             Kind(k) => {
                 part.kind = k;
@@ -477,16 +559,32 @@ impl EditorState {
         if !self.is_editable(id) {
             return false;
         }
+        let stored = walkers::find_node(self.active_children(), id);
+        if stored
+            .and_then(|node| self.with_model(node, |_| ()))
+            .is_none()
+        {
+            return false;
+        }
         let Ok(encoded) = spec.encode() else {
             return false;
         };
         let Some(node) = walkers::find_node_mut(self.active_children_mut(), id) else {
             return false;
         };
-        if Model3d::read(node).is_none() || node.base().explain.as_deref() == Some(&encoded) {
+        if node.base().explain.as_deref() == Some(&encoded) {
             return false;
         }
         node.base_mut().explain = Some(encoded);
+        // A separate edit must not be overwritten by an older pointer draft.
+        if self
+            .editor_ui
+            .model_orbit
+            .as_ref()
+            .is_some_and(|drag| drag.targets(id))
+        {
+            self.editor_ui.model_orbit = None;
+        }
         true
     }
     pub fn change_selected_model_3d(&mut self, control: Control3d) -> bool {
@@ -533,26 +631,10 @@ impl EditorState {
     }
 }
 
-/// Ephemeral pointer capture. A camera gesture receives a single history
-/// entry on its first real change, even if it crosses the panel boundary.
-#[derive(Clone, Debug)]
-pub struct OrbitDrag {
-    id: NodeId,
-    start: [f32; 2],
-    angles: [f32; 2],
-    changed: bool,
-    axis: Option<AxisDrag>,
-}
+#[path = "model3d_orbit.rs"]
+mod orbit;
+pub use orbit::{AxisDrag, OrbitDrag};
 
-#[derive(Clone, Debug)]
-pub struct AxisDrag {
-    pub axis: usize,
-    pub tool: StageTool,
-    pub direction: [f32; 2],
-    pub initial: f32,
-    pub part: String,
-    pub units_per_pixel: f32,
-}
 impl EditorState {
     pub fn composer_collapsed(&self) -> bool {
         if self.stage_active() {
@@ -562,9 +644,41 @@ impl EditorState {
         }
     }
     pub fn stage_active(&self) -> bool {
-        self.stage_spec().is_some()
+        self.stage_pose().is_some() || self.stage_model(|_| ()).is_some()
     }
     pub fn stage_spec(&self) -> Option<Model3d> {
+        self.stage_pose()
+            .cloned()
+            .or_else(|| self.stage_model(Model3d::clone))
+    }
+
+    /// Read the stage's stored model. A sculpted scene is tens of megabytes of
+    /// text and several widgets ask on every frame, so once that text has been
+    /// matched against the decoded model it is not compared again until the
+    /// document or the decoded model changes.
+    fn stage_model<T>(&self, read: impl FnOnce(&Model3d) -> T) -> Option<T> {
+        self.with_model(self.stage_node()?, read)
+    }
+
+    /// [`Model3d::read`] for a node of this document, sharing the check above.
+    pub fn read_model_3d(&self, node: &PenNode) -> Option<Model3d> {
+        self.with_model(node, Model3d::clone)
+    }
+
+    fn with_model<T>(&self, node: &PenNode, read: impl FnOnce(&Model3d) -> T) -> Option<T> {
+        let PenNode::Rectangle(n) = node else {
+            return None;
+        };
+        let raw = n.base.explain.as_deref()?.strip_prefix(PREFIX)?;
+        let text = (raw.as_ptr() as usize, raw.len());
+        if self.stage_model_checked() != Some((text, LAST_STAMP.get())) {
+            Model3d::parse(raw).ok()?;
+            self.set_stage_model_checked((text, LAST_STAMP.get()));
+        }
+        LAST_MODEL.with(|c| c.borrow().as_ref().map(|(_, model)| read(model)))
+    }
+
+    fn stage_node(&self) -> Option<&PenNode> {
         if self.selection_count() != 1
             || self.selection.anchor == self.editor_ui.stage.layout_for
             || self.tool != crate::Tool::Select
@@ -577,7 +691,7 @@ impl EditorState {
         if node.base().visible == Some(false) {
             return None;
         }
-        Model3d::read(node)
+        Some(node)
     }
     pub fn stage_shortcut(&mut self, control: Control3d) -> Option<bool> {
         self.stage_spec()?;
@@ -600,130 +714,8 @@ impl EditorState {
         if self.stage_spec().is_none() {
             return false;
         }
+        self.finish_model_orbit();
         self.editor_ui.stage.layout_for = self.selection.anchor.clone();
-        self.editor_ui.model_orbit = None;
-        true
-    }
-    pub fn begin_axis(&mut self, point: [f32; 2], axis: AxisDrag, time: f32) -> bool {
-        if axis.axis > 2
-            || !self.begin_model_orbit(self.selection.anchor.clone(), point, None, time)
-        {
-            return false;
-        }
-        self.editor_ui.model_orbit.as_mut().unwrap().axis = Some(axis);
-        true
-    }
-    pub fn begin_model_orbit(
-        &mut self,
-        id: NodeId,
-        point: [f32; 2],
-        part: Option<usize>,
-        time: f32,
-    ) -> bool {
-        if !self.model_editable(&id) {
-            return false;
-        }
-        let Some(mut spec) =
-            walkers::find_node(self.active_children(), &id).and_then(Model3d::read)
-        else {
-            return false;
-        };
-        self.set_single_selection(id.clone());
-        let mut changed = false;
-        if let Some(index) = part.filter(|i| *i < spec.parts.len() && *i != spec.active) {
-            self.commit_history();
-            spec.active = index;
-            changed = self.set_model_3d(&id, &spec);
-        }
-        self.editor_ui.model_orbit = Some(OrbitDrag {
-            id,
-            start: point,
-            angles: [
-                spec.yaw + if spec.spin { time * 30. } else { 0. },
-                spec.pitch,
-            ],
-            changed,
-            axis: None,
-        });
-        true
-    }
-
-    pub fn model_editable(&self, id: &NodeId) -> bool {
-        use crate::collab_gate::{
-            CollabDocumentMutation, CollabEditSource, CollabGateAction, CollabGatePolicy,
-            CollabUnsupportedFeature,
-        };
-        self.is_editable(id)
-            && CollabGatePolicy::from(&self.editor_ui.collab)
-                .check(
-                    CollabGateAction::Document(CollabDocumentMutation::Unsupported(
-                        CollabUnsupportedFeature::UnsupportedNodeProperty,
-                    )),
-                    CollabEditSource::User,
-                )
-                .is_ok()
-    }
-    pub fn move_model_orbit(&mut self, x: f32, y: f32) -> bool {
-        let Some(mut drag) = self.editor_ui.model_orbit.take() else {
-            return false;
-        };
-        if self.selection.anchor != drag.id
-            || !self.model_editable(&drag.id)
-            || !x.is_finite()
-            || !y.is_finite()
-        {
-            return false;
-        }
-        let Some(mut spec) = self.selected_node().and_then(Model3d::read) else {
-            return false;
-        };
-        let dx = x - drag.start[0];
-        let dy = y - drag.start[1];
-        if let Some(axis) = &drag.axis {
-            let p = &mut spec.parts[spec.active];
-            if p.locked || p.hidden || p.id != axis.part {
-                return false;
-            }
-            let amount = (dx * axis.direction[0] + dy * axis.direction[1]) * axis.units_per_pixel;
-            let value = axis.initial + amount;
-            let i = axis.axis;
-            let (dest, next) = match axis.tool {
-                StageTool::Move => (&mut p.at[i], value.clamp(-1000., 1000.)),
-                StageTool::Scale => (&mut p.size[i], value.clamp(1., 1000.)),
-                StageTool::Rotate => (&mut p.rotate[i], value.rem_euclid(360.)),
-                StageTool::View | StageTool::Pat => return false,
-            };
-            if (drag.changed || dx.hypot(dy) > 2.) && (*dest - next).abs() > 0.0001 {
-                *dest = next;
-                if spec.spin {
-                    spec.yaw = drag.angles[0].rem_euclid(360.);
-                    spec.spin = false;
-                }
-                if !drag.changed {
-                    self.commit_history();
-                    drag.changed = true;
-                } else {
-                    self.mark_document_changed();
-                }
-                self.set_model_3d(&drag.id, &spec);
-            }
-        } else if drag.changed || dx.hypot(dy) > 2. {
-            let yaw = (drag.angles[0] - dx * 0.6).rem_euclid(360.);
-            let pitch = (drag.angles[1] + dy * 0.5).clamp(-85., 85.);
-            if yaw != spec.yaw || pitch != spec.pitch || spec.spin {
-                spec.yaw = yaw;
-                spec.pitch = pitch;
-                spec.spin = false;
-                if !drag.changed {
-                    self.commit_history();
-                    drag.changed = true;
-                } else {
-                    self.mark_document_changed();
-                }
-                self.set_model_3d(&drag.id, &spec);
-            }
-        }
-        self.editor_ui.model_orbit = Some(drag);
         true
     }
 }
@@ -732,66 +724,5 @@ impl EditorState {
 mod fields;
 pub use fields::Field3d;
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn create_roundtrip_and_orbit_record_one_change_each() {
-        let mut state = EditorState::starter();
-        let node = state
-            .create_model_3d(Model3d::default(), (500., 400.))
-            .unwrap();
-        assert_eq!(state.selection.anchor, node);
-        assert_eq!(state.history.past.len(), 1);
-        assert!(state.begin_model_orbit(node.clone(), [10., 30.], None, 0.));
-        for i in 1..31 {
-            assert!(state.move_model_orbit(10. + i as f32, 44.));
-        }
-        state.editor_ui.model_orbit = None;
-        let scene = Model3d::read(state.selected_node().unwrap()).unwrap();
-        assert_eq!(scene.yaw, 14.);
-        assert_eq!(scene.pitch, 29.);
-        assert_eq!(state.history.past.len(), 2);
-        let raw = serde_json::to_string(&state.doc).unwrap();
-        let reloaded = EditorState::from_document(jian_ops_schema::load_str(&raw).unwrap().value);
-        assert_eq!(
-            Model3d::read(walkers::find_node(reloaded.active_children(), &node).unwrap()),
-            Some(scene.clone())
-        );
-        assert!(state.undo());
-        assert_eq!(
-            Model3d::read(state.selected_node().unwrap()),
-            Some(Model3d::default())
-        );
-        assert!(state.redo());
-        assert_eq!(Model3d::read(state.selected_node().unwrap()), Some(scene));
-    }
-    #[test]
-    fn edits_validate_and_protect_locked_nodes() {
-        let mut s = EditorState::starter();
-        let id = s.create_model_3d(Model3d::default(), (0., 0.)).unwrap();
-        for c in [
-            Control3d::Add,
-            Control3d::Kind(Solid::Cone),
-            Control3d::Move(0, 1),
-            Control3d::Duplicate,
-            Control3d::Remove,
-        ] {
-            assert!(s.change_selected_model_3d(c));
-        }
-        let mut m = Model3d::read(s.selected_node().unwrap()).unwrap();
-        assert_eq!(m.parts.len(), 2);
-        assert_eq!(m.parts[1].at[0], 74.);
-        let raw = m.encode().unwrap();
-        m.parts[1].id = m.parts[0].id.clone();
-        assert!(!s.set_model_3d(&id, &m));
-        walkers::find_node_mut(s.active_children_mut(), &id)
-            .unwrap()
-            .base_mut()
-            .locked = Some(true);
-        assert!(!s.change_selected_model_3d(Control3d::Spin));
-        assert_eq!(
-            s.selected_node().unwrap().base().explain.as_deref(),
-            Some(raw.as_str())
-        );
-    }
-}
+#[path = "model3d_tests.rs"]
+mod tests;

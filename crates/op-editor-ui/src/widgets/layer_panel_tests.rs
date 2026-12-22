@@ -57,8 +57,10 @@ fn owned_build_rebuilds_on_document_mutation() {
     let mut state = EditorState::sample();
     let _ = LayerPanel::from_editor_owned(&state, owner);
     let before = super::layer_panel_cache::layer_row_build_count();
-    // Bumping the document revision is THE content-change signal the key
-    // rides — it must invalidate the cached rows.
+    // A renamed layer changes its row, so the published revision must
+    // invalidate the cached rows.
+    op_editor_core::PenNodeExt::base_mut(&mut state.active_children_mut()[0]).name =
+        Some("Renamed".into());
     state.mark_document_changed();
     let _ = LayerPanel::from_editor_owned(&state, owner);
     let after = super::layer_panel_cache::layer_row_build_count();
@@ -759,4 +761,28 @@ fn pages_hit_test_uses_page_row_height() {
     .expect("point lands on a page row");
     assert_eq!(index, 41, "hit-test must map to the 32px-row index");
     assert!((row_top - (rows_top + PAGE_ROW_HEIGHT * 2.0)).abs() < 0.01);
+}
+
+#[test]
+fn translation_reuses_rows_but_does_not_bridge_an_intervening_edit() {
+    let mut state = four_rects();
+    state.set_single_selection(NodeId::new("n1"));
+    let owner = LayerPanel::next_layer_panel_owner();
+    let _ = LayerPanel::from_editor_owned(&state, owner);
+    let before = super::layer_panel_cache::layer_row_build_count();
+    for edited in [false, true] {
+        if edited {
+            op_editor_core::PenNodeExt::base_mut(&mut state.active_children_mut()[0]).name =
+                Some("Renamed".into());
+            state.mark_document_changed();
+        }
+        let prev = state.document_revision();
+        assert!(state.translate_selected(1., 0.));
+        LayerPanel::note_translation(owner, prev, state.document_revision());
+        let _ = LayerPanel::from_editor_owned(&state, owner);
+        assert_eq!(
+            super::layer_panel_cache::layer_row_build_count(),
+            before + u64::from(edited)
+        );
+    }
 }

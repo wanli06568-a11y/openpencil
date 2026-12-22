@@ -9,7 +9,7 @@
 1. Click the cube on the toolbar. Select the new 3D layer and choose **Enter Stage**.
 2. Add a box, sphere, cylinder, cone, torus or capsule. Select a part in Layers. Use the move, rotate and scale tools with the X, Y and Z handles. Drag the background to orbit.
 3. Adjust the material and light. Hide a part to inspect the structure behind it, or lock a finished part to prevent accidental changes.
-4. Save the editable source as an `.op` document. **Export GLB** exports visible geometry and materials as a static glTF 2.0 model. The stage camera, selection and axis handles stay in the editor.
+4. Save the editable source as an `.op` document. **Export GLB** exports visible geometry and materials as glTF 2.0, including skins and clips on [rigged stages](./NATIVE_3D.md#native-skeletal-animation). The stage camera, selection and axis handles stay in the editor.
 
 ### A prompt for GPT or another coding agent
 
@@ -22,7 +22,19 @@ Give the agent a copy of your document and the example below. Attach front, side
 1. 点击工具栏的立方体，选中新建的 3D 图层，选择「进入舞台」。
 2. 添加方块、球体、圆柱、圆锥、圆环或胶囊。在图层里选中部件，切换移动、旋转或缩放工具，拖动 X、Y、Z 轴柄。拖动空白区域可以环绕查看。
 3. 调整材质和光照。可以暂时隐藏遮挡视线的部件，也可以锁定已完成的部分。
-4. 用 `.op` 保存可编辑的源文件。「导出 GLB」会把可见几何体和材质导出成静态 glTF 2.0 模型。舞台相机、选框和轴柄留在编辑器里。
+4. 用 `.op` 保存可编辑的源文件。「导出 GLB」会把可见几何体和材质导出成 glTF 2.0 模型。已绑定的模型同时导出骨骼、权重和动作片段。舞台相机、选框和轴柄留在编辑器里。
+
+### 骨骼动画
+
+已有骨架的模型可在右下角播放、暂停，点击动作名称切换片段。点击时间轴定位，再点击「骨架」选择关节。切换轴向并点 ±5° 可在当前位置写入旋转关键帧。打开「编辑绑定」可以更换骨骼、添加或移除混合层，调整影响强度并预览。点击「应用绑定」后可撤销，点击「取消」保留原绑定。「设为默认动作」可记住下次打开时播放的动作或暂停姿势。未绑定的简单模型可以用「创建骨架」开始。分级骨链、混合权重和完整示例见[骨骼格式说明](./NATIVE_3D.md#native-skeletal-animation)。
+
+### 用图片建模
+
+给能看图的模型附上参考图，输入「按这张图建模，在 3D 舞台生成分组可编辑的部件。用正侧面确定截面，转到 45° 检查厚度。调好材质后保留 .op，并导出 GLB」。只有单张图时，背面的形状需要推断。先看轮廓，再看配饰和材质。
+
+[内置 image-to-3d 工作流](../crates/op-ai-skills/skills/knowledge/image-to-3d.md) 也能通过完整 MCP 的 `get_guidelines` 读取，主题为 `image-to-3d`。[命令行示例](NATIVE_3D.md#from-references-to-a-native-model) 演示如何用 `op 3d create` 创建吊坠、修改部件、输出预览图和 GLB。
+
+在「材质」中，先用粗糙度调整亮斑宽度，用高光调整反射强度。清漆适合釉面，绒光适合布料，拉丝控制亮带的方向感。固定相机、改变灯位可以检查高光是否自然移动。
 
 ### 给 GPT 或编程助手的提示词
 

@@ -8,21 +8,29 @@ use std::{cell::RefCell, collections::VecDeque, sync::Arc};
 
 #[derive(Clone, Debug)]
 pub struct Surface {
-    packed: Arc<str>,
+    // The wire format is an immutable JSON string. Validate and quote it
+    // once rather than escaping megabytes of base64 on every pose commit.
+    packed: Arc<serde_json::value::RawValue>,
     pub mesh: Mesh3d,
     /// Depth and width are ratios relative to the unmodified paths.
     pub sculpt: Option<(bool, f32, f32)>,
 }
 impl PartialEq for Surface {
     fn eq(&self, other: &Self) -> bool {
-        self.packed == other.packed
+        Arc::ptr_eq(&self.packed, &other.packed) || self.packed.get() == other.packed.get()
     }
 }
 impl Serialize for Surface {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&self.packed)
+        if s.is_human_readable() {
+            self.packed.serialize(s)
+        } else {
+            s.serialize_str(self.payload())
+        }
     }
 }
+#[path = "model_painted.rs"]
+mod painted;
 #[path = "model_sculpt.rs"]
 mod sculpt;
 use sculpt::Sculpt;
@@ -32,6 +40,8 @@ type Triangle = [[f32; 3]; 3];
 enum Source {
     Packed(String),
     Faces(Vec<Triangle>),
+    // Before the sculpt recipe, whose fields are all optional.
+    Painted(painted::Painted),
     Sculpt(Sculpt),
 }
 thread_local! {static CACHE:RefCell<VecDeque<Surface>>=const{RefCell::new(VecDeque::new())};}
@@ -42,6 +52,17 @@ impl<'de> Deserialize<'de> for Surface {
     }
 }
 impl Surface {
+    // Only accepted base64 plus the optional ASCII type prefix enters the
+    // cache. This alphabet has no JSON escapes, so strip just the quotes.
+    fn payload(&self) -> &str {
+        let json = self.packed.get();
+        &json[1..json.len() - 1]
+    }
+
+    pub(super) fn encoded_len(&self) -> usize {
+        self.packed.get().len()
+    }
+
     pub fn prototype(relief: bool) -> Self {
         Self::load(Source::Sculpt(Sculpt::prototype(relief)))
             .expect("checked built-in sculpt template")
@@ -56,7 +77,7 @@ impl Surface {
         Self::load(Source::Sculpt(s)).ok()
     }
     pub fn recipe(&self) -> Option<serde_json::Value> {
-        let packed = self.packed.strip_prefix("sc1:")?;
+        let packed = self.payload().strip_prefix("sc1:")?;
         let raw = STANDARD.decode(packed).ok()?;
         let bytes =
             miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&raw, 65536 * 39).ok()?;
@@ -76,6 +97,11 @@ impl Surface {
                     STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&raw, 4))
                 )
             }
+            Source::Painted(p) => format!(
+                "{}{}",
+                painted::PREFIX,
+                STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&p.encode()?, 9))
+            ),
             Source::Faces(tris) => {
                 if tris.len() > 65_536 {
                     return Err("too many triangles");
@@ -89,13 +115,19 @@ impl Surface {
                 STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&raw, 4))
             }
         };
-        if let Some(item) = CACHE.with(|c| {
-            c.borrow()
-                .iter()
-                .find(|s| s.packed.as_ref() == packed)
-                .cloned()
-        }) {
+        if let Some(item) =
+            CACHE.with(|c| c.borrow().iter().find(|s| s.payload() == packed).cloned())
+        {
             return Ok(item);
+        }
+        if let Some(data) = packed.strip_prefix(painted::PREFIX) {
+            let data = STANDARD
+                .decode(data)
+                .map_err(|_| "invalid surface encoding")?;
+            let bytes =
+                miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&data, painted::LIMIT)
+                    .map_err(|_| "invalid or oversized surface")?;
+            return Self::remember(&packed, None, painted::decode(&bytes)?);
         }
         // v1 shades store three linear ambient-visibility bytes after each face.
         let sculpt = packed.starts_with("sc1:");
@@ -181,9 +213,19 @@ impl Surface {
         if shaded {
             mesh = mesh.with_occlusion(visibility)?;
         }
+        Self::remember(&packed, controls, mesh)
+    }
+
+    fn remember(
+        packed: &str,
+        sculpt: Option<(bool, f32, f32)>,
+        mesh: Mesh3d,
+    ) -> Result<Self, &'static str> {
         let item = Self {
-            packed: packed.into(),
-            sculpt: controls,
+            packed: serde_json::value::to_raw_value(packed)
+                .map_err(|_| "invalid packed surface")?
+                .into(),
+            sculpt,
             mesh,
         };
         CACHE.with(|c| {
@@ -209,6 +251,59 @@ impl Surface {
 mod tests {
     use crate::model3d::{Control3d, Finish, Model3d};
     use serde_json::json;
+    #[test]
+    fn packed_geometry_remains_a_json_string_through_pose_edits() {
+        for raw in [
+            json!({"parts":[{"id":"tile","kind":"box","surface":[[[0.,0.,0.],[0.4,0.,0.],[0.,0.4,0.]]]}]}),
+            json!({"parts":[{"id":"rim","kind":"box","surface":{"sides":8,"loft":[[-0.4,0.,0.,0.2,0.2],[0.4,0.,0.,0.3,0.3]]}}]}),
+        ] {
+            let mut m = Model3d::parse(&raw.to_string()).unwrap();
+            let before = serde_json::to_value(&m).unwrap();
+            let packed = before["parts"][0]["surface"].as_str().unwrap();
+            assert!(!packed.is_empty());
+            m.parts[0].rotate[1] = 25.;
+            let encoded = m.encode().unwrap();
+            let data = encoded.strip_prefix(crate::model3d::PREFIX).unwrap();
+            let value: serde_json::Value = serde_json::from_str(data).unwrap();
+            assert_eq!(value["parts"][0]["surface"], packed);
+            assert_eq!(Model3d::parse(data).unwrap(), m);
+        }
+    }
+
+    #[test]
+    fn model3d_loft_tracks_shifted_sections_and_round_trips() {
+        let scene = |profile: serde_json::Value| {
+            json!({"parts":[{"id":"vase","kind":"box","surface":{"sides":16,"loft":profile}}]})
+                .to_string()
+        };
+        let src = scene(json!([
+            [-0.5, 0., 0., 0.23, 0.18],
+            [0., 0.1, 0., 0.38, 0.29],
+            [0.5, 0., 0., 0.24, 0.14]
+        ]));
+        let model = Model3d::parse(&src).unwrap();
+        let model = Model3d::parse(&model.encode().unwrap()[6..]).unwrap();
+        let part = model.parts[0].surface.as_ref().unwrap();
+        assert_eq!(part.recipe().unwrap()["loft"].as_array().unwrap().len(), 3);
+        assert_eq!(part.mesh.indices().len() / 3, 16 * 2 * 9);
+        assert!(part
+            .mesh
+            .positions()
+            .iter()
+            .any(|p| (p[0] - 0.48).abs() < 1e-5 && p[1].abs() < 1e-5));
+        let normals = part.mesh.normals().unwrap();
+        assert!(
+            normals[0][1] < -0.99 && normals.last().unwrap()[1] > 0.99 && normals[16 * 3][0] > 0.
+        );
+        assert!(part.adjust(false, 1.5).is_none());
+        for rows in [
+            json!([[0, 0, 0, 0.1, 0.2]]),
+            json!([[0, 0, 0, 0.1, 0.2], [0, 0, 0, 0.1, 0.2]]),
+            json!([[0, 0, 0, 0.1, 0.2], [0.2, 0.4, 0, 0.2, 0.1]]),
+        ] {
+            assert!(Model3d::parse(&scene(rows)).is_err());
+        }
+    }
     #[test]
     fn model3d_sculpt_reopens_with_paths_relief_depth_and_ao() {
         let recipe = json!({

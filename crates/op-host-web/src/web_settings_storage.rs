@@ -24,6 +24,20 @@ pub(crate) struct CredentialLoad {
 }
 
 impl CredentialLoad {
+    /// Embedded local documents never share account settings or credentials.
+    pub(crate) fn isolated() -> Self {
+        Self {
+            loaded: false,
+            write_pending: false,
+            unsupported_version: false,
+            payload_theme: None,
+            settings_write_disabled: true,
+            credential_write_disabled: true,
+            pending_credential_json: None,
+            pending_settings_json: None,
+        }
+    }
+
     /// See the field docs: the migration source, and nothing else.
     pub(crate) fn payload_theme(&self) -> Option<ThemeMode> {
         self.payload_theme
@@ -440,4 +454,21 @@ where
     before.write_pending =
         before.pending_credential_json.is_some() || before.pending_settings_json.is_some();
     true
+}
+
+#[cfg(test)]
+mod isolated_tests {
+    use super::*;
+    #[test]
+    fn portable_mount_does_not_read_or_schedule_local_credential_writes() {
+        let state = EditorState::new();
+        let loaded = CredentialLoad::isolated();
+        assert!(!loaded.loaded);
+        assert!(loaded.initial_settings_fingerprint(&state).is_none());
+        let fingerprint = loaded.initial_fingerprint(&state);
+        assert!(fingerprint.write_disabled);
+        assert!(!fingerprint.write_pending);
+        assert!(fingerprint.pending_credential_json.is_none());
+        assert!(fingerprint.pending_settings_json.is_none());
+    }
 }

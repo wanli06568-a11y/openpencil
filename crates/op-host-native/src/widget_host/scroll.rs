@@ -293,6 +293,16 @@ impl WidgetHostNative {
         viewport_height: f32,
     ) -> bool {
         let cancelled = self.cancel_native_touch_gestures();
+        if op_editor_ui::widgets::document_find::wheel(
+            self,
+            x,
+            y,
+            delta_y,
+            viewport_width,
+            viewport_height,
+        ) {
+            return true;
+        }
         let handled = self.apply_wheel_inner(x, y, delta_y, viewport_width, viewport_height, false);
         handled || cancelled
     }
@@ -320,6 +330,9 @@ impl WidgetHostNative {
         viewport_height: f32,
         zoom_intent: bool,
     ) -> bool {
+        if self.scroll_screen_strip(x, y, delta_y * 3.0, viewport_width, viewport_height) {
+            return true;
+        }
         if op_editor_ui::widgets::host_canvas_geometry::immersive_preview(&self.editor_state) {
             return self.preview_slideshow_active()
                 || self.wheel_over_canvas(

@@ -25,6 +25,86 @@ const ROW_GAP: f32 = 8.0;
 const LABEL_FONT: f32 = 11.0;
 const LABEL_PAD_X: f32 = 8.0;
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ScreenScroll {
+    active: Option<usize>,
+    offset: f32,
+    width: f32,
+    pub grab: Option<f32>,
+}
+
+pub struct ScreenStrip {
+    pub content: Rect,
+    pub row: Rect,
+    pub track: Rect,
+    pub thumb: Rect,
+    active: Option<usize>,
+    pub offset: f32,
+    pub limit: f32,
+}
+
+impl ScreenStrip {
+    pub fn new(canvas: Rect, count: usize, active: Option<usize>, scroll: ScreenScroll) -> Self {
+        let natural = ScreenSwitcherPills::row_rect(canvas, count);
+        let width = natural.size.x.min((canvas.size.x - 24.0).max(0.0));
+        let limit = (natural.size.x - width).max(0.0);
+        let mut offset = scroll.offset.clamp(0.0, limit);
+        if active != scroll.active || width != scroll.width {
+            if let Some(index) = active {
+                let start = index as f32 * (PILL_W + PILL_GAP);
+                if start < offset || start + PILL_W > offset + width {
+                    offset = (start + (PILL_W - width) / 2.0).clamp(0.0, limit);
+                }
+            }
+        }
+        let left = canvas.origin.x + (canvas.size.x - width) / 2.0;
+        let row = Rect::xywh(left, natural.origin.y, width, PILL_H);
+        let content = Rect::xywh(
+            left - offset,
+            canvas.origin.y,
+            natural.size.x,
+            canvas.size.y,
+        );
+        let track = Rect::xywh(left, row.origin.y + PILL_H, width, 12.0);
+        let thumb_width = (width * width / natural.size.x.max(1.0))
+            .max(32.0)
+            .min(width);
+        let travel = width - thumb_width;
+        let thumb = Rect::xywh(
+            left + travel * offset / limit.max(0.001),
+            track.origin.y + 3.0,
+            thumb_width,
+            6.0,
+        );
+        Self {
+            content,
+            row,
+            track,
+            thumb,
+            active,
+            offset,
+            limit,
+        }
+    }
+
+    pub fn scroll_to(&self, scroll: &mut ScreenScroll, offset: f32) {
+        scroll.offset = offset.clamp(0.0, self.limit);
+        scroll.width = self.row.size.x;
+        scroll.active = self.active;
+    }
+
+    pub fn drag(&self, scroll: &mut ScreenScroll, x: f32) {
+        let grab = scroll.grab.unwrap_or(self.thumb.size.x / 2.0);
+        let position = x - self.track.origin.x - grab;
+        let travel = (self.track.size.x - self.thumb.size.x).max(0.001);
+        self.scroll_to(scroll, position * self.limit / travel);
+    }
+
+    pub fn contains(&self, point: Point2D) -> bool {
+        self.row.contains(point) || (self.limit > 0.0 && self.track.contains(point))
+    }
+}
+
 /// One pill per screen. Only meaningful in APP MODE (multi-screen); the
 /// host paints/hit-tests this row only when `PreviewSession::is_app_mode`.
 pub struct ScreenSwitcherPills<'a> {
@@ -73,21 +153,48 @@ impl ScreenSwitcherPills<'_> {
     }
 
     pub fn hit_test(canvas: Rect, count: usize, point: Point2D) -> Option<usize> {
-        Self::pill_rects(canvas, count)
-            .into_iter()
-            .enumerate()
-            .find_map(|(index, rect)| {
-                (point.x >= rect.origin.x
-                    && point.x <= rect.origin.x + rect.size.x
-                    && point.y >= rect.origin.y
-                    && point.y <= rect.origin.y + rect.size.y)
-                    .then_some(index)
-            })
+        let row = Self::row_rect(canvas, count);
+        let offset = point.x - row.origin.x;
+        let index = (offset / (PILL_W + PILL_GAP)) as usize;
+        (index < count
+            && offset >= 0.0
+            && offset - index as f32 * (PILL_W + PILL_GAP) <= PILL_W
+            && point.y >= row.origin.y
+            && point.y <= row.origin.y + PILL_H)
+            .then_some(index)
     }
 
     pub fn paint(&self, cx: &mut PaintCx<'_>, canvas: Rect, theme: &Theme) {
-        let rects = Self::pill_rects(canvas, self.labels.len());
-        for (index, rect) in rects.into_iter().enumerate() {
+        self.paint_range(cx, canvas, theme, canvas);
+    }
+
+    pub fn paint_scrollable(&self, cx: &mut PaintCx<'_>, strip: &ScreenStrip, theme: &Theme) {
+        cx.backend.save();
+        cx.backend.clip_rect(strip.row);
+        self.paint_range(cx, strip.content, theme, strip.row);
+        cx.backend.restore();
+        if strip.limit > 0.0 {
+            let mut track = strip.track;
+            track.origin.y += 3.0;
+            track.size.y = 6.0;
+            cx.backend.fill_round_rect(track, 3.0, theme.border);
+            cx.backend
+                .fill_round_rect(strip.thumb, 3.0, theme.muted_foreground);
+        }
+    }
+
+    fn paint_range(&self, cx: &mut PaintCx<'_>, canvas: Rect, theme: &Theme, clip: Rect) {
+        let row = Self::row_rect(canvas, self.labels.len());
+        let stride = PILL_W + PILL_GAP;
+        let first = ((clip.origin.x - row.origin.x) / stride) as usize;
+        let end = ((clip.origin.x + clip.size.x - row.origin.x) / stride).ceil() as usize;
+        for index in first..end.min(self.labels.len()) {
+            let rect = Rect::xywh(
+                row.origin.x + index as f32 * stride,
+                row.origin.y,
+                PILL_W,
+                PILL_H,
+            );
             let active = self.active == Some(index);
             let fill = if active {
                 theme.accent
@@ -155,6 +262,22 @@ mod tests {
         let row = ScreenSwitcherPills::row_rect(canvas(), 0);
         assert_eq!(row.size.x, 0.0);
         assert!(ScreenSwitcherPills::pill_rects(canvas(), 0).is_empty());
+    }
+
+    #[test]
+    fn scrolled_row_hit_ignores_gaps_and_outside_points() {
+        let row = ScreenSwitcherPills::row_rect(canvas(), 81);
+        let hit = |offset| {
+            ScreenSwitcherPills::hit_test(
+                canvas(),
+                81,
+                Point2D::new(row.origin.x + offset, row.origin.y + 2.0),
+            )
+        };
+        assert_eq!(hit(-1.0), None);
+        assert_eq!(hit(PILL_W + 1.0), None);
+        assert_eq!(hit(row.size.x - 1.0), Some(80));
+        assert_eq!(hit(row.size.x + 1.0), None);
     }
 
     #[test]

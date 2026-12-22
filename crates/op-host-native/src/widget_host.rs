@@ -250,7 +250,7 @@ mod scene_template_press;
 #[cfg(test)]
 mod scene_template_touch_tests;
 mod screen_switcher;
-#[cfg(all(test, not(target_os = "windows")))]
+#[cfg(all(test, any(not(target_os = "windows"), feature = "testing")))]
 mod screen_switcher_tests;
 mod scroll;
 #[cfg(test)]
@@ -499,27 +499,25 @@ pub struct WidgetHostNative {
     /// any other host (mobile / browser) installs its own clock.
     pub(in crate::widget_host) now_ms: u64,
     /// Millisecond deadline until which a pan/zoom gesture counts as
-    /// live. The canvas still paints at full quality during it; the
-    /// window only feeds gesture observability (`interaction_degrade_active`).
+    /// live. A dense zoom preview expires at this deadline.
     pub(in crate::widget_host) interaction_hot_until_ms: u64,
-    /// Offscreen canvas layer serving pure-pan frames during a live
-    /// gesture. See `widget_host/canvas_pan_cache.rs`.
+    /// Retained canvas layer for navigation and drag gestures. See `widget_host/canvas_pan_cache.rs`.
     pub(in crate::widget_host) pan_cache: Option<canvas_pan_cache::CanvasPanCache>,
-    /// Progressive gesture-end quality restore over `pan_cache`.
-    pub(in crate::widget_host) pan_cache_restore: Option<canvas_pan_cache::PanCacheRestore>,
+    /// One exact repaint is due after the last resampled zoom frame.
+    pub(in crate::widget_host) zoom_preview_pending: bool,
     /// Frames served by a pan-cache blit (test observability).
     pub(in crate::widget_host) pan_cache_blits: u64,
     /// In-place scroll refreshes performed (test observability).
     pub(in crate::widget_host) pan_cache_scrolls: u64,
     /// Full expanded-layer builds performed (test observability).
     pub(in crate::widget_host) pan_cache_builds: u64,
-    /// Whether the most recent gesture tick was a zoom — zoom frames
-    /// never build the pan cache (each tick would invalidate it).
+    /// Distinguish a live pinch from pixel-aligned pan updates.
     pub(in crate::widget_host) last_gesture_was_zoom: bool,
     /// Whether the shift key is currently held. Runners update
     /// this via `set_modifier_shift` on every modifier change.
     /// Drives shift+click multi-select in `apply_press`.
     pub(in crate::widget_host) shift_held: bool,
+    pub(in crate::widget_host) deep_select_held: bool,
     /// Whether Alt/Option is currently held. Node dragging uses this
     /// to duplicate the current selection before moving it.
     pub(in crate::widget_host) alt_held: bool,
@@ -560,6 +558,7 @@ pub struct WidgetHostNative {
     pub(in crate::widget_host) preview: Option<crate::preview::PreviewSession>,
     pub(in crate::widget_host) preview_device_frame: Option<preview_frame::DeviceFrame>,
     pub(in crate::widget_host) preview_scroll_y: f32,
+    screen_scroll: op_editor_ui::widgets::screen_switcher_pills::ScreenScroll,
     pub(in crate::widget_host) preview_manual_pick: Option<PreviewDeviceKind>,
     pub(in crate::widget_host) preview_surface_capture: Option<preview_frame::PreviewSurface>,
     /// Track M-1: an in-flight canvas ↔ device-frame merge animation —

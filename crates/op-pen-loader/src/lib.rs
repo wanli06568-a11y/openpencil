@@ -54,12 +54,13 @@ mod path_bounds;
 #[cfg(test)]
 mod property_edit_scene_tests;
 mod scene_cache;
+mod scene_reconcile;
 mod shader_motion;
 mod shader_preset;
 #[cfg(test)]
 mod snapshot_scene_tests;
 
-pub(crate) use measure_backend::current_font_generation;
+pub use measure_backend::current_font_generation;
 mod style_payload;
 mod text_style;
 mod widget_payload;
@@ -93,6 +94,7 @@ pub use layout_scene::{
 /// Skips the layout-scene rebuild when the document / active theme / active page
 /// are unchanged — the hosts hold one and drive `refresh_layout_scene` through it.
 pub use scene_cache::SceneBuildCache;
+pub use scene_reconcile::SceneEdit;
 
 pub use adapter::pages::layout_measure_backend;
 #[cfg(feature = "jian-text-measure")]

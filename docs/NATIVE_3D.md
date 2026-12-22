@@ -7,7 +7,7 @@ combining editable solids with a custom roof.
 
 ## Edit the model
 
-The stage toolbar shows Move, Rotate, Scale, Orbit and Exit from left to right.
+The stage toolbar includes Move, Rotate, Scale, Orbit, Pat and Exit. See [skeletal animation](#native-skeletal-animation) for playback, binding, and animated GLB export.
 Hover for labels. While editing a stage, the inspector presents only model
 properties. The regular 2D controls return on exit. Open the compact AI
 composer at the lower left to work with an agent.
@@ -33,11 +33,52 @@ composer at the lower left to work with an agent.
 - **Export GLB** in the inspector writes the visible parts of the selected
   stage. The file carries one named mesh node per part, its group, local
   translation, quaternion, scale, normals, PBR material and optional vertex
-  illumination. 100 stage units equal one meter. Camera movement, spin, the
+  illumination for static models. Rigged exports include joint hierarchies, skin weights and all clips. 100 stage units equal one meter. Camera movement, spin, the
   grid, 2D siblings and tool handles stay in the editor. Static PNG and PDF
   export use the saved camera. Keep the source document for editing.
 - To open a stage directly on desktop, pass `--3d-stage file.op`. A separate
   single-instance port lets it coexist with the regular 2D editor.
+
+## From references to a native model
+
+Attach a drawing or consistent views to a vision-capable agent. Ask it to **build an editable 3D model**. The embedded [image-to-3d skill](../crates/op-ai-skills/skills/knowledge/image-to-3d.md) guides the agent through shape measurement, part construction, material tuning and comparison. The model interprets the image. The native tools accept structured geometry. A single view leaves unseen depth uncertain.
+
+The full MCP catalog exposes `get_guidelines` with `{"topic":"image-to-3d"}`, `create_3d_scene`, `get_3d_scene`, `update_3d_scene` and the two export tools. The lean catalog omits the modeling tools. In OP Studio use the full catalog for this workflow. An external agent can also load the exported skill without connecting to an editor.
+
+```sh
+op skill:export image-to-3d --out ./skills
+op tools
+op 3d create @docs/examples/pendant.json
+```
+
+The CLI uses the editor's HTTP MCP endpoint. If no editor is running, start a dedicated local document with `op start --headless --file study.op`. Check the connected document before writing. Replace NODE below with the returned nodeId. Create accepts either a bare scene with parts or the full MCP envelope. Create and update accept inline JSON, `@file` or stdin via `-`.
+
+```sh
+op 3d get NODE --part drop
+op 3d update NODE '{"part":{"id":"drop","clearcoat":0.65,"coat_roughness":0.18},"view":{"yaw":45,"spin":false}}'
+op export --item NODE --format png --output oblique.png
+op 3d update NODE '{"view":{"yaw":0}}'
+op 3d export NODE --output pendant.glb
+```
+
+The last command is equivalent to `op export --item NODE --format glb --output pendant.glb`. On MCP, `export_item` returns `bytes_base64` for one stage. Omit itemId to use the selection. The batch tool `export_nodes` returns one result per node. Check each entry for errors. Save the editable source, too.
+
+### Cross sections
+
+Use `surface.loft` for shapes measured from front and side silhouettes. Each row is `[y, centerX, centerZ, radiusX, radiusZ]` in normalized part space. Supply 2–128 rows in increasing Y order with a spacing of at least 0.00001. Radii must stay positive. Keep each entire ring inside the centered unit cube after the thickness multiplier. The stage interpolates the four outline edges, builds elliptical rings and closes both ends. Choose sides from 3 to 40. See the [pendant example](examples/pendant.json) for a tapered pearl and a separate swept loop. Send the full modified recipe when updating surface.
+
+### Reflection controls
+
+Every value below is in the range 0–1. For each material, move the light while keeping the camera still to distinguish reflections from the base color.
+
+| Field | What changes |
+| --- | --- |
+| `specular` | Strength of the nonmetal reflection |
+| `clearcoat`, `coat_roughness` | Intensity and blur of a second glossy top layer |
+| `sheen`, `sheen_roughness` | Strength and width of the edge reflection on fabric |
+| `anisotropy` | Stretch of a highlight along the UV tangent |
+
+The GLB writer records active effects using [specular](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_specular), [clearcoat](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_clearcoat), [sheen](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_sheen) and [anisotropy](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_anisotropy) extensions. Viewers with limited extension support can use the base metallic and roughness values. Lighting and tone mapping depend on the viewer.
 
 ## Model authoring tools
 
@@ -118,9 +159,9 @@ carved plaque with a curved ridge above it.
 
 ## Surface and lighting
 
-Expand **Material** for plain color, stone, gold, iron, timber, glaze, snow or
-silk. A preset seeds the numeric settings. When using the API, specify the
-parameters directly. `finish` selects the procedural maps. `roughness`,
+Expand **Material** for plain color, stone, gold, iron, timber, glaze, snow,
+silk, fur, satin, pearl or lace. The inspector and modeling tools seed the
+numeric settings when you select a new finish. Explicit values override presets. `finish` selects the procedural maps. `roughness`,
 `metallic` and `emission` range from 0 to 1. `bump` sets normal strength
 (0–4), `tile_size` sets one repeat in model units (0.1–1000) and `smooth`
 sets the normal crease angle for custom surfaces in degrees (0–180).
@@ -137,9 +178,97 @@ The layout rectangle holds a versioned `op:3d ` JSON payload in `explain`.
 The native loader turns it into an in-memory model widget. Custom surfaces
 use zlib-compressed little-endian float32 triangle positions encoded as base64.
 The optional `ao1:` encoding appends three linear visibility bytes per triangle.
+The `vc1:` encoding stores a painted surface: shared vertices, each with a
+display color, a normal and ambient visibility. The color multiplies the part's
+`color`, so use white to show it unchanged. The authored normals replace
+`smooth`. Supply it to the surface tools as an object with `vertices`, `faces`
+and `colors` (RGB, 0–255), plus optional `normals`, `visibility` (0–1) and
+`strands`. Set `strands` for hair or fur: a strand keeps the light of the skin
+it grows from instead of turning dark at the silhouette. One part holds at most
+65,536 vertices. Builds without this encoding cannot open the document.
 The `sc1:` encoding stores a compressed sculpt recipe. The payload is limited
 to 24 MiB, 256 named parts, 65,536 triangles per custom surface and 1,200,000
 custom triangles per stage. Coordinates span −1000 to 1000.
 Sizes span 1 to 1000. Use the inspector or AI tools to edit solid parts and
 the AI surface input to author arbitrary faces. The current stage is a part
 editor. It does not offer vertex sculpting or GLB import.
+
+## Native skeletal animation
+
+A native stage can carry an optional `rig`. Each bound part has its own
+`skin`. Ordinary scenes omit both. Bind geometry is immutable during playback.
+Use a build that understands these fields to edit the file. Older builds can
+reject the extended scene.
+
+### Stage controls
+
+Open a rigged document with `openpencil-desktop --3d-rig animal.op` to start
+in Orbit mode in a separate window. Click the clip name to cycle clips, the
+timeline to seek and pause, or the start button to rewind. Bones toggles the
+joint overlay. Click a joint or step with the previous button and bone name.
+The axis button cycles X, Y and Z. A rotation step writes a key at the cursor
+and supports Undo. Edit binding opens a preview panel for the current part. Use the top
+arrows to choose a part and the next row to choose a joint. Rigid replaces
+the part binding. Blend + adds a layer at 50% strength. Switch layers,
+swap their joint, adjust strength in the bar or in five-point steps, or
+remove a layer. Link matching fur includes unlocked companions with the
+same initial skin. Apply commits one undoable change. Cancel discards
+the preview. Set default stores the selected clip and either playback from
+the start or the paused pose. Play, pause, clip audition and scrubbing
+are transient. Set `rig.active`, `rig.playing` and `rig.time` in the file to
+control the initial playback state.
+
+Create rig starts a three-second clip with one joint per part. Part zero is
+the root and all other parts are its children. This shortcut applies to scenes
+of at most 128 unlocked parts. For articulated chains and blended skin use
+the native data below.
+
+### Minimal example
+
+Save the JSON as swing.json and create the scene with `op 3d create @swing.json`.
+The tip swings around the hinge pivot.
+
+```json
+{
+  "parts": [
+    {"id":"Stand","kind":"cylinder","at":[0,-38,0],"size":[12,80,12],"color":"#577684","skin":{"bone":0}},
+    {"id":"Arm","kind":"box","at":[29,3,0],"size":[62,10,10],"color":"#E69A61","skin":{"bone":1}}
+  ],
+  "rig": {
+    "bones":[{"name":"Base","pivot":[0,-78,0]},{"name":"Hinge","parent":0,"pivot":[0,3,0]}],
+    "playing":true,
+    "clips":[{"name":"Swing","duration":2,"tracks":[{"bone":1,"keys":[
+      {"time":0,"rotation":[0,0,-25]},
+      {"time":1,"rotation":[0,0,55]},
+      {"time":2,"rotation":[0,0,-25]}
+    ]}]}]
+  }
+}
+```
+
+### Data and round trip
+
+- Bone indices start at zero. Store parents before children. Pivots are
+  absolute rest coordinates in stage units. All rest axes initially align.
+- A key holds a time in seconds, optional XYZ translation relative to rest,
+  XYZ Euler rotation in degrees and scale. Missing TRS fields default to
+  zero, zero and one. Each track has increasing times within its clip.
+  Rotation uses shortest-arc quaternion interpolation. Translation and scale
+  are linear. End poses hold. Use matching start and end keys for a loop.
+- A skin with only `bone` follows it rigidly. A connected `chain` instead
+  interpolates between the endpoints of the closest rest-pose bone segment.
+  A list of `blend` entries overlays smooth directional influences in order.
+  Each entry gives `bone`, `from`, `to` an optional strength from 0 to 1 (default 1), and an optional ellipsoid `mask` of
+  [centerX, centerY, centerZ, radiusX, radiusY, radiusZ]. The four retained
+  weights are normalized for each vertex. Coordinates use bind-pose stage space.
+- The existing scene, part and mesh limits still apply. Rig bounds are 128
+  bones, depth 32, 32 clips and 65,536 keys across the rig. Up to 16 blend
+  entries and 64 chain joints are allowed per part.
+- The full MCP tools create_3d_scene, get_3d_scene and update_3d_scene read
+  the same data as the CLI. Pass a complete rig to replace the skeleton.
+  `op 3d update NODE '{"part":{"id":"Arm","skin":{"bone":0}}}'` rebinds
+  a part. Keep existing indices valid when replacing a skeleton.
+- GLB export bakes bound vertices into meters and writes a shared skin,
+  inverse bind matrices, joint and weight attributes, and all animation clips.
+  View controls, editor overlays and timer state stay out of the asset.
+  Some external viewers require choosing an animation manually.

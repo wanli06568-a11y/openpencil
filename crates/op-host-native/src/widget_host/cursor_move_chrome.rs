@@ -52,12 +52,15 @@ impl WidgetHostNative {
                 origin: Point2D::new(0.0, 0.0),
                 size: Point2D::new(self.last_viewport_w, TOP_BAR_HEIGHT),
             };
-            let mut top_bar = TopBar::for_editor_ui(&self.editor_state.editor_ui);
-            top_bar.chip_text_w = Some(self.topbar_chip_text_w(&top_bar));
-            let new_hover = (!chat_surface_owns_point)
-                .then(|| self.topbar_hit_test(&top_bar, tb_rect, Point2D::new(x, y)))
-                .flatten()
-                .map(op_editor_ui::widgets::editor_state_ext::topbar_button_hover);
+            let point = Point2D::new(x, y);
+            let new_hover = if !chat_surface_owns_point && tb_rect.contains(point) {
+                let mut top_bar = TopBar::for_editor_ui(&self.editor_state.editor_ui);
+                top_bar.chip_text_w = Some(self.topbar_chip_text_w(&top_bar));
+                self.topbar_hit_test(&top_bar, tb_rect, point)
+                    .map(op_editor_ui::widgets::editor_state_ext::topbar_button_hover)
+            } else {
+                None
+            };
             let ui = &mut self.editor_state.editor_ui;
             if ui.set_topbar_button_hover(new_hover, self.now_ms) {
                 self.mark_dirty();
@@ -229,14 +232,12 @@ impl WidgetHostNative {
             // only ever bypasses the WALK; leaving the canvas (the
             // else branch) always clears, threshold or not.
             if let Some((hx, hy)) = self.last_hover_probe {
-                if (x - hx).abs() < 3.0 && (y - hy).abs() < 3.0 {
+                if !self.deep_select_held && (x - hx).abs() < 3.0 && (y - hy).abs() < 3.0 {
                     return ctx.cleared || ctx.upper_hover_changed;
                 }
             }
             self.last_hover_probe = Some((x, y));
-            use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
-            let region = self.canvas_region(self.last_viewport_w, self.last_viewport_h);
-            self.canvas_hover_target_at_shared(x, y, region)
+            self.selection_hover_at(x, y)
         } else {
             self.last_hover_probe = None;
             None

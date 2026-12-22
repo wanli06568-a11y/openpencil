@@ -49,6 +49,8 @@ impl EditorState {
     /// normalizes it away) falls back to `doc.children` instead of
     /// panicking on an out-of-bounds index.
     pub fn active_children_mut(&mut self) -> &mut Vec<PenNode> {
+        // Callers may mutate a node before publishing a new revision.
+        self.committed_pose = None;
         let idx = self.ui.active_page_index;
         match self.doc.pages.as_mut() {
             Some(pages) if !pages.is_empty() => {
@@ -413,17 +415,28 @@ impl EditorState {
         if self.selection.set.is_empty() || (dx == 0.0 && dy == 0.0) {
             return false;
         }
+        // Most pointer moves target one node. Stop as soon as it is found
+        // and avoid building a hash set or descending unrelated subtrees.
+        if let [id] = self.selection.set.as_slice() {
+            let id = id.clone();
+            let virtual_anchor = self.instance_write_virtual_anchor.as_ref() == Some(&id);
+            let Some(node) = free_node_mut(self.active_children_mut(), &id, false) else {
+                return false;
+            };
+            if !virtual_anchor && !node_editable(node) {
+                return false;
+            }
+            walkers::translate_subtree(node, dx, dy);
+            let previous = self.revision;
+            self.mark_document_changed();
+            self.keep_page_facts_after_move(previous);
+            return true;
+        }
         // Owned, not borrowed from `self.selection` — the `HashSet<&str>`
         // built below borrows these local `NodeId`s instead, so it can
         // coexist with the `&mut self` borrow `active_children_mut()`
         // needs.
-        let editable: Vec<NodeId> = self
-            .selection
-            .set
-            .iter()
-            .filter(|id| self.is_editable(id))
-            .cloned()
-            .collect();
+        let editable = self.editable_ids(&self.selection.set);
         if editable.is_empty() {
             return false;
         }
@@ -432,7 +445,9 @@ impl EditorState {
         let translated =
             walkers::translate_editable_subtree(children, &editable_set, dx, dy, false, false);
         if translated {
+            let previous = self.revision;
             self.mark_document_changed();
+            self.keep_page_facts_after_move(previous);
         }
         translated
     }
@@ -448,23 +463,17 @@ impl EditorState {
         if self.selection.set.is_empty() {
             return false;
         }
-        let (deletable, kept): (Vec<NodeId>, Vec<NodeId>) = self
-            .selection
-            .set
-            .iter()
-            .cloned()
-            .partition(|id| self.is_subtree_unlocked(id));
-        if deletable.is_empty() {
-            return false;
-        }
-        let children = self.active_children_mut();
-        let mut removed_any = false;
-        for id in &deletable {
-            if walkers::remove_from_children(children, id) {
-                removed_any = true;
+        let (mut deletable, mut kept) = (Vec::new(), Vec::new());
+        let found = crate::node_batch::find_nodes(self.active_children(), &self.selection.set);
+        for (id, found) in self.selection.set.iter().zip(found) {
+            if found.is_some_and(|found| subtree_unlocked(found.node)) {
+                deletable.push(id.clone());
+            } else {
+                kept.push(id.clone());
             }
         }
-        if removed_any {
+        let targets: HashSet<&str> = deletable.iter().map(NodeId::as_str).collect();
+        if crate::node_batch::remove_nodes(self.active_children_mut(), &targets) {
             self.remove_detached_annotations();
             self.selection.set = kept;
             self.selection.anchor = self.selection.set.last().cloned().unwrap_or(NodeId::NONE);
@@ -672,8 +681,30 @@ impl From<EditorStateInvariant> for String {
 
 // --- Free helpers ----------------------------------------------------
 
+fn free_node_mut<'a>(
+    nodes: &'a mut [PenNode],
+    id: &NodeId,
+    parent_flex: bool,
+) -> Option<&'a mut PenNode> {
+    for node in nodes {
+        if node.id_str() == id.as_str() {
+            return (!parent_flex).then_some(node);
+        }
+        if node.children().is_some() {
+            let flex = node.is_auto_layout_container();
+            if let Some(hit) = node
+                .children_mut()
+                .and_then(|children| free_node_mut(children, id, flex))
+            {
+                return Some(hit);
+            }
+        }
+    }
+    None
+}
+
 /// True when a node is editable — not hidden, not locked.
-fn node_editable(node: &PenNode) -> bool {
+pub(crate) fn node_editable(node: &PenNode) -> bool {
     let base = node.base();
     base.visible.unwrap_or(true) && !base.locked.unwrap_or(false)
 }

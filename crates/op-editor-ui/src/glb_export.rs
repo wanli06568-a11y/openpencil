@@ -1,7 +1,9 @@
-//! Static GLB 2.0 export of the visible parts of a native stage. Geometry
+//! GLB 2.0 export of the visible parts of a native stage. Geometry
 //! comes from the same meshes used for display and picking. Scene cameras,
 //! selection and editor guides never become model geometry.
-use crate::widgets::model3d::scene;
+#[path = "glb_rig.rs"]
+mod glb_rig;
+use crate::widgets::model3d::bind_scene;
 use jian_widgets::scene3d::{EulerRot, Mesh3d, Quat, Vec3};
 use op_editor_core::{model3d::Model3d, EditorState};
 use serde_json::{json, Value};
@@ -110,8 +112,15 @@ impl Binary {
             false,
         );
         let mut primitive = json!({"attributes":{"POSITION":pos,"NORMAL":normal},"indices":index});
-        if let Some(light) = mesh.occlusion() {
-            let shade: Vec<_> = light.iter().map(|&v| [v; 3]).collect();
+        if mesh.occlusion().is_some() || mesh.colors().is_some() {
+            // glTF vertex colors are linear, the painted ones display RGB.
+            let shade: Vec<_> = (0..vertices.len())
+                .map(|i| {
+                    let light = mesh.occlusion().map_or(1., |v| v[i]);
+                    let tint = mesh.colors().map_or([255; 4], |c| c[i]);
+                    [tint[0], tint[1], tint[2]].map(|v| linear(v) * light)
+                })
+                .collect();
             primitive["attributes"]["COLOR_0"] = json!(self.vectors(&shade));
         }
         if let Some(uv) = mesh.uvs() {
@@ -202,7 +211,7 @@ fn linear(c: u8) -> f32 {
 }
 pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
     model.validate()?;
-    let stage = scene(model, 1., 0.);
+    let stage = bind_scene(model, 1., 0.);
     if stage.objects.is_empty() {
         return Err("no visible 3D parts".into());
     }
@@ -211,6 +220,7 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
     let mut nodes: Vec<Value> = Vec::new();
     let mut meshes = Vec::new();
     let mut materials = Vec::new();
+    let mut extensions = std::collections::BTreeSet::new();
     let mut groups = HashMap::<&str, usize>::new();
     let mut geometry = HashMap::<_, Value>::new();
     for obj in &stage.objects {
@@ -220,18 +230,52 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
             obj.mesh.uvs().map(|uv| uv.as_ptr()),
             obj.mesh.normals().map(|n| n.as_ptr()),
         );
-        let mut prim = match geometry.get(&key) {
-            Some(g) => g.clone(),
-            None => {
-                let g = bin.geometry(&obj.mesh)?;
-                geometry.insert(key, g.clone());
-                g
+        let binding = model.rig.as_ref().zip(p.skin.as_ref());
+        let mut prim = if let Some((rig, skin)) = binding {
+            glb_rig::geometry(&mut bin, obj, rig, skin)?
+        } else {
+            match geometry.get(&key) {
+                Some(g) => g.clone(),
+                None => {
+                    let g = bin.geometry(&obj.mesh)?;
+                    geometry.insert(key, g.clone());
+                    g
+                }
             }
         };
         let [r, g, b] = p.rgb().ok_or("invalid color")?.map(linear);
         prim["material"] = json!(materials.len());
         materials.push(json!({"name":p.id,"doubleSided":true,"emissiveFactor":[r*p.emission,g*p.emission,b*p.emission],"pbrMetallicRoughness":{"baseColorFactor":[r,g,b,p.opacity],"roughnessFactor":p.roughness,"metallicFactor":p.metallic}}));
         let mat = materials.last_mut().unwrap();
+        let mut add = |key: &'static str, value: Value| {
+            extensions.insert(key);
+            mat["extensions"][key] = value;
+        };
+        if p.specular != 1. {
+            add(
+                "KHR_materials_specular",
+                json!({"specularFactor":p.specular}),
+            );
+        }
+        if p.clearcoat > 0. {
+            add(
+                "KHR_materials_clearcoat",
+                json!({"clearcoatFactor":p.clearcoat,"clearcoatRoughnessFactor":p.coat_roughness}),
+            );
+        }
+        if p.sheen > 0. {
+            let tint = [r, g, b].map(|c| p.sheen * (0.32 + 0.68 * c.sqrt()));
+            add(
+                "KHR_materials_sheen",
+                json!({"sheenColorFactor":tint,"sheenRoughnessFactor":p.sheen_roughness}),
+            );
+        }
+        if p.anisotropy > 0. {
+            add(
+                "KHR_materials_anisotropy",
+                json!({"anisotropyStrength":p.anisotropy}),
+            );
+        }
         if p.opacity < 1. {
             mat["alphaMode"] = json!("BLEND");
         } else if p.openwork > 0. {
@@ -243,6 +287,13 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
         }
         if let Some(tex) = obj.mesh.finish().and_then(|m| m.normal_map.as_ref()) {
             mat["normalTexture"] = json!({"index":bin.image(tex)?,"scale":p.bump});
+        }
+        if binding.is_some() {
+            roots.push(nodes.len());
+            nodes
+                .push(json!({"name":p.id,"mesh":meshes.len(),"skin":0,"extras":{"group":p.group}}));
+            meshes.push(json!({"name":p.id,"primitives":[prim]}));
+            continue;
         }
         let [x, y, z] = p.rotate.map(f32::to_radians);
         let q = Quat::from_euler(EulerRot::XYZ, x, y, z).normalize();
@@ -264,10 +315,15 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
                 .push(json!(node));
         }
     }
-    Ok(bin.finish(
-        json!({"asset":{"version":"2.0","generator":"OP Studio"},"scene":0,
-      "scenes":[{"nodes":roots}],"nodes":nodes,"meshes":meshes,"materials":materials}),
-    ))
+    let mut doc = json!({"asset":{"version":"2.0","generator":"OP Studio"},"scene":0,
+      "scenes":[{"nodes":roots}],"nodes":nodes,"meshes":meshes,"materials":materials});
+    if !extensions.is_empty() {
+        doc["extensionsUsed"] = json!(extensions);
+    }
+    if let Some(rig) = &model.rig {
+        glb_rig::attach(&mut doc, &mut bin, rig);
+    }
+    Ok(bin.finish(doc))
 }
 
 #[cfg(test)]

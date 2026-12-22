@@ -112,7 +112,7 @@ pub(crate) struct CachedLayerRows {
 
 /// Identity of a cached build. Selection / hover are intentionally
 /// absent (they are a live paint-time overlay, never a rebuild trigger).
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 struct LayerRowKey {
     revision: u64,
     active_page_index: usize,
@@ -189,6 +189,31 @@ thread_local! {
     static BUILD_COUNT: Cell<u64> = const { Cell::new(0) };
 }
 
+impl super::layer_panel::LayerPanel {
+    /// A pure translation leaves labels, order and indentation intact.
+    /// Only advance the exact cache entry that preceded this edit. All
+    /// non-revision inputs are still checked on the next resolve.
+    pub fn note_translation(owner: u64, previous: u64, current: u64) {
+        CACHE.with(|slot| {
+            if let Some((cached_owner, key, _)) = slot.borrow_mut().as_mut() {
+                if *cached_owner == owner && key.revision == previous {
+                    key.revision = current;
+                }
+            }
+        });
+    }
+}
+
+fn rows_unchanged(state: &EditorState, rows: &CachedLayerRows) -> bool {
+    use super::layer_panel_walkers::{pages_from_state, rows_unchanged, RenameView, WalkCx};
+    pages_from_state(state, &RenameView::default()) == *rows.pages
+        && rows_unchanged(
+            state.active_children(),
+            &WalkCx::from_state(state),
+            &rows.items,
+        )
+}
+
 /// Owner-scoped resolve. When `owner` is [`UNOWNED`] the shared slot is
 /// bypassed entirely (always a fresh build, no read, no write). For a
 /// real owner the slot is served ONLY when both the owner AND the key
@@ -208,11 +233,31 @@ pub(crate) fn resolve_owned(
     // Fast path: same owner AND same key → clone the Rc out (the borrow
     // is dropped before `build` could ever run).
     let hit = CACHE.with(|cell| {
-        cell.borrow()
-            .as_ref()
-            .and_then(|(slot_owner, slot_key, rows)| {
-                (*slot_owner == owner && *slot_key == key).then(|| rows.clone())
-            })
+        let mut slot = cell.borrow_mut();
+        let (slot_owner, slot_key, rows) = slot.as_mut()?;
+        if *slot_owner != owner {
+            return None;
+        }
+        // A committed pose does not rename, reorder, hide or lock parts.
+        // Keep all the other row inputs in the equality check below.
+        if slot_key.revision != key.revision && state.model_pose_since(slot_key.revision).is_some()
+        {
+            slot_key.revision = key.revision;
+        }
+        // Nudging, recolouring or resizing leaves every row as it was, and
+        // checking that is far cheaper than building the rows again.
+        if slot_key.revision != key.revision
+            && state.ui.layer_rename.is_none()
+            && *slot_key
+                == (LayerRowKey {
+                    revision: slot_key.revision,
+                    ..key
+                })
+            && rows_unchanged(state, rows)
+        {
+            slot_key.revision = key.revision;
+        }
+        (*slot_key == key).then(|| rows.clone())
     });
     if let Some(rows) = hit {
         return rows;
@@ -230,4 +275,77 @@ pub(crate) fn resolve_owned(
 #[cfg(test)]
 pub(crate) fn layer_row_build_count() -> u64 {
     BUILD_COUNT.with(Cell::get)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::widgets::LayerPanel;
+    use op_editor_core::model3d::Model3d;
+
+    #[test]
+    fn rows_survive_edits_they_do_not_show_and_follow_the_ones_they_do() {
+        use op_editor_core::{NodeId, PenNodeExt};
+        let doc = jian_ops_schema::load_str(
+            r#"{"version":"1.1","children":[
+            {"type":"frame","id":"a","name":"A","width":90,"height":90,"children":[
+              {"type":"rectangle","id":"a1","width":2,"height":2},
+              {"type":"text","id":"a2","name":"T","content":"x"}]},
+            {"type":"rectangle","id":"b","width":10,"height":10}]}"#,
+        )
+        .unwrap()
+        .value;
+        let mut state = EditorState::from_document(doc);
+        let owner = next_owner();
+        let mut rows = LayerPanel::from_editor_owned(&state, owner).items;
+        state.set_single_selection(NodeId::new("a1"));
+        let mut check = |state: &EditorState, reused: bool| {
+            let next = LayerPanel::from_editor_owned(state, owner).items;
+            assert_eq!(Rc::ptr_eq(&rows, &next), reused);
+            let fresh = LayerPanel::from_editor(state).items;
+            assert_eq!(format!("{next:?}"), format!("{fresh:?}"));
+            rows = next;
+        };
+        state.commit_history();
+        assert!(state.translate_selected(4.0, 0.0));
+        check(&state, true);
+        assert!(state.set_selected_color(true, "#ff0000"));
+        state.mark_document_changed();
+        check(&state, true);
+        type Edit = fn(&mut EditorState);
+        let edits: [Edit; 5] = [
+            |state| state.active_children_mut()[1].base_mut().name = Some("B".into()),
+            |state| state.active_children_mut()[0].base_mut().locked = Some(true),
+            |state| state.active_children_mut().swap(0, 1),
+            |state| state.active_children_mut().truncate(1),
+            |state| {
+                state.editor_ui.collapsed_layers.insert(NodeId::new("b"));
+            },
+        ];
+        for edit in edits {
+            edit(&mut state);
+            state.mark_document_changed();
+            check(&state, false);
+        }
+        assert!(state.undo());
+        check(&state, false);
+    }
+
+    #[test]
+    fn only_pose_changes_can_reuse_the_previous_3d_layer_rows() {
+        let mut state = EditorState::starter();
+        let id = state
+            .create_model_3d(Model3d::default(), (200., 200.))
+            .unwrap();
+        let owner = next_owner();
+        let before = LayerPanel::from_editor_owned(&state, owner);
+        assert!(state.begin_model_orbit(id, [0., 0.], None, 0.));
+        assert!(state.preview_model_orbit(30., 20.));
+        assert!(state.finish_model_orbit());
+        let after = LayerPanel::from_editor_owned(&state, owner);
+        assert!(Rc::ptr_eq(&before.items, &after.items));
+        state.mark_document_changed();
+        let edited = LayerPanel::from_editor_owned(&state, owner);
+        assert!(!Rc::ptr_eq(&edited.items, &after.items));
+    }
 }
