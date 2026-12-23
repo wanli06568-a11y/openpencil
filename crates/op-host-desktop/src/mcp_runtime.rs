@@ -179,7 +179,12 @@ impl DesktopApp {
             let Some(server) = self.mcp_server.as_mut() else {
                 return false;
             };
-            let outcome = server.pump(self.host.editor_state_mut());
+            let mut outcome = server.pump(&mut op_collab_host::SharedEditor {
+                runtime: &mut self.collab_runtime,
+                host: &mut self.host,
+            });
+            // Come back for a write that has to wait its turn.
+            outcome.repaint |= server.has_waiting_writes();
             let pending_design_md = server.take_pending_design_md_request();
             (outcome, pending_design_md)
         };
@@ -313,7 +318,7 @@ mod dirty_tests {
     fn external_replace_is_dirty_even_though_replace_document_resets_revision() {
         let mut state = op_editor_core::EditorState::new();
         state.mark_saved_revision();
-        state.replace_document(op_editor_core::EditorState::new().doc);
+        state.replace_document(op_editor_core::EditorState::new().doc.into_inner());
         assert!(!state.is_dirty(), "plain replace models a clean disk open");
 
         mark_external_document_replacement_dirty(&mut state);

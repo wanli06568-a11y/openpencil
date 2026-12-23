@@ -9,6 +9,15 @@ use crate::{CanonicalHash, OpaqueTicketError};
 pub const COLLAB_PROTOCOL_VERSION: u16 = 1;
 pub const MAX_ENVELOPE_BYTES: u32 = 64 * 1024 * 1024;
 pub const MAX_TXN_BYTES: u32 = 4 * 1024 * 1024;
+/// Largest edit this peer authors. The headroom below [`MAX_TXN_BYTES`] covers
+/// what transports and the owner's commit add around the same operations.
+pub const MAX_AUTHORED_TXN_BYTES: u32 = MAX_TXN_BYTES - 64 * 1024;
+/// Largest transaction in a session that accepts large edits (see
+/// [`SessionId::accepts_large_edits`]). Twice the largest 3D scene, so an edit
+/// that moves one scene and creates another still fits.
+pub const MAX_LARGE_TXN_BYTES: u32 = 48 * 1024 * 1024;
+/// Session ids of owners that accept large edits start with this.
+pub const LARGE_EDIT_SESSION_PREFIX: &str = "session-xl";
 pub const MAX_OPS_PER_TXN: u32 = 1_024;
 pub const MAX_PROCESSED_SUBTREE_NODES_PER_OP: u32 = 4_096;
 pub const MAX_DOCUMENT_NODES: u32 = 100_000;
@@ -52,6 +61,39 @@ macro_rules! string_id {
 }
 
 string_id!(SessionId);
+
+impl SessionId {
+    /// Whether the owner takes edits larger than [`MAX_TXN_BYTES`].
+    ///
+    /// The id is the one thing an owner tells every guest that older versions
+    /// accept unchanged, so it also carries this: older guests ignore it, and
+    /// newer guests keep to the old limit when it is missing.
+    pub fn accepts_large_edits(&self) -> bool {
+        (self.as_ref().strip_prefix(LARGE_EDIT_SESSION_PREFIX))
+            .is_some_and(|rest| rest.starts_with('-'))
+    }
+
+    /// Largest transaction either side may author in this session.
+    pub fn max_authored_txn_bytes(&self) -> usize {
+        if self.accepts_large_edits() {
+            (MAX_LARGE_TXN_BYTES - 64 * 1024) as usize
+        } else {
+            MAX_AUTHORED_TXN_BYTES as usize
+        }
+    }
+
+    /// `limits` with the transaction size this session really allows.
+    pub fn edit_limits(&self, limits: WireLimits) -> WireLimits {
+        WireLimits {
+            max_txn_bytes: if self.accepts_large_edits() {
+                MAX_LARGE_TXN_BYTES
+            } else {
+                limits.max_txn_bytes
+            },
+            ..limits
+        }
+    }
+}
 string_id!(ParticipantId);
 string_id!(PeerId);
 
@@ -247,6 +289,18 @@ pub enum CollabOp {
         new_parent: Option<String>,
         new_index: u32,
     },
+    /// Change settings of the document itself. Only sent to owners that
+    /// accept large edits; guests receive the result as a snapshot.
+    SetDocument { changes: Vec<DocumentFieldChange> },
+}
+
+/// One document setting, by its file-format name. `None` is an absent field.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DocumentFieldChange {
+    pub field: String,
+    pub expected: Option<serde_json::Value>,
+    pub value: Option<serde_json::Value>,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -317,6 +371,16 @@ pub struct Reject {
     pub code: RejectCode,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub details: Option<String>,
+}
+
+/// The owner committed an edit that is too large to send back as a Commit.
+/// The author receives this and then, like everyone else, a Snapshot. Only
+/// sent for edits above [`MAX_TXN_BYTES`], which older guests never submit.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SubmitAccepted {
+    pub client_op_id: ClientOpId,
+    pub seq: CommitSeq,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -592,6 +656,7 @@ pub enum CollabMessage {
     Submit(Submit),
     Commit(Commit),
     Reject(Reject),
+    SubmitAccepted(SubmitAccepted),
     CatchUp(CatchUp),
     Snapshot(Box<Snapshot>),
     Applied(Applied),
@@ -621,6 +686,7 @@ impl CollabMessage {
             Self::Submit(message) => Self::Submit(message.clone()),
             Self::Commit(message) => Self::Commit(message.clone()),
             Self::Reject(message) => Self::Reject(message.clone()),
+            Self::SubmitAccepted(message) => Self::SubmitAccepted(message.clone()),
             Self::CatchUp(message) => Self::CatchUp(message.clone()),
             Self::Snapshot(message) => Self::Snapshot(message.clone()),
             Self::Applied(message) => Self::Applied(message.clone()),

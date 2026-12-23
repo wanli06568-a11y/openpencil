@@ -1,6 +1,6 @@
 //! UIKit instantiation through a document-wide id allocator.
 
-use crate::id_allocator::{IdAllocError, IdAllocator, SequentialIdAllocator};
+use crate::id_allocator::{IdAllocError, IdAllocator};
 use crate::pen_node_ext::PenNodeExt;
 use crate::uikit::apply_kit_overrides;
 use crate::{walkers, EditorState, NodeId};
@@ -35,7 +35,7 @@ impl EditorState {
         doc_y: f64,
         overrides_json: Option<&str>,
     ) -> Option<NodeId> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, 1).ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
         self.instantiate_kit_component_under_parent_with_allocator(
             kit_id,
             component_id,
@@ -117,7 +117,7 @@ impl EditorState {
             }
         }
         if parent_id.is_real() {
-            let Some(parent) = walkers::find_node_mut(self.active_children_mut(), parent_id) else {
+            let Some(parent) = self.node_mut(parent_id) else {
                 return Ok(None);
             };
             let Some(children) = parent.children_mut() else {

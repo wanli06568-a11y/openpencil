@@ -201,6 +201,8 @@ impl WidgetHostNative {
                 (0.0, 0.0)
             };
             if translated && self.option_drag_source_ids.is_empty() {
+                self.editor_state
+                    .retain_links_after_translation(previous_revision);
                 op_editor_ui::widgets::LayerPanel::note_translation(
                     self.layer_panel_owner,
                     revision_before_activation,
@@ -423,7 +425,50 @@ impl WidgetHostNative {
         changed
     }
 
+    pub fn update_rail_hint(&mut self, x: f32, y: f32, width: f32, height: f32) -> bool {
+        let ui = &self.editor_state.editor_ui;
+        if ui.topbar_button_hover.is_some()
+            || ui.topbar_traffic_hover
+            || ui.chat_header_hover.is_some()
+            || ui.chat_footer_hover.is_some()
+        {
+            return self.apply_cursor_move(x, y);
+        }
+        op_editor_ui::widgets::control_tooltip::update(
+            &mut self.editor_state,
+            op_editor_ui::Point2D::new(x, y),
+            op_editor_ui::Point2D::new(width, height),
+            None,
+            self.layer_panel_owner,
+            self.now_ms,
+        )
+    }
+
     fn apply_cursor_move_inner(&mut self, x: f32, y: f32) -> bool {
+        let point = op_editor_ui::Point2D::new(x, y);
+        if op_editor_ui::widgets::page_organizer::hover(
+            &mut self.editor_state,
+            point,
+            self.find_input_geometry.as_ref(),
+            self.last_viewport_w,
+            self.last_viewport_h,
+            self.now_ms,
+        ) {
+            self.mark_dirty();
+            return true;
+        }
+        if self.editor_state.page_nav.drag.is_some() {
+            let panel = self.layer_panel();
+            let rect = self.layers_content_rect(self.last_viewport_w, self.last_viewport_h);
+            op_editor_ui::widgets::page_organizer::pointer(
+                &mut self.editor_state,
+                &panel,
+                rect,
+                point,
+            );
+            self.mark_dirty();
+            return true;
+        }
         let changed = self.route_cursor_move(x, y);
         let flow_changed = op_editor_ui::widgets::canvas_prototype_connections::tooltip::update(
             &mut self.editor_state,
@@ -445,6 +490,9 @@ impl WidgetHostNative {
     }
 
     fn route_cursor_move(&mut self, x: f32, y: f32) -> bool {
+        if let Some(changed) = self.hover_canvas_menu(op_editor_ui::Point2D::new(x, y), 0.0) {
+            return changed;
+        }
         if self.editor_state.preview_model_orbit(x, y)
             || op_editor_ui::widgets::canvas_prototype_connections::move_drag(
                 &mut self.editor_state,

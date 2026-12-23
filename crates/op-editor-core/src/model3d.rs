@@ -15,7 +15,7 @@ use std::collections::HashSet;
 mod rig;
 pub use rig::{Bone, Clip, Influence, Key, Palette, Rig, Skin, Track, VertexWeights};
 
-pub const PREFIX: &str = "op:3d ";
+pub use op_util::MODEL_3D_PREFIX as PREFIX;
 pub const MAX_PARTS: usize = 256;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum StageTool {
@@ -513,40 +513,52 @@ impl EditorState {
         name: &str,
         bounds: [i32; 4],
     ) -> Result<(NodeId, PenNode), String> {
-        let [x, y, w, h] = bounds;
+        let mut allocator = self.document_ids(1).map_err(|_| "id allocation failed")?;
+        self.model_3d_node_with_allocator(spec, name, bounds, &mut allocator)
+    }
+
+    fn model_3d_node_with_allocator(
+        &self,
+        spec: &Model3d,
+        name: &str,
+        [x, y, w, h]: [i32; 4],
+        allocator: &mut DocumentIdAllocator,
+    ) -> Result<(NodeId, PenNode), String> {
         if w <= 0 || h <= 0 || w > 16384 || h > 16384 {
             return Err("invalid 3D layer dimensions".into());
         }
-        let mut ids = self.collect_node_ids();
-        let id = DocumentIdAllocator::sequential_for_document(&self.doc)
-            .and_then(|mut alloc| alloc.allocate(&mut ids))
+        let explain = spec.encode()?;
+        let id = allocator
+            .allocate(&mut self.collect_node_ids())
             .map_err(|_| "id allocation failed")?;
         let mut node = build_leaf_node("rect", id.as_str(), name, x, y, w, h)
             .ok_or("cannot create viewport")?;
-        node.base_mut().explain = Some(spec.encode()?);
+        node.base_mut().explain = Some(explain);
         Ok((id, node))
     }
 
     pub fn create_model_3d(&mut self, spec: Model3d, centre: (f64, f64)) -> Option<NodeId> {
-        use crate::collab_gate::{
-            CollabDocumentMutation, CollabEditSource, CollabGateAction, CollabGatePolicy,
-            CollabUnsupportedFeature,
-        };
-        CollabGatePolicy::from(&self.editor_ui.collab)
-            .check(
-                CollabGateAction::Document(CollabDocumentMutation::Unsupported(
-                    CollabUnsupportedFeature::UnsupportedNodeProperty,
-                )),
-                CollabEditSource::User,
-            )
-            .ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
+        self.create_model_3d_with_allocator(spec, centre, &mut allocator)
+    }
+
+    /// Insert a 3D layer whose id comes from the shared session's namespace.
+    pub fn create_model_3d_with_allocator(
+        &mut self,
+        spec: Model3d,
+        centre: (f64, f64),
+        allocator: &mut DocumentIdAllocator,
+    ) -> Option<NodeId> {
+        self.model_3d_gate().ok()?;
         let bounds = [
             (centre.0 - 150.).round() as i32,
             (centre.1 - 150.).round() as i32,
             300,
             300,
         ];
-        let (id, node) = self.model_3d_node(&spec, "3D", bounds).ok()?;
+        let (id, node) = self
+            .model_3d_node_with_allocator(&spec, "3D", bounds, allocator)
+            .ok()?;
         self.commit_history();
         self.active_children_mut().insert(0, node);
         self.editor_ui.stage = Default::default();
@@ -569,7 +581,7 @@ impl EditorState {
         let Ok(encoded) = spec.encode() else {
             return false;
         };
-        let Some(node) = walkers::find_node_mut(self.active_children_mut(), id) else {
+        let Some(node) = self.node_mut(id) else {
             return false;
         };
         if node.base().explain.as_deref() == Some(&encoded) {
@@ -720,6 +732,9 @@ impl EditorState {
     }
 }
 
+#[path = "model3d_merge.rs"]
+mod merge;
+pub use merge::merge_scene_text;
 #[path = "model3d_fields.rs"]
 mod fields;
 pub use fields::Field3d;

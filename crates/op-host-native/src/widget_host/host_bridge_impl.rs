@@ -50,6 +50,14 @@ impl EditorHostSurface for WidgetHostNative {
     fn host_now_ms(&self) -> u64 {
         self.now_ms
     }
+    fn host_find_geometry(
+        &self,
+    ) -> Option<&op_editor_ui::widgets::text_input::SingleLinePaintGeometry> {
+        self.find_input_geometry.as_ref()
+    }
+    fn host_refit_page(&mut self) {
+        self.fit_active_page_after_switch(self.last_viewport_w, self.last_viewport_h);
+    }
     fn host_mark_dirty(&mut self) {
         self.mark_dirty();
     }
@@ -135,9 +143,7 @@ impl ImageCropHostSurface for WidgetHostNative {
         self.node_drag = None;
     }
     fn crop_collab_allows_mutation(&mut self) -> bool {
-        self.collab_allows_document_mutation(op_editor_core::CollabDocumentMutation::Unsupported(
-            op_editor_core::CollabUnsupportedFeature::ExternalAssets,
-        ))
+        self.collab_allows_document_mutation(op_editor_core::CollabDocumentMutation::NodeBatch)
     }
 }
 
@@ -230,18 +236,13 @@ impl ImagePanelHostSurface for WidgetHostNative {
         self.apply_property_action(action);
     }
     fn img_collab_allows_external_assets(&mut self) -> bool {
-        self.collab_allows_document_mutation(op_editor_core::CollabDocumentMutation::Unsupported(
-            op_editor_core::CollabUnsupportedFeature::ExternalAssets,
-        ))
+        self.collab_allows_document_mutation(op_editor_core::CollabDocumentMutation::NodeBatch)
     }
 }
 
 impl PropertyDispatchHostSurface for WidgetHostNative {
     fn prop_collab_allows_action(&mut self, action: &PropertyPanelAction) -> bool {
         self.collab_allows_user_action(prop_dispatch::collab_gate_action(action))
-    }
-    fn prop_fit_active_page_after_switch(&mut self) {
-        self.fit_active_page_after_switch(self.last_viewport_w, self.last_viewport_h);
     }
     fn prop_resolved_selected_sizing_axis(&mut self, width_axis: bool) -> Option<f64> {
         self.resolved_selected_sizing_axis(width_axis)

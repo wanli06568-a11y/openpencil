@@ -15,7 +15,9 @@ mod diff_fields;
 mod diff_index;
 mod diff_structure;
 mod diff_types;
+mod document_field;
 mod error;
+mod field_merge;
 mod finite;
 mod frame_direction;
 mod guest;
@@ -29,6 +31,7 @@ mod protocol;
 mod reapply;
 mod serde_context;
 mod session;
+mod session_large;
 mod session_roster;
 mod session_state;
 mod session_submit;
@@ -55,6 +58,7 @@ pub use error::{
     CanonicalHashError, CanonicalHashParseError, CollabApplyError, OpaqueTicketError,
     ProtocolError, SnapshotError,
 };
+pub use field_merge::FieldMerge;
 pub use frame_direction::{
     guest_to_owner_envelope_limit, message_direction, FrameDirection, InboundFrameDirection,
     MAX_GUEST_TO_OWNER_ENVELOPE_BYTES,
@@ -75,15 +79,17 @@ pub use hash::{
 pub use op_util::collab_id::{CollabIdError, NamespacedId, PeerNamespace, MAX_PEER_NAMESPACE_LEN};
 pub use protocol::{
     Applied, Bye, ByeReason, CatchUp, ClientOpId, CollabMessage, CollabOp, CollabTxn, Commit,
-    CommitAuthor, CommitSeq, ConnectionPrincipal, Epoch, FrameEnvelope, OpaqueTicket, PageRef,
-    Participant, ParticipantId, ParticipantLeft, ParticipantPresence, PeerId, Point, Presence,
-    Reject, RejectCode, RenewTicket, Role, SessionId, Snapshot, Submit, UndoOutcome, UndoRequest,
-    UndoRequestId, UndoResult, VerifiedAuthMetadata, Viewport, Welcome, WireLimits,
-    COLLAB_PROTOCOL_VERSION, MAX_COLLAB_PROFILE_AVATAR_URL_BYTES,
+    CommitAuthor, CommitSeq, ConnectionPrincipal, DocumentFieldChange, Epoch, FrameEnvelope,
+    OpaqueTicket, PageRef, Participant, ParticipantId, ParticipantLeft, ParticipantPresence,
+    PeerId, Point, Presence, Reject, RejectCode, RenewTicket, Role, SessionId, Snapshot, Submit,
+    SubmitAccepted, UndoOutcome, UndoRequest, UndoRequestId, UndoResult, VerifiedAuthMetadata,
+    Viewport, Welcome, WireLimits, COLLAB_PROTOCOL_VERSION, LARGE_EDIT_SESSION_PREFIX,
+    MAX_AUTHORED_TXN_BYTES, MAX_COLLAB_PROFILE_AVATAR_URL_BYTES,
     MAX_COLLAB_PROFILE_DISPLAY_NAME_BYTES, MAX_COLLAB_PROFILE_DISPLAY_NAME_CHARS,
-    MAX_DOCUMENT_NODES, MAX_ENVELOPE_BYTES, MAX_IDENTIFIER_BYTES, MAX_OPAQUE_TICKET_BYTES,
-    MAX_OPS_PER_TXN, MAX_PRESENCE_BYTES, MAX_PROCESSED_SUBTREE_NODES_PER_OP, MAX_TREE_DEPTH,
-    MAX_TXN_BYTES, MAX_VALIDATION_NODE_VISITS_PER_TXN,
+    MAX_DOCUMENT_NODES, MAX_ENVELOPE_BYTES, MAX_IDENTIFIER_BYTES, MAX_LARGE_TXN_BYTES,
+    MAX_OPAQUE_TICKET_BYTES, MAX_OPS_PER_TXN, MAX_PRESENCE_BYTES,
+    MAX_PROCESSED_SUBTREE_NODES_PER_OP, MAX_TREE_DEPTH, MAX_TXN_BYTES,
+    MAX_VALIDATION_NODE_VISITS_PER_TXN,
 };
 pub use reapply::{reapply_property_changes, ReapplyError};
 pub use session::OwnerSessionCore;

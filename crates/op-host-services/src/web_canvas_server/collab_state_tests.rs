@@ -53,7 +53,7 @@ fn an_idle_daemon_passes_every_source_through_untouched() {
 }
 
 #[test]
-fn an_active_owner_may_write_but_ai_and_mcp_may_not() {
+fn an_active_owner_may_write_and_so_may_ai_and_mcp() {
     let mut state = daemon();
     in_session(
         &mut state,
@@ -62,30 +62,33 @@ fn an_active_owner_may_write_but_ai_and_mcp_may_not() {
     );
     assert!(state.collab_session_is_active());
 
-    assert!(state
-        .gate_daemon_mutation(DOCUMENT_EDIT, CollabEditSource::User)
-        .is_ok());
-    for source in [CollabEditSource::Ai, CollabEditSource::Mcp] {
-        let refusal = state
-            .gate_daemon_mutation(DOCUMENT_EDIT, source)
-            .expect_err("desktop refuses these during a session, so the daemon must too");
-        assert_eq!(refusal.code(), "collab-active");
-        assert_eq!(refusal.http_status(), "409 Conflict");
+    for source in [
+        CollabEditSource::User,
+        CollabEditSource::Ai,
+        CollabEditSource::Mcp,
+    ] {
+        assert!(state.gate_daemon_mutation(DOCUMENT_EDIT, source).is_ok());
     }
 }
 
 #[test]
-fn a_viewer_is_read_only_for_its_own_writes() {
+fn a_viewer_is_read_only_whoever_writes_for_it() {
     let mut state = daemon();
     in_session(
         &mut state,
         CollabConnectionPhase::Active,
         CollabUiRole::Viewer,
     );
-    let refusal = state
-        .gate_daemon_mutation(DOCUMENT_EDIT, CollabEditSource::User)
-        .expect_err("a viewer cannot write");
-    assert_eq!(refusal.code(), "collab-readonly");
+    for source in [
+        CollabEditSource::User,
+        CollabEditSource::Ai,
+        CollabEditSource::Mcp,
+    ] {
+        let refusal = state
+            .gate_daemon_mutation(DOCUMENT_EDIT, source)
+            .expect_err("a viewer cannot write");
+        assert_eq!(refusal.code(), "collab-readonly");
+    }
 }
 
 #[test]
@@ -156,7 +159,7 @@ fn apply_gated_separates_a_refusal_from_a_no_op() {
     in_session(
         &mut state,
         CollabConnectionPhase::Active,
-        CollabUiRole::Owner,
+        CollabUiRole::Viewer,
     );
     let insert = EditorCommand::InsertNode {
         kind: "rect".into(),
@@ -171,8 +174,8 @@ fn apply_gated_separates_a_refusal_from_a_no_op() {
     };
     let refusal = state
         .apply_gated(insert, CollabEditSource::Mcp)
-        .expect_err("an MCP write during a session must be a typed refusal");
-    assert_eq!(refusal.code(), "collab-active");
+        .expect_err("an MCP write for a viewer must be a typed refusal");
+    assert_eq!(refusal.code(), "collab-readonly");
 }
 
 #[test]
@@ -410,7 +413,7 @@ fn seed_baseline(state: &mut WebCanvasState, name: &str, thumb_id: &str) {
     let body = seeded_body(name, thumb_id);
     let mut push = PendingDocumentPush::parse(&body, ServeMode::Local).expect("parses");
     let prepared = push.prepared.take().expect("a document push");
-    state.editor.doc = prepared.into_document();
+    *state.editor.doc = prepared.into_document();
 }
 
 /// The node name the daemon's document currently carries.
@@ -443,7 +446,7 @@ fn a_session_rejected_ingest_rolls_the_thumbnail_registry_back() {
     let baseline_doc = state.editor.doc.clone();
     let _lane = with_owner_session(
         &mut state,
-        op_collab_host::test_support::owner_session(baseline_doc),
+        op_collab_host::test_support::owner_session(baseline_doc.into_inner()),
     );
 
     jian_ops_schema::image_thumbs::store_thumb(KEPT, vec![4, 5, 6]);
@@ -491,7 +494,9 @@ fn a_standalone_fallback_failure_keeps_the_new_thumbnails() {
     let baseline_doc = state.editor.doc.clone();
     let _lane = with_owner_session(
         &mut state,
-        op_collab_host::test_support::owner_session_with_saturated_command_lane(baseline_doc),
+        op_collab_host::test_support::owner_session_with_saturated_command_lane(
+            baseline_doc.into_inner(),
+        ),
     );
 
     // Same document shape, renamed node: a supported diff, so the session gets

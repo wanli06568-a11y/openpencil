@@ -31,10 +31,31 @@ impl WidgetHost {
     /// a drag: the LayerPanel's Pages / Layers divider, then the timeline's
     /// grips. `""` hands the canvas back to the default arrow.
     pub fn resize_cursor_css(&self, x: f32, y: f32) -> &'static str {
+        if let Some(text) = op_editor_ui::widgets::document_find::text_cursor(
+            &self.editor_state,
+            x,
+            y,
+            self.last_viewport_w,
+            self.last_viewport_h,
+        ) {
+            return if text { "text" } else { "" };
+        }
         if self.editor_state.editor_ui.prototype.moving_label() {
             return "move";
         }
         let point = op_editor_ui::Point2D::new(x, y);
+        if let Some(hint) = op_editor_ui::widgets::page_organizer::cursor_hint(
+            &self.editor_state,
+            point,
+            self.last_viewport_w,
+            self.last_viewport_h,
+        ) {
+            return match hint {
+                jian_core::CursorHint::Text => "text",
+                jian_core::CursorHint::Pointer => "pointer",
+                _ => "",
+            };
+        }
         let split = op_editor_ui::widgets::layer_split_flow::drag_cursor(&self.editor_state)
             .or_else(|| {
                 self.editor_state.editor_ui.sidebar_open.then(|| {

@@ -2,6 +2,7 @@
 mod actor;
 mod admission;
 mod auth;
+pub(crate) mod background_edit;
 mod discarded_edit;
 mod effects;
 mod effects_wire;
@@ -16,10 +17,8 @@ mod region_pref;
 pub(crate) mod relay;
 mod relay_bootstrap;
 mod support;
-// Fixtures for downstream test suites; see `test_support` for why this is not
-// a production surface. Lives inside `runtime` because standing up an
-// activated owner session needs this module's private actor + channel
-// internals.
+// Fixtures for downstream test suites; see `test_support`. Inside `runtime`
+// because an activated owner session needs its private actor and channels.
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub(crate) mod types;
@@ -31,7 +30,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use actor::{
-    random_identifier, set_guest_ui, set_owner_ui, EditorActor, GuestActor, OwnerActor,
+    random_session_id, set_guest_ui, set_owner_ui, EditorActor, GuestActor, OwnerActor,
     PendingGuestAdmission,
 };
 use admission::PendingOwnerAdmissions;
@@ -420,7 +419,7 @@ impl CollabRuntime {
             None
         };
         self.leave(host);
-        let session_id = SessionId::from(random_identifier("session")?);
+        let session_id = random_session_id()?;
         let epoch = random_epoch()?;
         host.editor_state_mut()
             .editor_ui
@@ -769,8 +768,7 @@ impl CollabRuntime {
         // bytes, and that cache is process-global. In a test binary it is
         // shared with the decode tests, whose queued avatar id goes byte-less
         // the instant this runs — so the rotation takes the same guard they
-        // do. Guarding here rather than at each collab test is the point:
-        // this is production code, so the test call sites cannot cover it.
+        // do. This is production code, so the collab tests cannot take it.
         #[cfg(test)]
         let _avatar_guard = crate::lock_avatar_test_registry();
         self.generation = self.generation.checked_add(1).unwrap_or(1);
@@ -785,6 +783,8 @@ impl CollabRuntime {
 
 #[cfg(test)]
 mod conflict_tests;
+#[cfg(test)]
+mod model3d_tests;
 #[cfg(test)]
 mod poll_tests;
 #[cfg(test)]

@@ -139,11 +139,15 @@ impl CollabRuntime {
             .take()
             .expect("stash presence was checked above");
         host.editor_state_mut().editor_ui.collab.discarded_edit = None;
-        match op_collab::reapply_property_changes(&host.editor_state().doc, &changes) {
+        match op_collab::reapply_property_changes(
+            &host.editor_state().doc,
+            &changes,
+            Some(op_editor_core::shared_merge::merge_shared_field),
+        ) {
             Ok(desired) => {
                 // Mutating the document inside the capture mirrors a GUI
                 // gesture: end_local_edit diffs it and bumps the revision.
-                host.editor_state_mut().doc = desired;
+                *host.editor_state_mut().doc = desired;
             }
             Err(_) => {
                 // The target node no longer exists; finish as a no-op.

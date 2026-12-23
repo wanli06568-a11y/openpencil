@@ -149,9 +149,7 @@ impl WidgetHostNative {
             let mutation = match &hit {
                 op_editor_ui::widgets::LayerPanelHit::ToggleHidden(_)
                 | op_editor_ui::widgets::LayerPanelHit::ToggleLocked(_) => {
-                    Some(op_editor_core::CollabDocumentMutation::Unsupported(
-                        op_editor_core::CollabUnsupportedFeature::VisibilityAndLocking,
-                    ))
+                    Some(op_editor_core::CollabDocumentMutation::NodePropertyBatch)
                 }
                 op_editor_ui::widgets::LayerPanelHit::AddPage
                 | op_editor_ui::widgets::LayerPanelHit::DeletePage(_) => {
@@ -159,7 +157,12 @@ impl WidgetHostNative {
                         op_editor_core::CollabUnsupportedFeature::PageStructure,
                     ))
                 }
-                op_editor_ui::widgets::LayerPanelHit::Page(_)
+                op_editor_ui::widgets::LayerPanelHit::NewGroup
+                | op_editor_ui::widgets::LayerPanelHit::Organize
+                | op_editor_ui::widgets::LayerPanelHit::Group(_)
+                | op_editor_ui::widgets::LayerPanelHit::GroupAdd(_)
+                | op_editor_ui::widgets::LayerPanelHit::GroupMenu(_)
+                | op_editor_ui::widgets::LayerPanelHit::Page(_)
                 | op_editor_ui::widgets::LayerPanelHit::Layer(_)
                 | op_editor_ui::widgets::LayerPanelHit::ToggleCollapsed(_) => None,
             };

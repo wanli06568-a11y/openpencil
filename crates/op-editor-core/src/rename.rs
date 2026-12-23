@@ -13,7 +13,6 @@ use crate::node_id::NodeId;
 use crate::pen_node_ext::PenNodeExt;
 use crate::state::EditorState;
 use crate::ui_draft::{LayerContextTarget, LayerRenameState};
-use crate::walkers::find_node_mut;
 use jian_core::text_input::TextInputState;
 
 impl EditorState {
@@ -132,16 +131,18 @@ impl EditorState {
             }
             LayerContextTarget::Layer(id) => {
                 let can_edit_links = self.editor_ui.can_edit_prototype_connections();
-                if let Some(node) = find_node_mut(self.active_children_mut(), &id) {
+                if let Some(node) = self.node_mut(&id) {
                     if !can_edit_links && crate::prototype::is_flow_annotation(node) {
                         return true;
                     }
                     let base = node.base_mut();
                     if base.name.as_deref() != Some(draft.as_str()) {
-                        base.name = Some(draft);
+                        base.name = Some(draft.clone());
                         changed = true;
                     }
                 }
+                // A component is listed under its layer's name.
+                changed |= self.components.rename(&id, draft.trim());
             }
         }
         if changed {

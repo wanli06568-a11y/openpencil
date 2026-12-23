@@ -8,12 +8,44 @@ use op_editor_ui::Point2D;
 use super::WidgetHost;
 
 impl WidgetHost {
+    pub(in crate::widget_host) fn page_navigation_move(&mut self, x: f32, y: f32) -> bool {
+        let point = op_editor_ui::Point2D::new(x, y);
+        if op_editor_ui::widgets::page_organizer::hover(
+            &mut self.editor_state,
+            point,
+            self.find_input_geometry.as_ref(),
+            self.last_viewport_w,
+            self.last_viewport_h,
+            self.now_ms,
+        ) {
+            self.mark_dirty();
+            return true;
+        }
+        if self.editor_state.page_nav.drag.is_some() {
+            let panel = self.layer_panel();
+            let rect = self.layers_content_rect(self.last_viewport_h);
+            op_editor_ui::widgets::page_organizer::pointer(
+                &mut self.editor_state,
+                &panel,
+                rect,
+                point,
+            );
+            self.mark_dirty();
+            return true;
+        }
+        false
+    }
     pub(in crate::widget_host) fn cursor_move_modal_tiers(
         &mut self,
         x: f32,
         y: f32,
     ) -> Option<bool> {
         let (vw, vh) = (self.last_viewport_w, self.last_viewport_h);
+        if let Some(changed) =
+            op_editor_ui::widgets::document_find::pointer_move(self, x, y, vw, vh)
+        {
+            return Some(changed);
+        }
         if self.drag_variable_columns(x, vw, vh) {
             return Some(true);
         }

@@ -12,9 +12,10 @@ use std::collections::BTreeMap;
 use jian_ops_schema::PenDocument;
 
 use crate::{
-    apply_txn, canonical_node_hash, diff_fields::apply_changes_to_node, diff_index::TreeIndex,
-    ApplyContext, CanonicalHashError, CollabApplyError, CollabOp, CollabTxn, DiffError,
-    NodeFieldChange,
+    diff_index::TreeIndex,
+    document_field::{current_target, replace_fields, ReplaceError},
+    field_merge::{merge_change, FieldMerge},
+    ApplyContext, CanonicalHashError, CollabApplyError, DiffError, NodeFieldChange,
 };
 
 /// Failure to re-apply a previously discarded property edit.
@@ -40,6 +41,7 @@ pub enum ReapplyError {
 pub fn reapply_property_changes(
     document: &PenDocument,
     changes: &[NodeFieldChange],
+    merge: Option<FieldMerge>,
 ) -> Result<PenDocument, ReapplyError> {
     let mut grouped: BTreeMap<&str, Vec<NodeFieldChange>> = BTreeMap::new();
     for change in changes {
@@ -49,25 +51,27 @@ pub fn reapply_property_changes(
             .push(change.clone());
     }
     let mut desired = document.clone();
-    for (node_id, changes) in grouped {
-        let index = TreeIndex::build(&desired)?;
-        let entry = index
-            .entry(node_id)
-            .ok_or_else(|| ReapplyError::NodeMissing {
-                node_id: node_id.to_owned(),
-            })?;
-        let replacement = apply_changes_to_node(entry.node, &changes)?;
-        let operation = CollabOp::ReplaceExact {
-            page: entry.page.clone(),
+    for (node_id, mut changes) in grouped {
+        let missing = || ReapplyError::NodeMissing {
             node_id: node_id.to_owned(),
-            expected_hash: canonical_node_hash(entry.node)?,
-            node: replacement,
         };
-        desired = apply_txn(
-            &desired,
-            &CollabTxn::new(vec![operation]),
-            &ApplyContext::standalone_trusted(),
-        )?;
+        let index = TreeIndex::build(&desired)?;
+        for change in &mut changes {
+            // Keep what others have done to the rest of a structured field.
+            let (_, current) = current_target(&desired, &index, change)?.ok_or_else(missing)?;
+            if let Some(merged) = merge_change(change, &current, merge, true) {
+                change.desired = merged;
+            }
+        }
+        let context = ApplyContext::standalone_trusted();
+        desired = replace_fields(&desired, node_id, &changes, &context)
+            .map_err(|error| match error {
+                ReplaceError::Missing => missing(),
+                ReplaceError::Diff(error) => error.into(),
+                ReplaceError::Hash(error) => error.into(),
+                ReplaceError::Apply(error) => error.into(),
+            })?
+            .0;
     }
     Ok(desired)
 }

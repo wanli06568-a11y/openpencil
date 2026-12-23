@@ -9,6 +9,10 @@ pub struct DiffContext {
     pub role: Role,
     pub next_id_counter: Option<u64>,
     pub limits: ApplyLimits,
+    /// Largest transaction the edit may become, as encoded for the wire.
+    pub max_txn_bytes: usize,
+    /// Whether the owner understands document-level edits.
+    pub document_fields: bool,
 }
 
 impl DiffContext {
@@ -18,7 +22,16 @@ impl DiffContext {
             role,
             next_id_counter,
             limits: ApplyLimits::default(),
+            max_txn_bytes: crate::MAX_AUTHORED_TXN_BYTES as usize,
+            document_fields: false,
         }
+    }
+
+    /// Allow what the owner of `session` accepts.
+    pub fn in_session(mut self, session: &crate::SessionId) -> Self {
+        self.max_txn_bytes = session.max_authored_txn_bytes();
+        self.document_fields = session.accepts_large_edits();
+        self
     }
 }
 
@@ -47,11 +60,92 @@ pub enum SupportedNodeField {
     Content,
     X2,
     Y2,
+    /// The 3D scene a rectangle carries in `explain`. Other `explain` text is
+    /// not synchronised.
+    Model3d,
+    /// How a node's own property changes ease.
+    Transition,
+    /// Keyframe animations, as one list.
+    Animations,
+    /// A container's embedded soundtracks, as one list.
+    AudioTracks,
+    /// A setting of the document rather than a layer, by its file-format
+    /// name; see [`crate::document_field`].
+    Document(&'static str),
+    /// A setting copied as it is, by its file-format name.
+    Plain(&'static str),
 }
 
+/// Settings that travel as they are. Interactions, component links and shared
+/// variables are absent: their meaning depends on other parts of a document.
+const PLAIN_FIELDS: &[&str] = &[
+    "role",
+    "semantics",
+    "constraints",
+    "visible",
+    "locked",
+    "pin",
+    "flipX",
+    "flipY",
+    "mask",
+    "maskType",
+    "blendMode",
+    "theme",
+    "effects",
+    "stickyChildren",
+    "innerRadius",
+    "startAngle",
+    "sweepAngle",
+    "polygonCount",
+    "d",
+    "anchors",
+    "closed",
+    "fillRule",
+    "iconId",
+    "iconFontName",
+    "iconFontFamily",
+    "fontFamily",
+    "fontSize",
+    "fontWeight",
+    "fontStyle",
+    "letterSpacing",
+    "lineHeight",
+    "textAlign",
+    "textAlignVertical",
+    "textGrowth",
+    "underline",
+    "strikethrough",
+    "src",
+    "objectFit",
+    "exposure",
+    "contrast",
+    "saturation",
+    "temperature",
+    "tint",
+    "highlights",
+    "shadows",
+    "imagePrompt",
+    "imageSearchQuery",
+    "placeholder",
+    "value",
+    "secure",
+    "returnKeyHint",
+    "leadingIcon",
+    "trailingIcon",
+    "maxVisibleLines",
+    "options",
+    "checked",
+    "label",
+    "min",
+    "max",
+    "step",
+    "indeterminate",
+    "tabs",
+    "states",
+];
+
 impl SupportedNodeField {
-    /// Canonical schema field name, also used as the display token in
-    /// conflict notices.
+    /// Canonical schema field name.
     pub const fn wire_name(self) -> &'static str {
         match self {
             Self::Name => "name",
@@ -77,6 +171,19 @@ impl SupportedNodeField {
             Self::Content => "content",
             Self::X2 => "x2",
             Self::Y2 => "y2",
+            Self::Model3d => "explain",
+            Self::Transition => "transition",
+            Self::Animations => "animations",
+            Self::AudioTracks => "audioTracks",
+            Self::Document(name) | Self::Plain(name) => name,
+        }
+    }
+
+    /// Name shown to people in conflict notices.
+    pub const fn display_name(self) -> &'static str {
+        match self {
+            Self::Model3d => "3D",
+            other => other.wire_name(),
         }
     }
 
@@ -105,7 +212,11 @@ impl SupportedNodeField {
             "content" => Self::Content,
             "x2" => Self::X2,
             "y2" => Self::Y2,
-            _ => return None,
+            "explain" => Self::Model3d,
+            "transition" => Self::Transition,
+            "animations" => Self::Animations,
+            "audioTracks" => Self::AudioTracks,
+            other => Self::Plain(PLAIN_FIELDS.iter().find(|name| **name == other)?),
         })
     }
 }
@@ -179,12 +290,12 @@ pub enum DiffError {
     UnsupportedFieldValue { node_id: String, field: String },
     #[error("node `{node_id}` cannot move between collaboration page roots")]
     CrossPageMove { node_id: String },
-    #[error("M1 does not combine existing-node property edits with structural edits")]
-    MixedPropertyAndStructure,
     #[error("collaboration index does not fit the fixed-width wire representation")]
     IndexOverflow,
     #[error("generated transaction has {actual} operations; limit is {limit}")]
     TooManyOperations { actual: usize, limit: usize },
+    #[error("generated transaction is {actual} bytes; limit is {limit}")]
+    TransactionTooLarge { actual: usize, limit: usize },
     #[error("generated transaction failed exact replay: {0}")]
     Replay(#[source] CollabApplyError),
     #[error("generated transaction replay hash differs from authored after document")]

@@ -98,6 +98,7 @@ pub mod property_panel_code;
 pub mod property_panel_collab;
 pub mod property_panel_commit;
 pub mod property_panel_compositing;
+mod property_panel_constraints;
 pub mod property_panel_corner;
 pub mod property_panel_dispatch;
 pub mod property_panel_dispatch_support;
@@ -160,6 +161,7 @@ mod property_panel_test_support;
 #[cfg(test)]
 mod property_panel_tests;
 pub mod property_panel_text;
+mod property_panel_text_decoration;
 pub(crate) mod property_panel_text_input;
 #[cfg(test)]
 mod property_panel_text_tests;
@@ -466,12 +468,14 @@ pub mod mobile_chrome;
 mod mobile_layout_tests;
 pub mod mobile_more_panel;
 pub mod motion_timeline;
+pub mod motion_timeline_audio;
 pub mod motion_timeline_flow;
 pub mod motion_timeline_layout;
 pub mod motion_timeline_paint;
 pub(crate) mod motion_timeline_rows;
 pub mod overlay_hover_flow;
 pub mod overlay_press_flow;
+pub mod page_organizer;
 pub mod property_panel_color_variables;
 #[cfg(test)]
 mod property_panel_color_variables_tests;

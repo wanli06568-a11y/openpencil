@@ -117,6 +117,8 @@ pub struct WidgetSummary {
     pub min: String,
     pub max: String,
     pub step: String,
+    /// `maxVisibleLines` (TextArea), empty for no limit.
+    pub max_lines: String,
     /// Count of authored `options` (Select / RadioGroup) — read-only
     /// affordance; the row editor is a follow-up.
     pub option_count: usize,
@@ -142,6 +144,8 @@ pub struct TextSummary {
     pub align: TextAlignValue,
     pub vertical_align: TextVerticalAlignValue,
     pub growth: TextGrowthValue,
+    pub underline: bool,
+    pub strikethrough: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

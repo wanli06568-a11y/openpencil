@@ -1,6 +1,7 @@
 use super::{draw_icon, text_metrics, CanvasNodeDragOverlay, CanvasViewport, Icon, PaintCx};
 use crate::layout_scene::{LayoutScene, SceneNode};
-use crate::{Color, Point2D, Rect, TextLayout};
+use crate::{Color, Point2D, Rect, TextLayout, Theme};
+use jian_core::text_input::TextInputState;
 use op_editor_core::pen_node_ext::PenNodeExt;
 use op_editor_core::prototype::{
     connections, screens, Adjustment, FlowStyle, Link, LinkDrag, LinkKind,
@@ -9,6 +10,7 @@ use op_editor_core::{EditorState, LayerContextTarget, NodeId, Tool};
 use std::collections::HashMap;
 mod curve;
 mod layout;
+mod retained;
 pub use layout::Overlay;
 pub mod tooltip;
 use curve::{center, Curve};
@@ -185,29 +187,69 @@ fn tools(link: &Link, path: &Curve, canvas: Rect, scale: f32) -> Vec<(Point2D, I
         .collect()
 }
 
-fn show_label(cx: &mut PaintCx<'_>, point: Point2D, text: &str, editing: bool) {
+const LABEL_INK: Color = Color {
+    r: 0.16,
+    g: 0.10,
+    b: 0.04,
+    a: 1.,
+};
+
+fn show_label(cx: &mut PaintCx<'_>, point: Point2D, text: &str) {
     let value = crate::util::ellipsize_to_width(text, 172., |part| {
         text_metrics::measure_chrome(cx.backend, part, 13.)
     });
     let width = text_metrics::measure_chrome(cx.backend, &value, 13.);
     let rect = Rect::xywh(point.x - width * 0.5 - 10., point.y - 12., width + 20., 24.);
-    let ink = Color {
-        r: 0.16,
-        g: 0.10,
-        b: 0.04,
-        a: 1.,
-    };
-    cx.backend
-        .fill_round_rect(rect, 12., if editing { Color::WHITE } else { NOTE });
+    cx.backend.fill_round_rect(rect, 12., NOTE);
     let run = TextLayout::single_run(
         &value,
         "system-ui",
         13.,
-        ink.to_jian(),
+        LABEL_INK.to_jian(),
         Point2D::new(0., 0.),
     );
     cx.backend
         .draw_text(&run, Point2D::new(rect.origin.x + 10., point.y + 4.5));
+}
+
+fn edit_label(
+    cx: &mut PaintCx<'_>,
+    point: Point2D,
+    input: &TextInputState,
+    theme: Theme,
+    now_ms: u64,
+) {
+    // Keep the white capsule centred on the route. The input scrolls the full
+    // draft at the width limit instead of truncating the editable text.
+    const PAD: f32 = 10.;
+    let width = cx
+        .backend
+        .measure_text_family(input.text(), 13., "Inter")
+        .min(172.);
+    let rect = Rect::xywh(
+        point.x - width * 0.5 - PAD,
+        point.y - 12.,
+        width + 2. * PAD,
+        24.,
+    );
+    cx.backend.fill_round_rect(rect, 12., Color::WHITE);
+    cx.backend.save();
+    cx.backend
+        .clip_rect(super::text_input::single_line_content_clip(rect, PAD));
+    super::property_panel_text_input::paint_text_input_view_value(
+        cx,
+        &Theme {
+            foreground: LABEL_INK,
+            ..theme
+        },
+        input,
+        rect,
+        13.,
+        PAD,
+        point.y + 4.5,
+        now_ms,
+    );
+    cx.backend.restore();
 }
 
 fn enabled(state: &EditorState) -> bool {
@@ -226,14 +268,18 @@ pub(super) fn paint(
     view: &CanvasViewport<'_>,
     canvas: Rect,
 ) {
-    let geometry = Geometry::new(view, canvas);
-    let scale = label_scale(state, geometry.zoom);
+    let scale = label_scale(state, view.viewport.zoom);
     let theme = view.theme;
     let ui = &state.editor_ui.prototype;
     let editable = enabled(state);
-    let mut links = connections(&state.prototype_roots());
+    let mut links = state.prototype_links();
+    let geometry = if ui.drag.is_some() {
+        Geometry::new(view, canvas)
+    } else {
+        retained::geometry(state, view, canvas, &links)
+    };
     if let Some(drag) = ui.drag.as_ref().filter(|drag| drag.adjustment.is_some()) {
-        if let Some(link) = links
+        if let Some(link) = std::sync::Arc::make_mut(&mut links)
             .iter_mut()
             .find(|link| Some(&**link) == drag.original.as_ref())
         {
@@ -242,7 +288,7 @@ pub(super) fn paint(
             }
         }
     }
-    let paths = geometry.paths(&links, state.editor_ui.connection_visibility());
+    let paths = retained::paths(&geometry, &links, state, canvas);
     cx.backend.save();
     cx.backend.clip_rect(canvas);
     let mut labels = Vec::new();
@@ -279,10 +325,7 @@ pub(super) fn paint(
                 let draft = state.ui.layer_rename.as_ref().filter(|draft| {
                     editable && draft.target == LayerContextTarget::Layer(id.clone())
                 });
-                let title = draft
-                    .map(|draft| format!("{}│", draft.input.text()))
-                    .unwrap_or_else(|| label.clone());
-                labels.push((path.middle, title, draft.is_some()));
+                labels.push((path.middle, label, draft));
                 (NOTE, *style)
             }
         };
@@ -309,12 +352,16 @@ pub(super) fn paint(
             controls = tools(link, &path, canvas, scale);
         }
     }
-    for (point, text, editing) in labels {
+    for (point, text, draft) in labels {
         if scale != 1. {
             cx.backend.save();
             cx.backend.scale(Point2D::new(scale, scale), point);
         }
-        show_label(cx, point, &text, editing);
+        if let Some(draft) = draft {
+            edit_label(cx, point, &draft.input, theme, view.now_ms);
+        } else {
+            show_label(cx, point, text);
+        }
         if scale != 1. {
             cx.backend.restore();
         }
@@ -461,7 +508,13 @@ pub fn press_at(
     if !enabled(state) {
         return false;
     }
-    let geometry = Geometry::new(&CanvasViewport::from_editor(state, scene), canvas);
+    let links = state.prototype_links();
+    let geometry = retained::geometry(
+        state,
+        &CanvasViewport::from_editor(state, scene),
+        canvas,
+        &links,
+    );
     let revision = state.document_revision();
     let drag = |source: NodeId, annotation: bool, original: Option<Link>| LinkDrag {
         pressed_at: (point.x, point.y),
@@ -489,9 +542,7 @@ pub fn press_at(
             }
         }
     }
-    let visibility = state.editor_ui.connection_visibility();
-    let links = connections(&state.prototype_roots());
-    let paths = geometry.paths(&links, visibility);
+    let paths = retained::paths(&geometry, &links, state, canvas);
     let scale = label_scale(state, geometry.zoom);
     let selected = state
         .editor_ui

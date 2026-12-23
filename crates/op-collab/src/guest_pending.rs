@@ -3,12 +3,13 @@ use std::{collections::BTreeMap, sync::Arc};
 use jian_ops_schema::PenDocument;
 
 use crate::{
-    apply_txn, apply_txn_tracked, canonical_node_hash,
-    diff_fields::{apply_changes_to_node, current_field_value},
+    apply_txn, apply_txn_tracked,
     diff_index::TreeIndex,
     diff_supported,
+    document_field::{current_target, replace_fields, ReplaceError},
+    field_merge::{rebased_value, FieldMerge},
     guest::GuestSessionCore,
-    ApplyContext, CollabMessage, CollabOp, CollabTxn, DiffContext, DiffError, EditChanges,
+    ApplyContext, CollabMessage, CollabTxn, DiffContext, DiffError, EditChanges,
     GuestConnectionState, GuestEffect, GuestError, NodeFieldChange, PendingCancelReason,
     PendingEdit, PendingEditStatus, Role, Submit,
 };
@@ -25,6 +26,14 @@ pub(crate) enum PendingRebase {
     Conflict(PendingCancelReason),
 }
 
+/// What a stale edit may do when it is replayed over newer history.
+pub(crate) struct RebasePolicy {
+    pub namespace: crate::PeerNamespace,
+    pub role: Role,
+    pub session_id: crate::SessionId,
+    pub merge: Option<FieldMerge>,
+}
+
 pub(crate) type CarriedPending = (
     Arc<PenDocument>,
     Option<PendingEdit>,
@@ -32,6 +41,15 @@ pub(crate) type CarriedPending = (
 );
 
 impl GuestSessionCore {
+    pub(crate) fn rebase_policy(&self) -> RebasePolicy {
+        RebasePolicy {
+            namespace: self.namespace.clone(),
+            role: self.role,
+            session_id: self.session_id.clone(),
+            merge: self.field_merge,
+        }
+    }
+
     /// Build a selective-undo request in its own idempotency counter domain.
     pub fn request_undo(
         &mut self,
@@ -117,7 +135,8 @@ impl GuestSessionCore {
             .next_client_counter
             .ok_or(GuestError::ClientCounterExhausted)?;
         let id_counter_before = self.next_id_counter;
-        let context = DiffContext::new(self.namespace.clone(), self.role, id_counter_before);
+        let context = DiffContext::new(self.namespace.clone(), self.role, id_counter_before)
+            .in_session(&self.session_id);
         let supported = diff_supported(confirmed, desired_after, &context)?;
 
         let mut apply_context = ApplyContext::for_peer_namespace_at(
@@ -149,6 +168,7 @@ impl GuestSessionCore {
             changes: supported.changes,
             status: PendingEditStatus::Submitted,
             deferred_reject: None,
+            accepted_seq: None,
             id_counter_before,
         });
         Ok(GuestEffect::Send(CollabMessage::Submit(submit)))
@@ -163,7 +183,7 @@ impl GuestSessionCore {
             .as_ref()
             .ok_or(GuestError::NoConfirmedDocument)?
             .clone();
-        match rebase_pending(&pending, &confirmed, &self.namespace, self.role)? {
+        match rebase_pending(&pending, &confirmed, &self.rebase_policy())? {
             PendingRebase::Rebased {
                 desired,
                 txn,
@@ -248,21 +268,29 @@ impl GuestSessionCore {
 pub(crate) fn rebase_pending(
     pending: &PendingEdit,
     confirmed: &PenDocument,
-    namespace: &crate::PeerNamespace,
-    role: Role,
+    policy: &RebasePolicy,
 ) -> Result<PendingRebase, GuestError> {
     let desired = match &pending.changes {
         EditChanges::Property(changes) => {
-            let Some(desired) = rebase_property_changes(confirmed, changes)? else {
-                let conflict = property_conflict(confirmed, changes)?;
+            let Some(desired) = rebase_property_changes(confirmed, changes, policy.merge)? else {
+                let conflict = property_conflict(confirmed, changes, policy.merge)?;
                 return Ok(PendingRebase::Conflict(conflict));
             };
             desired
         }
-        EditChanges::Structure(_) => {
+        EditChanges::Structure(structure) => {
+            // Only this peer creates ids in its namespace, so layers that are
+            // already there mean the edit was committed.
+            let index = TreeIndex::build(confirmed).map_err(GuestError::UnsupportedEdit)?;
+            let inserted = &structure.inserted_ids;
+            if !inserted.is_empty() && inserted.iter().all(|id| index.entry(id).is_some()) {
+                return Ok(PendingRebase::AlreadySatisfied {
+                    desired: confirmed.clone(),
+                });
+            }
             let mut context = ApplyContext::for_peer_namespace_at(
-                namespace.clone(),
-                role,
+                policy.namespace.clone(),
+                policy.role,
                 pending.id_counter_before,
             );
             context.limits = crate::ApplyLimits::default();
@@ -276,7 +304,12 @@ pub(crate) fn rebase_pending(
             }
         }
     };
-    let context = DiffContext::new(namespace.clone(), role, pending.id_counter_before);
+    let context = DiffContext::new(
+        policy.namespace.clone(),
+        policy.role,
+        pending.id_counter_before,
+    )
+    .in_session(&policy.session_id);
     match diff_supported(confirmed, &desired, &context) {
         Ok(supported) => Ok(PendingRebase::Rebased {
             desired,
@@ -285,7 +318,7 @@ pub(crate) fn rebase_pending(
         }),
         Err(DiffError::NoDocumentChange) => Ok(PendingRebase::AlreadySatisfied { desired }),
         Err(_) => Ok(PendingRebase::Conflict(match &pending.changes {
-            EditChanges::Property(changes) => property_conflict(confirmed, changes)?,
+            EditChanges::Property(changes) => property_conflict(confirmed, changes, policy.merge)?,
             EditChanges::Structure(_) => PendingCancelReason::StructuralConflict,
         })),
     }
@@ -294,48 +327,39 @@ pub(crate) fn rebase_pending(
 fn rebase_property_changes(
     confirmed: &PenDocument,
     changes: &[NodeFieldChange],
+    merge: Option<FieldMerge>,
 ) -> Result<Option<PenDocument>, GuestError> {
     let current_index = TreeIndex::build(confirmed).map_err(GuestError::UnsupportedEdit)?;
-    for change in changes {
-        let Some(entry) = current_index.entry(&change.node_id) else {
-            return Ok(None);
-        };
-        if entry.page != change.page {
-            return Ok(None);
-        }
-        let current =
-            current_field_value(entry.node, change.field).map_err(GuestError::UnsupportedEdit)?;
-        if current != change.before && current != change.desired {
-            return Ok(None);
-        }
-    }
-
     let mut grouped: BTreeMap<&str, Vec<NodeFieldChange>> = BTreeMap::new();
     for change in changes {
+        let target = current_target(confirmed, &current_index, change);
+        let current = match target.map_err(GuestError::UnsupportedEdit)? {
+            Some((page, current)) if page == change.page => current,
+            _ => return Ok(None),
+        };
+        let Some(desired) = rebased_value(change, &current, merge) else {
+            return Ok(None);
+        };
         grouped
             .entry(change.node_id.as_str())
             .or_default()
-            .push(change.clone());
+            .push(NodeFieldChange {
+                before: current,
+                desired,
+                ..change.clone()
+            });
     }
     let mut desired = confirmed.clone();
     for (node_id, changes) in grouped {
-        let index = TreeIndex::build(&desired).map_err(GuestError::UnsupportedEdit)?;
-        let entry = index
-            .entry(node_id)
-            .ok_or(GuestError::NoConfirmedDocument)?;
-        let replacement =
-            apply_changes_to_node(entry.node, &changes).map_err(GuestError::UnsupportedEdit)?;
-        let operation = CollabOp::ReplaceExact {
-            page: entry.page.clone(),
-            node_id: node_id.to_owned(),
-            expected_hash: canonical_node_hash(entry.node)?,
-            node: replacement,
-        };
-        desired = apply_txn(
-            &desired,
-            &CollabTxn::new(vec![operation]),
-            &ApplyContext::standalone_trusted(),
-        )?;
+        let context = ApplyContext::standalone_trusted();
+        desired = replace_fields(&desired, node_id, &changes, &context)
+            .map_err(|error| match error {
+                ReplaceError::Missing => GuestError::NoConfirmedDocument,
+                ReplaceError::Diff(error) => GuestError::UnsupportedEdit(error),
+                ReplaceError::Hash(error) => error.into(),
+                ReplaceError::Apply(error) => error.into(),
+            })?
+            .0;
     }
     Ok(Some(desired))
 }
@@ -343,18 +367,16 @@ fn rebase_property_changes(
 fn property_conflict(
     confirmed: &PenDocument,
     changes: &[NodeFieldChange],
+    merge: Option<FieldMerge>,
 ) -> Result<PendingCancelReason, GuestError> {
     let index = TreeIndex::build(confirmed).map_err(GuestError::UnsupportedEdit)?;
     for change in changes {
-        let Some(entry) = index.entry(&change.node_id) else {
-            return Ok(PendingCancelReason::PropertyConflict {
-                node_id: change.node_id.clone(),
-                field: change.field.wire_name().to_owned(),
-            });
-        };
-        let current =
-            current_field_value(entry.node, change.field).map_err(GuestError::UnsupportedEdit)?;
-        if entry.page != change.page || (current != change.before && current != change.desired) {
+        let target =
+            current_target(confirmed, &index, change).map_err(GuestError::UnsupportedEdit)?;
+        let keeps = target.is_some_and(|(page, current)| {
+            page == change.page && rebased_value(change, &current, merge).is_some()
+        });
+        if !keeps {
             return Ok(PendingCancelReason::PropertyConflict {
                 node_id: change.node_id.clone(),
                 field: change.field.wire_name().to_owned(),
@@ -367,10 +389,9 @@ fn property_conflict(
 pub(crate) fn carry_pending_over_confirmed(
     pending: &PendingEdit,
     confirmed: &Arc<PenDocument>,
-    namespace: &crate::PeerNamespace,
-    role: Role,
+    policy: &RebasePolicy,
 ) -> Result<CarriedPending, GuestError> {
-    match rebase_pending(pending, confirmed, namespace, role)? {
+    match rebase_pending(pending, confirmed, policy)? {
         PendingRebase::Rebased {
             desired, changes, ..
         } => {

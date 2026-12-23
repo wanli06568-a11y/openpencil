@@ -16,7 +16,7 @@ impl WidgetHost {
     /// owns the keyboard, while a touch shell's software keyboard follows
     /// the composer's own focus or it could never be dismissed.
     pub(crate) fn text_input_focus_active(&self) -> bool {
-        if self.editor_state.find.is_some() {
+        if self.editor_state.navigation_open() {
             return true;
         }
         if self.editor_state.editor_ui.home.visible {
@@ -46,8 +46,21 @@ impl WidgetHost {
     /// and chat expose exact geometry; older fields fall back to the last
     /// pointer position so browser candidates never anchor at viewport (0, 0).
     pub(crate) fn ime_anchor_rect(&self) -> Option<Rect> {
-        if self.editor_state.find.is_some() {
-            return Some(Rect::xywh(28., 95., 240., 32.));
+        if let Some(dialog) = self.editor_state.page_nav.dialog.as_deref() {
+            return op_editor_ui::widgets::page_organizer::ime_anchor(
+                dialog,
+                self.find_input_geometry.as_ref(),
+                self.last_viewport_w,
+                self.last_viewport_h,
+            );
+        }
+        if let Some(find) = self.editor_state.find.as_ref() {
+            return Some(op_editor_ui::widgets::document_find::ime_anchor(
+                find,
+                self.find_input_geometry.as_ref(),
+                self.last_viewport_w,
+                self.last_viewport_h,
+            ));
         }
         if self.home_composer_owns_keyboard() {
             return self.home_ime_anchor_rect();
@@ -121,7 +134,7 @@ impl WidgetHost {
     /// list preserves normalized newlines; all other fields retain their
     /// existing single-line and per-character filters.
     pub fn apply_paste_text(&mut self, text: &str) -> bool {
-        if self.editor_state.find.is_some() {
+        if self.editor_state.navigation_open() {
             return op_editor_ui::widgets::document_find::input(self, text);
         }
         use op_editor_ui::widgets::host_residual_bridge::HostResidualExt;
@@ -187,6 +200,19 @@ mod tests {
         host.last_viewport_w = 1200.0;
         host.last_viewport_h = 800.0;
         host
+    }
+
+    #[test]
+    fn document_find_empty_commit_preserves_the_selected_query() {
+        let mut host = WidgetHost::new();
+        host.editor_state.editor_ui.home.visible = false;
+        assert!(host.document_find_key("f", true, false));
+        assert!(host.apply_paste_text("查找"));
+        assert!(host.document_find_key("a", true, false));
+        assert!(host.apply_paste_text(""));
+        let input = &host.editor_state.find.as_ref().unwrap().input;
+        assert_eq!(input.text(), "查找");
+        assert!(input.is_select_all());
     }
 
     #[test]

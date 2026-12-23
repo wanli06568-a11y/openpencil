@@ -50,10 +50,11 @@ impl WidgetHostNative {
         }
         self.refresh_layout_scene();
         let (sx, sy, sw, sh) = self.canvas_region(viewport_width, viewport_height);
-        if op_editor_ui::widgets::stage3d::press(
+        if op_editor_ui::widgets::stage3d::press_at(
             &mut self.editor_state,
             Rect::xywh(sx, sy, sw, sh),
             Point2D::new(x, y),
+            self.now_ms,
         ) {
             self.mark_dirty();
             return Some(true);
@@ -177,9 +178,7 @@ impl WidgetHostNative {
         if let Some((node_id, handle)) = self.arc_handle_hit(x, y, viewport_width, viewport_height)
         {
             if !self.collab_allows_document_mutation(
-                op_editor_core::CollabDocumentMutation::Unsupported(
-                    op_editor_core::CollabUnsupportedFeature::UnsupportedNodeProperty,
-                ),
+                op_editor_core::CollabDocumentMutation::NodePropertyBatch,
             ) {
                 return true;
             }
@@ -271,8 +270,12 @@ impl WidgetHostNative {
                 return true;
             }
         }
-        let canvas = CanvasViewport::from_editor(&self.editor_state, &self.layout_scene);
-        if let Some(node_id) = canvas.frame_label_at_point(canvas_rect, Point2D::new(x, y)) {
+        if let Some(node_id) = CanvasViewport::editor_frame_label_at_point(
+            &self.editor_state,
+            &self.layout_scene,
+            canvas_rect,
+            Point2D::new(x, y),
+        ) {
             let movable = self.movable_frame_label(&node_id);
             let ec_id = op_editor_core::NodeId::new(&node_id);
             let handled = self.apply_canvas_node_press(

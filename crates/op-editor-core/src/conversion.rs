@@ -4,7 +4,7 @@ use jian_ops_schema::conversion::{ConversionEntry, ConversionKind, ConversionSpe
 use jian_ops_schema::node::PenNode;
 use jian_ops_schema::PenDocument;
 
-use crate::id_allocator::{IdAllocError, IdAllocator, SequentialIdAllocator};
+use crate::id_allocator::{IdAllocError, IdAllocator};
 use crate::node_id::NodeId;
 use crate::pen_node_ext::PenNodeExt;
 use crate::state::EditorState;
@@ -56,7 +56,7 @@ pub fn upsert_component(
     source_path: Option<String>,
     source_hash: Option<String>,
 ) -> bool {
-    let Ok(mut allocator) = SequentialIdAllocator::for_document(&state.doc, 1) else {
+    let Ok(mut allocator) = state.document_ids(1) else {
         return false;
     };
     upsert_component_with_allocator(
@@ -137,7 +137,7 @@ pub fn upsert_screen(
     source_path: Option<String>,
     source_hash: Option<String>,
 ) -> bool {
-    let Ok(mut allocator) = SequentialIdAllocator::for_document(&state.doc, 1) else {
+    let Ok(mut allocator) = state.document_ids(1) else {
         return false;
     };
     upsert_screen_with_allocator(state, key, root, source_path, source_hash, &mut allocator)
@@ -295,7 +295,7 @@ fn remap_node_by_source_id(
     }
     node.base_mut().id = target_id.clone();
     out.insert(source_id, target_id);
-    if let Some(children) = node.children_mut() {
+    if let Some(children) = node.existing_children_mut() {
         for child in children {
             if !remap_node_by_source_id(child, existing_ids, allocator, taken, out)? {
                 return Ok(false);

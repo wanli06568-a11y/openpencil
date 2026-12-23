@@ -40,17 +40,6 @@ fn document_with_rect(id: &str) -> PenDocument {
     .expect("valid test document")
 }
 
-fn expected_pen_rejection(role: CollabUiRole) -> CollabNoticeKind {
-    match role {
-        CollabUiRole::Viewer => {
-            CollabNoticeKind::Reject(op_editor_core::CollabRejectUiCode::ReadOnly)
-        }
-        CollabUiRole::Owner | CollabUiRole::Editor => CollabNoticeKind::UnsupportedEdit(
-            op_editor_core::CollabUnsupportedFeature::UnsupportedNodeProperty,
-        ),
-    }
-}
-
 #[test]
 fn owner_share_copy_queues_clipboard_text_in_the_pointer_event() {
     let endpoint = "192.168.1.8:43120";
@@ -175,7 +164,7 @@ fn supported_native_creation_paths_share_one_collaboration_allocator() {
 }
 
 #[test]
-fn viewer_and_unsupported_duplicate_fail_closed_without_consuming_ids() {
+fn a_viewer_consumes_no_ids_and_an_editor_may_duplicate() {
     let mut host = WidgetHostNative::new();
     host.enable_collaboration_ids(PeerNamespace::try_from("viewer").unwrap())
         .unwrap();
@@ -194,20 +183,9 @@ fn viewer_and_unsupported_duplicate_fail_closed_without_consuming_ids() {
         .create_node_for_active_tool(Point2D::new(1.0, 2.0))
         .expect("editor may create");
     host.editor_state_mut().set_single_selection(rect);
-    let before = host.editor_state().doc.clone();
     assert!(host.apply_duplicate());
-    assert_eq!(&host.editor_state().doc, &before);
-    assert_eq!(host.collaboration_id_next_counter(), Some(1));
-    assert!(matches!(
-        host.editor_state()
-            .editor_ui
-            .collab
-            .notice
-            .map(|notice| notice.kind),
-        Some(CollabNoticeKind::UnsupportedEdit(
-            op_editor_core::CollabUnsupportedFeature::Duplicate
-        ))
-    ));
+    assert_eq!(host.editor_state().selection.anchor.as_str(), "c_viewer_1");
+    assert_eq!(host.collaboration_id_next_counter(), Some(2));
 }
 
 #[test]
@@ -244,7 +222,7 @@ fn exhausted_namespace_keeps_snapshot_readable_and_creation_atomic() {
 #[test]
 fn viewer_property_step_discards_draft_without_mutating_document() {
     let mut host = WidgetHostNative::new();
-    host.editor_state_mut().doc = document_with_rect("rect");
+    *host.editor_state_mut().doc = document_with_rect("rect");
     host.editor_state_mut()
         .set_single_selection(op_editor_core::NodeId::new("rect"));
     set_active_role(&mut host, CollabUiRole::Viewer);
@@ -268,90 +246,120 @@ fn viewer_property_step_discards_draft_without_mutating_document() {
     ));
 }
 
-#[test]
-fn pen_start_is_hard_gated_for_every_collaboration_role() {
-    for (role, namespace) in [
-        (CollabUiRole::Owner, "pen-owner"),
-        (CollabUiRole::Editor, "pen-editor"),
-        (CollabUiRole::Viewer, "pen-viewer"),
-    ] {
-        let mut host = WidgetHostNative::new();
-        host.enable_collaboration_ids(PeerNamespace::try_from(namespace).unwrap())
-            .unwrap();
-        set_active_role(&mut host, role);
-        host.editor_state_mut().tool = Tool::Pen;
-        let before = host.editor_state().doc.clone();
-        let revision = host.editor_state().document_revision();
-
-        assert!(host.apply_pen_tool_press(10.0, 10.0, 800.0, 600.0));
-        assert!(host
-            .create_node_for_active_tool(Point2D::new(20.0, 20.0))
-            .is_none());
-
-        assert_eq!(host.editor_state().doc, before, "{role:?}");
-        assert_eq!(
-            host.editor_state().document_revision(),
-            revision,
-            "{role:?}"
-        );
-        assert!(host.editor_state().ui.pen_in_progress.is_none(), "{role:?}");
-        assert_eq!(host.collaboration_id_next_counter(), Some(0), "{role:?}");
-        assert_eq!(
-            host.editor_state()
-                .editor_ui
-                .collab
-                .notice
-                .map(|notice| notice.kind),
-            Some(expected_pen_rejection(role)),
-            "{role:?}"
-        );
-    }
+fn assert_read_only_notice(host: &WidgetHostNative) {
+    assert_eq!(
+        host.editor_state()
+            .editor_ui
+            .collab
+            .notice
+            .map(|notice| notice.kind),
+        Some(CollabNoticeKind::Reject(
+            op_editor_core::CollabRejectUiCode::ReadOnly
+        ))
+    );
 }
 
 #[test]
-fn every_pen_mutation_sink_rechecks_all_roles_after_a_standalone_start() {
-    for (role, namespace) in [
-        (CollabUiRole::Owner, "race-owner"),
-        (CollabUiRole::Editor, "race-editor"),
-        (CollabUiRole::Viewer, "race-viewer"),
-    ] {
+fn a_viewer_cannot_start_a_pen_path() {
+    let mut host = WidgetHostNative::new();
+    host.enable_collaboration_ids(PeerNamespace::try_from("pen-viewer").unwrap())
+        .unwrap();
+    set_active_role(&mut host, CollabUiRole::Viewer);
+    host.editor_state_mut().tool = Tool::Pen;
+    let before = host.editor_state().doc.clone();
+    let revision = host.editor_state().document_revision();
+
+    assert!(host.apply_pen_tool_press(10.0, 10.0, 800.0, 600.0));
+    assert!(host
+        .create_node_for_active_tool(Point2D::new(20.0, 20.0))
+        .is_none());
+
+    assert_eq!(host.editor_state().doc, before);
+    assert_eq!(host.editor_state().document_revision(), revision);
+    assert!(host.editor_state().ui.pen_in_progress.is_none());
+    assert_eq!(host.collaboration_id_next_counter(), Some(0));
+    assert_read_only_notice(&host);
+}
+
+#[test]
+fn members_who_may_edit_draw_with_the_pen_under_session_ids() {
+    for role in [CollabUiRole::Owner, CollabUiRole::Editor] {
         let mut host = WidgetHostNative::new();
-        host.enable_collaboration_ids(PeerNamespace::try_from(namespace).unwrap())
+        host.enable_collaboration_ids(PeerNamespace::try_from("pen").unwrap())
             .unwrap();
+        set_active_role(&mut host, role);
+        let before = host.editor_state().active_children().len();
         host.editor_state_mut().tool = Tool::Pen;
         assert!(host.apply_pen_tool_press(10.0, 10.0, 800.0, 600.0));
         host.apply_pen_release();
         assert!(host.apply_pen_tool_press(40.0, 40.0, 800.0, 600.0));
-
-        set_active_role(&mut host, role);
-        let before = host.editor_state().doc.clone();
-        let revision = host.editor_state().document_revision();
-        let next_id = host.collaboration_id_next_counter();
-
-        assert_eq!(host.apply_pen_cursor_move(80.0, 80.0), Some(true));
-        assert!(host.apply_pen_tool_press(70.0, 70.0, 800.0, 600.0));
-        assert!(host.apply_pen_backspace());
+        host.apply_pen_release();
         assert_eq!(host.apply_pen_enter(), Some(true));
-        host.apply_set_tool(Tool::Rect);
-        assert_eq!(host.editor_state().tool, Tool::Pen, "{role:?}");
-        assert!(host.apply_pen_escape());
 
-        assert_eq!(host.editor_state().doc, before, "{role:?}");
-        assert_eq!(
-            host.editor_state().document_revision(),
-            revision,
-            "{role:?}"
-        );
-        assert_eq!(host.collaboration_id_next_counter(), next_id, "{role:?}");
-        assert!(host.editor_state().ui.pen_in_progress.is_some(), "{role:?}");
-        assert_eq!(
-            host.editor_state()
-                .editor_ui
-                .collab
-                .notice
-                .map(|notice| notice.kind),
-            Some(expected_pen_rejection(role)),
-            "{role:?}"
-        );
+        assert!(host.editor_state().ui.pen_in_progress.is_none(), "{role:?}");
+        assert_eq!(host.editor_state().active_children().len(), before + 1);
+        assert_eq!(host.collaboration_id_next_counter(), Some(1), "{role:?}");
+        assert!(host.editor_state().editor_ui.collab.notice.is_none());
     }
+}
+
+#[test]
+fn every_pen_mutation_sink_rechecks_a_viewer_after_a_standalone_start() {
+    let mut host = WidgetHostNative::new();
+    host.enable_collaboration_ids(PeerNamespace::try_from("race-viewer").unwrap())
+        .unwrap();
+    host.editor_state_mut().tool = Tool::Pen;
+    assert!(host.apply_pen_tool_press(10.0, 10.0, 800.0, 600.0));
+    host.apply_pen_release();
+    assert!(host.apply_pen_tool_press(40.0, 40.0, 800.0, 600.0));
+
+    set_active_role(&mut host, CollabUiRole::Viewer);
+    let before = host.editor_state().doc.clone();
+    let revision = host.editor_state().document_revision();
+    let next_id = host.collaboration_id_next_counter();
+
+    assert_eq!(host.apply_pen_cursor_move(80.0, 80.0), Some(true));
+    assert!(host.apply_pen_tool_press(70.0, 70.0, 800.0, 600.0));
+    assert!(host.apply_pen_backspace());
+    assert_eq!(host.apply_pen_enter(), Some(true));
+    host.apply_set_tool(Tool::Rect);
+    assert_eq!(host.editor_state().tool, Tool::Pen);
+    assert!(host.apply_pen_escape());
+
+    assert_eq!(host.editor_state().doc, before);
+    assert_eq!(host.editor_state().document_revision(), revision);
+    assert_eq!(host.collaboration_id_next_counter(), next_id);
+    assert!(host.editor_state().ui.pen_in_progress.is_some());
+    assert_read_only_notice(&host);
+}
+
+#[test]
+fn creating_a_3d_layer_uses_session_ids_and_explains_a_refusal() {
+    use op_editor_ui::widgets::ToolbarAction::Create3d;
+    let mut host = WidgetHostNative::new();
+    host.enable_collaboration_ids(PeerNamespace::try_from("peer-a").unwrap())
+        .unwrap();
+    set_active_role(&mut host, CollabUiRole::Viewer);
+    let before = host.editor_state().doc.clone();
+    host.dispatch_toolbar_action(Create3d);
+    assert_eq!(&host.editor_state().doc, &before);
+    let notice = host.editor_state().editor_ui.collab.notice.unwrap();
+    assert_eq!(
+        notice.kind,
+        CollabNoticeKind::Reject(op_editor_core::CollabRejectUiCode::ReadOnly)
+    );
+
+    set_active_role(&mut host, CollabUiRole::Editor);
+    assert!(host.dispatch_toolbar_action(Create3d));
+    let id = host.editor_state().selection.anchor.clone();
+    assert_eq!(id.as_str(), "c_peer-a_0");
+    assert!(host.editor_state().model_editable(&id));
+    assert!(!host.editor_state().model_view_only(&id));
+
+    // Waiting for the previous edit blocks a new one without turning the
+    // whole panel view-only.
+    host.editor_state_mut().editor_ui.collab.pending_edit =
+        op_editor_core::CollabPendingEditUi::Submitting;
+    assert!(!host.editor_state().model_editable(&id));
+    assert!(!host.editor_state().model_view_only(&id));
 }

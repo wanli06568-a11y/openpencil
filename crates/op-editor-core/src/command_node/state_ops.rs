@@ -15,7 +15,7 @@ use super::tree_ops::{
 };
 use crate::command::BatchInsertItem;
 use crate::fills::set_primary_fill_hex;
-use crate::id_allocator::{IdAllocError, IdAllocator, SequentialIdAllocator};
+use crate::id_allocator::{IdAllocError, IdAllocator};
 use crate::node_id::NodeId;
 use crate::pen_node_ext::PenNodeExt;
 use crate::state::EditorState;
@@ -119,7 +119,7 @@ impl EditorState {
                 return false;
             }
         }
-        let Some(node) = walkers::find_node_mut(self.active_children_mut(), node_id) else {
+        let Some(node) = self.node_mut(node_id) else {
             return false;
         };
         // All validation passed — every field applies atomically.
@@ -480,7 +480,7 @@ impl EditorState {
         nodes: Vec<PenNode>,
         parent_id: &NodeId,
     ) -> Option<Vec<String>> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, 1).ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
         self.insert_subtree_returning_root_ids_with_allocator(nodes, parent_id, &mut allocator)
             .ok()
             .flatten()
@@ -511,7 +511,7 @@ impl EditorState {
         nodes: Vec<PenNode>,
         parent_id: &NodeId,
     ) -> Option<Vec<String>> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, 1).ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
         self.insert_subtree_roots(nodes, parent_id, &mut allocator, false)
             .ok()
             .flatten()

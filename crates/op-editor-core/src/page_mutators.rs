@@ -9,7 +9,7 @@
 
 use crate::command_node::{build_leaf_node, remap_subtree_ids_with_allocator};
 use crate::fills::set_primary_fill_hex;
-use crate::id_allocator::{IdAllocError, IdAllocator, SequentialIdAllocator};
+use crate::id_allocator::{IdAllocError, IdAllocator};
 use crate::node_id::NodeId;
 use crate::pen_node_ext::PenNodeExt;
 use crate::state::EditorState;
@@ -51,6 +51,22 @@ impl EditorState {
     /// `Some([])` (via the read/write fallback in `active_children`)
     /// would be stranded the moment `add_page` minted a fresh Page 1
     /// alongside them.
+    pub(crate) fn ensure_group_page_ids(&mut self) -> bool {
+        if self
+            .doc
+            .pages
+            .as_ref()
+            .is_some_and(|pages| !pages.is_empty())
+        {
+            return true;
+        }
+        let Ok(mut allocator) = self.document_ids(1) else {
+            return false;
+        };
+        let mut taken = self.collect_node_ids();
+        self.ensure_pages_with_allocator(&mut allocator, &mut taken)
+            .is_ok()
+    }
     fn ensure_pages_with_allocator(
         &mut self,
         allocator: &mut dyn IdAllocator,
@@ -73,6 +89,7 @@ impl EditorState {
         if idx >= self.page_count() {
             return false;
         }
+        self.reveal_group_page(idx);
         if self.ui.active_page_index == idx {
             return true;
         }
@@ -99,7 +116,7 @@ impl EditorState {
     /// root children into one explicit page within this single mutation.
     /// `None` and blank strings both mean the old omitted/default state.
     pub fn set_active_page_background_color(&mut self, color: Option<String>) -> bool {
-        let Ok(mut allocator) = SequentialIdAllocator::for_document(&self.doc, 1) else {
+        let Ok(mut allocator) = self.document_ids(1) else {
             return false;
         };
         self.set_active_page_background_color_with_allocator(color, &mut allocator)
@@ -157,7 +174,7 @@ impl EditorState {
         name: Option<String>,
         children: Option<Vec<PenNode>>,
     ) -> Option<usize> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, 1).ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
         self.add_page_with_allocator(name, children, &mut allocator)
             .ok()
             .flatten()
@@ -233,7 +250,7 @@ impl EditorState {
     /// page is appended after it, so the caller's active page keeps
     /// pointing at the design.
     pub fn append_components_page_masters(&mut self, masters: Vec<PenNode>) -> usize {
-        let Ok(mut allocator) = SequentialIdAllocator::for_document(&self.doc, 1) else {
+        let Ok(mut allocator) = self.document_ids(1) else {
             return 0;
         };
         self.append_components_page_masters_with_allocator(masters, &mut allocator)
@@ -329,7 +346,7 @@ impl EditorState {
     /// Duplicate the page at `idx`, optionally overriding the clone's
     /// display name. Empty / whitespace-only custom names are rejected.
     pub fn duplicate_page_with_name(&mut self, idx: usize, name: Option<String>) -> Option<usize> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, 1).ok()?;
+        let mut allocator = self.document_ids(1).ok()?;
         self.duplicate_page_with_allocator(idx, name, &mut allocator)
             .ok()
             .flatten()
@@ -375,6 +392,12 @@ impl EditorState {
                 lifecycle: source.lifecycle.clone(),
             };
             let new_index = idx + 1;
+            for group in &mut self.page_groups {
+                if let Some(position) = group.page_ids.iter().position(|id| *id == source.id) {
+                    group.page_ids.insert(position + 1, clone.id.clone());
+                    break;
+                }
+            }
             self.doc.pages.as_mut().unwrap().insert(new_index, clone);
             self.ui.active_page_index = new_index;
             self.clear_selection();
@@ -420,6 +443,9 @@ impl EditorState {
         if from == to {
             return false;
         }
+        if !self.page_groups.is_empty() {
+            return self.reorder_grouped_page(from, to);
+        }
         let page = pages.remove(from);
         pages.insert(to, page);
         let active = self.ui.active_page_index;
@@ -450,15 +476,28 @@ impl EditorState {
         self.reorder_page(idx, idx + 1)
     }
 
+    pub(crate) fn can_remove_page(&self, idx: usize) -> bool {
+        self.doc
+            .pages
+            .as_ref()
+            .is_some_and(|pages| pages.len() > 1 && idx < pages.len())
+    }
+
     /// Remove the page at `idx`. No-op when out-of-range OR when
     /// only one page remains. Adjusts `active_page_index` + clears
     /// the selection.
     pub fn remove_page(&mut self, idx: usize) -> bool {
+        if !self.can_remove_page(idx) {
+            return false;
+        }
         let Some(pages) = self.doc.pages.as_mut() else {
             return false;
         };
-        if idx >= pages.len() || pages.len() <= 1 {
-            return false;
+
+        if !self.page_groups.is_empty() {
+            self.forget_group_member(idx);
+            self.clear_selection();
+            return true;
         }
         pages.remove(idx);
         let len = pages.len();
@@ -478,7 +517,7 @@ impl EditorState {
         if name.trim().is_empty() {
             return false;
         }
-        let Some(node) = walkers::find_node_mut(self.active_children_mut(), id) else {
+        let Some(node) = self.node_mut(id) else {
             return false;
         };
         use crate::pen_node_ext::PenNodeExt;

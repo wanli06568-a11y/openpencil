@@ -1226,6 +1226,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "convert_case"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
+dependencies = [
+ "unicode-segmentation",
+]
+
+[[package]]
 name = "core-foundation"
 version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2342,9 +2351,9 @@ dependencies = [
 
 [[package]]
 name = "git2"
-version = "0.21.0"
+version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
+checksum = "c497be5cd0f0d090cea6eb2dfc4a241900a884379509ab78d7cca2a30f5b8150"
 dependencies = [
  "bitflags 2.11.1",
  "libc",
@@ -3055,7 +3064,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "jian-a11y"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -3069,7 +3078,7 @@ dependencies = [
 
 [[package]]
 name = "jian-core"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3093,7 +3102,7 @@ dependencies = [
 
 [[package]]
 name = "jian-gpu"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "pollster",
  "raw-window-handle",
@@ -3103,7 +3112,7 @@ dependencies = [
 
 [[package]]
 name = "jian-kit"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "jian-a11y",
  "jian-core",
@@ -3116,7 +3125,7 @@ dependencies = [
 
 [[package]]
 name = "jian-ops-schema"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "schemars 0.8.22",
@@ -3127,7 +3136,7 @@ dependencies = [
 
 [[package]]
 name = "jian-platform"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "jian-a11y",
  "raw-window-handle",
@@ -3138,7 +3147,7 @@ dependencies = [
 
 [[package]]
 name = "jian-render"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "bytemuck",
@@ -3158,7 +3167,7 @@ dependencies = [
 
 [[package]]
 name = "jian-scene"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "jian-core",
  "jian-ops-schema",
@@ -3168,7 +3177,7 @@ dependencies = [
 
 [[package]]
 name = "jian-text"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "fontique",
  "harfrust",
@@ -3186,7 +3195,7 @@ dependencies = [
 
 [[package]]
 name = "jian-ui"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "bitflags 2.11.1",
  "image",
@@ -3203,7 +3212,7 @@ dependencies = [
 
 [[package]]
 name = "jian-widgets"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "glam",
  "jian-core",
@@ -3476,9 +3485,9 @@ dependencies = [
 
 [[package]]
 name = "libgit2-sys"
-version = "0.18.4+1.9.3"
+version = "0.19.0+2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9b26f66f35e1871b22efcf7191564123d2a446ca0538cde63c23adfefa9b15b7"
+checksum = "0124c60fca92c1c21f68e342143c8f40e8731af94856c6bfde41ef0ee2de0750"
 dependencies = [
  "cc",
  "libc",
@@ -4500,7 +4509,7 @@ checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
 name = "op-acp"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "agent-client-protocol",
  "futures-util",
@@ -4520,14 +4529,14 @@ dependencies = [
 
 [[package]]
 name = "op-ai"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "op-ai-skills"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "include_dir",
  "jian-core",
@@ -4538,7 +4547,7 @@ dependencies = [
 
 [[package]]
 name = "op-audio"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "jian-core",
@@ -4550,7 +4559,7 @@ dependencies = [
 
 [[package]]
 name = "op-auth-bridge"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -4564,7 +4573,7 @@ dependencies = [
 
 [[package]]
 name = "op-brand"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "image",
  "jian-ops-schema",
@@ -4574,7 +4583,7 @@ dependencies = [
 
 [[package]]
 name = "op-builtin-model-discovery"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "futures",
  "op-editor-core",
@@ -4585,7 +4594,7 @@ dependencies = [
 
 [[package]]
 name = "op-chat-agent"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -4608,7 +4617,7 @@ dependencies = [
 
 [[package]]
 name = "op-chrome-extension-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-ops-schema",
  "op-html",
@@ -4620,7 +4629,7 @@ dependencies = [
 
 [[package]]
 name = "op-cli"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "jian-ops-schema",
@@ -4639,7 +4648,7 @@ dependencies = [
 
 [[package]]
 name = "op-codegen"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "jian-core",
@@ -4654,7 +4663,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "blake3",
  "jian-ops-schema",
@@ -4668,7 +4677,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-host"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -4699,7 +4708,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-policy-file"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -4715,7 +4724,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-client"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "futures-util",
  "op-collab-relay-protocol",
@@ -4731,7 +4740,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-control-plane"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.3.4",
@@ -4746,7 +4755,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-locator-hsm"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "cryptoki",
@@ -4764,7 +4773,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-locator-server"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -4793,7 +4802,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-protocol"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -4808,7 +4817,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-relay-server"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -4834,7 +4843,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-smoke"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4847,7 +4856,7 @@ dependencies = [
 
 [[package]]
 name = "op-collab-transport"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "core-foundation 0.9.4",
@@ -4873,7 +4882,7 @@ dependencies = [
 
 [[package]]
 name = "op-config-store"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -4881,7 +4890,7 @@ dependencies = [
 
 [[package]]
 name = "op-design-lint"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-ops-schema",
  "op-util",
@@ -4891,7 +4900,7 @@ dependencies = [
 
 [[package]]
 name = "op-editor-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "glam",
@@ -4910,7 +4919,7 @@ dependencies = [
 
 [[package]]
 name = "op-editor-host-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "dirs 5.0.1",
  "jian-ops-schema",
@@ -4931,7 +4940,7 @@ dependencies = [
 
 [[package]]
 name = "op-editor-ui"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "accesskit",
  "base64 0.22.1",
@@ -4958,7 +4967,7 @@ dependencies = [
 
 [[package]]
 name = "op-engine-ffi"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "futures",
  "jian-a11y",
@@ -4995,7 +5004,7 @@ dependencies = [
 
 [[package]]
 name = "op-engine-jni"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-a11y",
  "jian-platform",
@@ -5008,7 +5017,7 @@ dependencies = [
 
 [[package]]
 name = "op-engine-napi"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-a11y",
  "jian-platform",
@@ -5020,7 +5029,7 @@ dependencies = [
 
 [[package]]
 name = "op-figma"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -5035,7 +5044,7 @@ dependencies = [
 
 [[package]]
 name = "op-git"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "git2",
  "op-config-store",
@@ -5046,7 +5055,7 @@ dependencies = [
 
 [[package]]
 name = "op-host-desktop"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -5123,7 +5132,7 @@ dependencies = [
 
 [[package]]
 name = "op-host-native"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "accesskit",
  "casement",
@@ -5154,7 +5163,7 @@ dependencies = [
 
 [[package]]
 name = "op-host-services"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "agent",
  "anthropic-agent-sdk",
@@ -5211,7 +5220,7 @@ dependencies = [
 
 [[package]]
 name = "op-host-web"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "accesskit",
  "base64 0.22.1",
@@ -5248,7 +5257,7 @@ dependencies = [
 
 [[package]]
 name = "op-host-web-server"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "op-host-services",
  "serde_json",
@@ -5256,7 +5265,7 @@ dependencies = [
 
 [[package]]
 name = "op-hosted-models"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "futures",
  "getrandom 0.3.4",
@@ -5274,7 +5283,7 @@ dependencies = [
 
 [[package]]
 name = "op-html"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "encoding_rs",
@@ -5290,14 +5299,14 @@ dependencies = [
 
 [[package]]
 name = "op-i18n"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "op-html",
 ]
 
 [[package]]
 name = "op-image-enrich"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "image",
@@ -5312,7 +5321,7 @@ dependencies = [
 
 [[package]]
 name = "op-mcp"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "image",
@@ -5337,7 +5346,7 @@ dependencies = [
 
 [[package]]
 name = "op-motion-export"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "glam",
  "jian-core",
@@ -5351,7 +5360,7 @@ dependencies = [
 
 [[package]]
 name = "op-opmerge"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-ops-schema",
  "serde_json",
@@ -5360,7 +5369,7 @@ dependencies = [
 
 [[package]]
 name = "op-orchestrator"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -5386,7 +5395,7 @@ dependencies = [
 
 [[package]]
 name = "op-pen-loader"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-core",
  "jian-ops-schema",
@@ -5402,7 +5411,7 @@ dependencies = [
 
 [[package]]
 name = "op-preview-contracts"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5411,7 +5420,7 @@ dependencies = [
 
 [[package]]
 name = "op-preview-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "jian-core",
  "jian-ops-schema",
@@ -5428,7 +5437,7 @@ dependencies = [
 
 [[package]]
 name = "op-process-io"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "libc",
  "tokio",
@@ -5436,7 +5445,7 @@ dependencies = [
 
 [[package]]
 name = "op-render-export"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
  "gif",
@@ -5469,7 +5478,7 @@ dependencies = [
 
 [[package]]
 name = "op-rpc-transport"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5477,7 +5486,7 @@ dependencies = [
 
 [[package]]
 name = "op-smoke"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "agent",
  "futures",
@@ -5500,7 +5509,7 @@ dependencies = [
 
 [[package]]
 name = "op-studio-web-sdk"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "console_error_panic_hook",
  "jian-a11y",
@@ -5522,7 +5531,7 @@ dependencies = [
 
 [[package]]
 name = "op-util"
-version = "0.10.0"
+version = "0.10.1"
 
 [[package]]
 name = "opaque-debug"
@@ -6595,9 +6604,9 @@ dependencies = [
 
 [[package]]
 name = "rquickjs"
-version = "0.12.1"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ce6b626d30ecbedaaf8097a04982bc3b081f958f5bdf9b8796be4ac00ee48bb"
+checksum = "7a4dcc7db1e888829a16605ecec1c3a9a77aced8f768f2edd8206aabfeeef5eb"
 dependencies = [
  "rquickjs-core",
  "rquickjs-macro",
@@ -6605,9 +6614,9 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-core"
-version = "0.12.1"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9334dd11023d5ae6c751f64496510a576208802ed1d022ef94afa7639c2c55e"
+checksum = "4e1d41096cc0f517c0549e590c4aeca7ddde905b5e8db4a30b184210378f5bc5"
 dependencies = [
  "hashbrown 0.17.2",
  "relative-path",
@@ -6616,26 +6625,24 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-macro"
-version = "0.12.1"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7204086521740ca03f33036579801871aa5b714a0e7f68b4c2e98d68b0380bfb"
+checksum = "81590547a29773caee283d5c11185a51d3f3e7b99a311276ec57ffdd15c18e14"
 dependencies = [
- "convert_case 0.11.0",
- "fnv",
- "ident_case",
+ "convert_case 0.12.0",
  "indexmap 2.14.0",
  "proc-macro-crate",
  "proc-macro2",
  "quote",
  "rquickjs-core",
- "syn 2.0.117",
+ "syn 3.0.4",
 ]
 
 [[package]]
 name = "rquickjs-sys"
-version = "0.12.1"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eef73520804cf5aa4876097ac5733058d628c769eba9678e0f4dba5a4ef79703"
+checksum = "a0204d8d85764c3e52c58764a91cfcd962d4f3eeb7cba6f37f570e86d4c3a940"
 dependencies = [
  "bindgen",
  "cc",

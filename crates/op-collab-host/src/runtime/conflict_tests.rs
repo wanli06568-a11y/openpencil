@@ -20,9 +20,11 @@ use super::CollabRuntime;
 
 /// Like `tests::guest_runtime`, but keeps the authoring owner around so tests
 /// can mint authentic authoritative commits against the shared session.
-pub(super) fn guest_runtime_with_owner(
-    capacity: usize,
-) -> (
+pub(super) fn guest_runtime_with_owner(capacity: usize) -> GuestRuntimeWithOwner {
+    guest_runtime_with_owner_in(SESSION, capacity)
+}
+
+pub(super) type GuestRuntimeWithOwner = (
     CollabRuntime,
     HeadlessCollabHost,
     Receiver<GuestNetworkCommand>,
@@ -30,11 +32,21 @@ pub(super) fn guest_runtime_with_owner(
     op_collab::Welcome,
     OwnerActor,
     HeadlessCollabHost,
-) {
+);
+
+pub(super) fn guest_runtime_with_owner_in(
+    session_id: &str,
+    capacity: usize,
+) -> GuestRuntimeWithOwner {
     let mut owner_host = HeadlessCollabHost::new();
-    owner_host.editor_state_mut().doc = document_named("Before");
-    let mut owner =
-        OwnerActor::new(SessionId::from(SESSION), Epoch(1), auth(0), &mut owner_host).unwrap();
+    *owner_host.editor_state_mut().doc = document_named("Before");
+    let mut owner = OwnerActor::new(
+        SessionId::from(session_id),
+        Epoch(1),
+        auth(0),
+        &mut owner_host,
+    )
+    .unwrap();
     let connection = connection(2);
     let grant = owner.grant_new_peer(auth(1), Role::Editor).unwrap();
     let activation = owner
@@ -45,7 +57,7 @@ pub(super) fn guest_runtime_with_owner(
 
     let mut host = HeadlessCollabHost::new();
     let mut guest = GuestActor::new(
-        SessionId::from(SESSION),
+        SessionId::from(session_id),
         Epoch(1),
         activation.welcome,
         connection,
@@ -56,7 +68,7 @@ pub(super) fn guest_runtime_with_owner(
         .session
         .accept_frame(
             FrameEnvelope::new(
-                SessionId::from(SESSION),
+                SessionId::from(session_id),
                 Epoch(1),
                 CollabMessage::Snapshot(Box::new(activation.snapshot.unwrap())),
             ),
@@ -82,7 +94,7 @@ fn property_conflict_stashes_discarded_edit_and_reapply_resubmits_it() {
 
     // Guest optimistically renames the shared node.
     assert!(runtime.begin_local_edit(&mut host));
-    host.editor_state_mut().doc = document_named("Guest intent");
+    *host.editor_state_mut().doc = document_named("Guest intent");
     assert!(!matches!(
         runtime.finish_local_edit(&mut host),
         crate::runtime::local_edit::LocalEditOutcome::Failed { .. }
@@ -91,7 +103,7 @@ fn property_conflict_stashes_discarded_edit_and_reapply_resubmits_it() {
 
     // The owner concurrently renames the same field and wins seq 1.
     owner.session.begin_local_edit(&owner_host).unwrap();
-    owner_host.editor_state_mut().doc = document_named("Owner intent");
+    *owner_host.editor_state_mut().doc = document_named("Owner intent");
     let output = owner.session.finish_local_edit(&mut owner_host).unwrap();
     let commit = output
         .effects

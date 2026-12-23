@@ -146,6 +146,24 @@ fn apply_layer_context_ids(
             core_press::with_doc_history(state, |s| s.toggle_node_hidden(&id));
             LayerContextStep::Done
         }
+        (A::FlipHorizontal | A::FlipVertical, T::Layer(id)) => {
+            if !state.is_selected(&id) {
+                state.set_single_selection(id);
+            }
+            state.flip_selected(action == A::FlipHorizontal);
+            LayerContextStep::Done
+        }
+        (A::ReplaceStyles, T::Layer(id)) => {
+            if !state.is_selected(&id) {
+                state.set_single_selection(id);
+            }
+            super::page_organizer::open_dialog(
+                state,
+                op_editor_core::page_navigation::Panel::ReplaceStyles,
+                [0., 0.],
+            );
+            LayerContextStep::Done
+        }
         (A::CreateComponent, T::Layer(id)) => {
             let _ = state.create_component_from_node_name(&id);
             LayerContextStep::Done
@@ -166,11 +184,19 @@ fn apply_layer_context_ids(
             }
         }
         (A::MovePageUp, T::Page(idx)) => {
-            core_press::with_doc_history(state, |s| s.move_page_up(idx));
+            super::page_organizer::step(
+                state,
+                op_editor_core::page_groups::Entry::Page(idx),
+                false,
+            );
             LayerContextStep::Done
         }
         (A::MovePageDown, T::Page(idx)) => {
-            core_press::with_doc_history(state, |s| s.move_page_down(idx));
+            super::page_organizer::step(state, op_editor_core::page_groups::Entry::Page(idx), true);
+            LayerContextStep::Done
+        }
+        (A::PageGroups, T::Page(idx)) => {
+            super::page_organizer::page_menu(state, idx);
             LayerContextStep::Done
         }
         (A::DeletePage, T::Page(idx)) => {

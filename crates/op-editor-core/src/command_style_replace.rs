@@ -9,6 +9,9 @@ use jian_ops_schema::node::container::{ContainerProps, CornerRadius, Padding};
 use jian_ops_schema::node::{FontWeight, PenNode};
 use jian_ops_schema::style::{PenFill, PenStroke, StrokeThickness};
 
+mod usage;
+pub use usage::{parse_style_value, style_value_text, StyleUse};
+
 /// A rejected style-property replacement request.
 ///
 /// `Display` reproduces the previous ad-hoc `String` messages byte for byte,
@@ -117,12 +120,13 @@ fn page_children_mut<'a>(
     let Some(page_id) = page_id.as_deref() else {
         return Some(state.active_children_mut());
     };
-    match state.doc.pages.as_mut() {
+    let doc = &mut *state.doc;
+    match doc.pages.as_mut() {
         Some(pages) if !pages.is_empty() => pages
             .iter_mut()
             .find(|page| page.id == page_id)
             .map(|page| &mut page.children),
-        _ if page_id == "0" => Some(&mut state.doc.children),
+        _ if page_id == "0" => Some(&mut doc.children),
         _ => None,
     }
 }
@@ -473,12 +477,12 @@ fn container_mut(node: &mut PenNode) -> Option<&mut ContainerProps> {
     }
 }
 
-fn existing_children_mut(node: &mut PenNode) -> Option<&mut Vec<PenNode>> {
+fn existing_children_mut(node: &mut PenNode) -> Option<&mut [PenNode]> {
     match node {
-        PenNode::Frame(n) => n.children.as_mut(),
-        PenNode::Group(n) => n.children.as_mut(),
-        PenNode::Rectangle(n) => n.children.as_mut(),
-        PenNode::Ref(n) => n.children.as_mut(),
+        PenNode::Frame(n) => n.children.as_deref_mut(),
+        PenNode::Group(n) => n.children.as_deref_mut(),
+        PenNode::Rectangle(n) => n.children.as_deref_mut(),
+        PenNode::Ref(n) => n.children.as_deref_mut(),
         _ => None,
     }
 }

@@ -489,6 +489,9 @@ pub fn layer_panel_press(
     if layer_split_flow::press(state, panel, rect, point, now_ms) {
         return true;
     }
+    if super::page_organizer::begin_drag(panel, rect, point, state) {
+        return true;
+    }
     if let Some(LayerPanelHit::Layer(source)) = panel.hit_test(rect, point) {
         if super::stage_layers::virtual_row(&source) {
             return false;
@@ -556,6 +559,11 @@ pub fn apply_layer_panel_click(
         state.editor_ui.last_layer_click = Some((target, now_ms));
     }
     match hit {
+        LayerPanelHit::NewGroup
+        | LayerPanelHit::Organize
+        | LayerPanelHit::Group(_)
+        | LayerPanelHit::GroupAdd(_)
+        | LayerPanelHit::GroupMenu(_) => super::page_organizer::click(state, hit),
         LayerPanelHit::Page(idx) => {
             let page_changed = idx != state.ui.active_page_index;
             let _ = state.set_active_page(idx);
@@ -600,7 +608,11 @@ pub fn apply_layer_panel_click(
         LayerPanelHit::AddPage => {
             // TS addPage pushes history before the insert
             // (document-store-pages.ts:19-49).
-            if core_press::with_doc_history(state, |s| s.add_page().is_some()) {
+            let group = state
+                .group_at_page(state.ui.active_page_index)
+                .map(|group| group.id.clone());
+            if state.organize_pages(op_editor_core::page_groups::Change::Add(group)) {
+                state.reveal_group_page(state.ui.active_page_index);
                 LayerPanelClick::Refit
             } else {
                 LayerPanelClick::Consumed
@@ -656,6 +668,7 @@ pub fn open_layer_context_menu(
                 state.set_single_selection(id.clone());
             }
             state.editor_ui.layer_context_menu = Some(LayerContextMenuState {
+                picker: None,
                 target: LayerContextTarget::Layer(id),
                 anchor_x,
                 anchor_y,
@@ -663,8 +676,15 @@ pub fn open_layer_context_menu(
             });
             LayerContextMenuPress::Opened
         }
+        Some(
+            LayerPanelHit::Group(id) | LayerPanelHit::GroupMenu(id) | LayerPanelHit::GroupAdd(id),
+        ) => {
+            super::page_organizer::group_menu(state, id, [anchor_x, anchor_y]);
+            LayerContextMenuPress::Opened
+        }
         Some(LayerPanelHit::Page(idx)) => {
             state.editor_ui.layer_context_menu = Some(LayerContextMenuState {
+                picker: None,
                 target: LayerContextTarget::Page(idx),
                 anchor_x,
                 anchor_y,

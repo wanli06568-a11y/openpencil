@@ -68,7 +68,7 @@ pub struct EditorState {
     /// The canonical `.op` document — node tree + pages + variables +
     /// themes. The single source of truth for everything that
     /// serializes to a file.
-    pub doc: jian_ops_schema::PenDocument,
+    pub doc: crate::tracked_doc::TrackedDoc,
     /// Selected node id(s) + anchor. Page-scoped (the active page
     /// index lives on `ui`).
     pub selection: SelectionState,
@@ -76,14 +76,15 @@ pub struct EditorState {
     pub tool: Tool,
     /// Infinite-canvas pan / zoom.
     pub viewport: Viewport,
+    pub page_groups: Vec<crate::page_groups::PageGroup>,
+    pub preserved_page_groups: Option<serde_json::Value>,
+    pub page_nav: crate::page_navigation::PageNavigation,
     pub find: Option<crate::document_find::DocumentFind>,
     /// Undo / redo stacks.
     pub history: History,
-    /// Monotonic local document-content revision. Selection, viewport,
-    /// hover, panels, and other editor-only state do not increment it.
+    /// Monotonic document-content revision; editor-only state never bumps it.
     pub revision: u64,
-    /// Revision captured by the host after a successful load / save /
-    /// save-as / new baseline.
+    /// Revision captured by the host after a load / save / new baseline.
     pub saved_revision: u64,
     /// Monotonic allocator behind `revision`. Never rolled back by
     /// undo/restore, so an edit made after undoing past the save point
@@ -93,12 +94,14 @@ pub struct EditorState {
     /// (open / revert / sync replace), so `(generation, revision)` uniquely
     /// names a state; a save-ack from a previous generation must be dropped.
     pub(crate) document_generation: u64,
+    pub(crate) connection_cache: crate::prototype::ConnectionCache,
     /// Monotonic count of snapshots pushed onto `history.past`.
     /// Instance-write scopes use the delta to identify newly pushed
     /// snapshots even when the 100-entry deque evicts from the front.
     pub(crate) history_push_count: u64,
     pub(crate) committed_pose: Option<std::sync::Arc<CommittedPose>>,
     pub(crate) page_facts: crate::page_facts::PageFactsCache,
+    pub(crate) session_ids: crate::session_ids::SessionIds,
     /// Cross-action clipboard buffer. Copy / cut fill it; paste
     /// drains it (clones, so repeated paste works). Not part of the
     /// `.op` file — transient editor state.
@@ -160,19 +163,24 @@ impl EditorState {
         let components = ComponentLibrary::from_document(&doc);
         jian_ops_schema::image_thumbs::activate_for_document(&doc);
         Self {
-            doc,
+            doc: doc.into(),
             selection: SelectionState::empty(),
             tool: Tool::default(),
             viewport: Viewport::IDENTITY,
+            page_groups: Vec::new(),
+            preserved_page_groups: None,
+            page_nav: Default::default(),
             find: None,
             history: History::new(),
             revision: 0,
             saved_revision: 0,
             revision_counter: 0,
             document_generation: 0,
+            connection_cache: Default::default(),
             history_push_count: 0,
             committed_pose: None,
             page_facts: Default::default(),
+            session_ids: Default::default(),
             clipboard: Vec::new(),
             ui: UiDraftState::new(),
             editor_ui: EditorUiState::new(),
@@ -219,26 +227,12 @@ impl EditorState {
     /// layers/guides/in-progress property edits, all keyed by old node ids) are
     /// cleared via [`EditorUiState::clear_document_derived`].
     pub fn replace_document(&mut self, doc: jian_ops_schema::PenDocument) {
-        self.components = ComponentLibrary::from_document(&doc);
-        let old_doc = std::mem::replace(&mut self.doc, doc);
-        jian_ops_schema::image_thumbs::activate_for_document(&self.doc);
-        self.selection = SelectionState::empty();
         self.history = History::new();
         self.revision = 0;
         self.saved_revision = 0;
         self.revision_counter = 0;
-        self.document_generation = self.document_generation.saturating_add(1);
-        self.find = None;
-        self.editor_ui.image_panel.receipts = Default::default();
         self.history_push_count = 0;
-        self.ui = UiDraftState::new();
-        self.editor_ui.clear_document_derived();
-        self.codegen.reset_for_document_replacement();
-        self.sync_dirty_flag();
-        // Generation-run ownership is doc-scoped; clear on whole-doc replace.
-        self.app_state_owner.clear();
-        self.instance_write_virtual_anchor = None;
-        drop_document_after_replace(old_doc);
+        self.install_replacement(doc);
     }
 
     /// Like [`Self::replace_document`], but records the pre-replace
@@ -253,13 +247,20 @@ impl EditorState {
     /// local edit uses, so it can't resurrect mid-edit drafts.
     pub fn replace_document_with_undo(&mut self, doc: jian_ops_schema::PenDocument) {
         let snap = self.snapshot_for_history();
+        self.history_push_past(snap);
+        self.install_replacement(doc);
+    }
+
+    fn install_replacement(&mut self, doc: jian_ops_schema::PenDocument) {
         self.components = ComponentLibrary::from_document(&doc);
-        let old_doc = std::mem::replace(&mut self.doc, doc);
+        let old_doc = std::mem::replace(&mut self.doc, doc.into()).into_inner();
         jian_ops_schema::image_thumbs::activate_for_document(&self.doc);
         self.selection = SelectionState::empty();
-        self.history_push_past(snap);
         self.document_generation = self.document_generation.saturating_add(1);
         self.find = None;
+        self.page_groups.clear();
+        self.preserved_page_groups = None;
+        self.page_nav = Default::default();
         self.editor_ui.image_panel.receipts = Default::default();
         self.ui = UiDraftState::new();
         self.editor_ui.clear_document_derived();
@@ -632,6 +633,8 @@ mod tests {
         let mut pre_sync = empty_document();
         pre_sync.name = Some("PRE-SYNC".to_string());
         s.ui.pending_pen_history = Some(crate::history::EditorSnapshot {
+            page_groups: Vec::new(),
+            preserved_page_groups: None,
             doc: crate::history_snapshot::SharedDoc::capture(&pre_sync, None),
             selection: SelectionState::empty(),
             active_page_index: 0,

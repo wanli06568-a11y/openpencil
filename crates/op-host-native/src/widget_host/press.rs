@@ -20,6 +20,8 @@ use op_editor_ui::widgets::press_flow::{
 };
 use op_editor_ui::Point2D;
 
+mod canvas_menu;
+
 impl WidgetHostNative {
     // `pub(in crate::widget_host)` so the instance-panel tests can
     // drive the context-menu rows without simulating menu geometry.
@@ -36,23 +38,26 @@ impl WidgetHostNative {
 
         let mutation = match action {
             Action::RenameLayer => Mutation::NodeProperty(Field::Name),
-            Action::Duplicate => Mutation::Unsupported(Unsupported::Duplicate),
+            Action::Duplicate => Mutation::BasicNodeInsert,
             Action::Delete => Mutation::NodeDelete,
             Action::GroupSelection => Mutation::Group,
             Action::BooleanUnion
             | Action::BooleanSubtract
             | Action::BooleanIntersect
-            | Action::BooleanExclude => Mutation::Unsupported(Unsupported::NodeReplacement),
+            | Action::BooleanExclude => Mutation::NodeBatch,
             Action::CreateComponent | Action::DetachComponent | Action::DetachInstance => {
                 Mutation::Unsupported(Unsupported::Components)
             }
-            Action::ToggleLock | Action::ToggleVisibility => {
-                Mutation::Unsupported(Unsupported::VisibilityAndLocking)
-            }
+            Action::ToggleLock
+            | Action::ToggleVisibility
+            | Action::FlipHorizontal
+            | Action::FlipVertical
+            | Action::ReplaceStyles => Mutation::NodePropertyBatch,
             Action::RenamePage
             | Action::DuplicatePage
             | Action::MovePageUp
             | Action::MovePageDown
+            | Action::PageGroups
             | Action::DeletePage => Mutation::Unsupported(Unsupported::PageStructure),
         };
         if !self.collab_allows_document_mutation(mutation) {
@@ -96,6 +101,12 @@ impl WidgetHostNative {
     /// Right-click handler — opens the LayerPanel context menu on
     /// a layer row OR page row.
     pub fn apply_right_press(&mut self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> bool {
+        if self.editor_state.page_nav.drag.take().is_some()
+            || self.editor_state.page_nav.dialog.take().is_some()
+        {
+            self.mark_dirty();
+            return true;
+        }
         self.editor_state.editor_ui.control_hint = None;
         let cancelled = self.cancel_native_touch_gestures();
         // A right-click is a press too: it hands Up / Down back to the
@@ -128,6 +139,9 @@ impl WidgetHostNative {
         // Select-tool right-click on a path anchor / handle opens the
         // point-type menu (`pen_press.rs`).
         if self.try_open_path_anchor_menu(x, y, viewport_w, viewport_h) {
+            return true;
+        }
+        if self.open_canvas_menu(x, y, viewport_w, viewport_h) {
             return true;
         }
         if !self.layers_panel_visible() {
@@ -212,14 +226,17 @@ impl WidgetHostNative {
         viewport_height: f32,
         allow_touch_panel_defer: bool,
     ) -> bool {
+        self.editor_state.editor_ui.control_hint = None;
+        self.last_viewport_w = viewport_width;
+        self.last_viewport_h = viewport_height;
         if op_editor_ui::widgets::document_find::press(self, x, y, viewport_width, viewport_height)
         {
             return true;
         }
-        self.editor_state.editor_ui.control_hint = None;
         self.editor_state.editor_ui.hint_pointer_down = true;
-        self.last_viewport_w = viewport_width;
-        self.last_viewport_h = viewport_height;
+        if self.press_canvas_menu(Point2D::new(x, y)) {
+            return true;
+        }
         // Any press hands Up / Down back to the selection; a slide click
         // takes them again on release (`slides_panel_flow::release`).
         self.editor_state

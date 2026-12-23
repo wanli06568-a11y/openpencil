@@ -1,12 +1,15 @@
 use std::collections::BTreeSet;
 
-use jian_ops_schema::{node::PenNode, PenDocument};
+use jian_ops_schema::{
+    node::{NodeList, PenNode},
+    PenDocument,
+};
 
 use crate::{
     apply_tree::{child_slot, child_slot_mut},
     apply_txn, canonical_node_hash,
     diff_fields::validate_new_node,
-    diff_index::{is_m1_basic_kind, node_kind, TreeIndex},
+    diff_index::{is_shared_kind, node_kind, TreeIndex},
     ApplyContext, CollabOp, CollabTxn, DiffContext, DiffError,
 };
 
@@ -131,12 +134,12 @@ fn validate_structural_nodes(
             .entry(id)
             .expect("deleted ids come from before index")
             .node;
-        require_basic(id, node)?;
+        require_shared(id, node)?;
     }
     for id in moved {
         let before_entry = before.entry(id).expect("moved ids are common");
         let after_entry = after.entry(id).expect("moved ids are common");
-        require_basic(id, before_entry.node)?;
+        require_shared(id, before_entry.node)?;
         if before_entry.page != after_entry.page {
             return Err(DiffError::CrossPageMove {
                 node_id: id.clone(),
@@ -146,8 +149,8 @@ fn validate_structural_nodes(
     Ok(())
 }
 
-fn require_basic(id: &str, node: &PenNode) -> Result<(), DiffError> {
-    if is_m1_basic_kind(node) {
+fn require_shared(id: &str, node: &PenNode) -> Result<(), DiffError> {
+    if is_shared_kind(node) {
         Ok(())
     } else {
         Err(DiffError::UnsupportedNodeKind {
@@ -159,7 +162,7 @@ fn require_basic(id: &str, node: &PenNode) -> Result<(), DiffError> {
 
 fn node_shell(node: &PenNode) -> PenNode {
     let mut shell = node.clone();
-    let child_shape = child_slot(node).cloned().flatten().map(|_| Vec::new());
+    let child_shape = child_slot(node).cloned().flatten().map(|_| NodeList::new());
     if let Some(slot) = child_slot_mut(&mut shell) {
         *slot = child_shape;
     }

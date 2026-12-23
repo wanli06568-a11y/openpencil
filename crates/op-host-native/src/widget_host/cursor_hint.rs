@@ -64,7 +64,37 @@ impl WidgetHostNative {
     }
 
     pub fn cursor_hint(&self, x: f32, y: f32, viewport_w: f32, viewport_h: f32) -> CursorHint {
+        if let Some(hint) = op_editor_ui::widgets::page_organizer::cursor_hint(
+            &self.editor_state,
+            Point2D::new(x, y),
+            viewport_w,
+            viewport_h,
+        ) {
+            return hint;
+        }
+        if self
+            .editor_state
+            .page_nav
+            .drag
+            .as_ref()
+            .is_some_and(|drag| drag.active)
+        {
+            return CursorHint::Move;
+        }
         use op_editor_core::Tool;
+        if let Some(text) = op_editor_ui::widgets::document_find::text_cursor(
+            &self.editor_state,
+            x,
+            y,
+            viewport_w,
+            viewport_h,
+        ) {
+            return if text {
+                CursorHint::Text
+            } else {
+                CursorHint::Default
+            };
+        }
         if let Some(preview) = self.preview.as_ref() {
             if self.is_panning_canvas()
                 && !self.device_mode_active()
@@ -347,13 +377,13 @@ impl WidgetHostNative {
                 {
                     return CursorHint::Rotate;
                 }
-                let canvas = op_editor_ui::widgets::CanvasViewport::from_editor(
+                if op_editor_ui::widgets::CanvasViewport::editor_frame_label_at_point(
                     &self.editor_state,
                     &self.layout_scene,
-                );
-                if canvas
-                    .frame_label_at_point(canvas_rect, point)
-                    .is_some_and(|id| self.movable_frame_label(&id))
+                    canvas_rect,
+                    point,
+                )
+                .is_some_and(|id| self.movable_frame_label(&id))
                 {
                     return CursorHint::Move;
                 }

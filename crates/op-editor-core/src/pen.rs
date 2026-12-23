@@ -4,11 +4,11 @@
 //! pushed on commit only when the path has ≥ 2 anchors (a 1-anchor
 //! path is invisible — no real change to undo).
 
-use crate::id_allocator::{IdAllocError, IdAllocator, SequentialIdAllocator};
+use crate::id_allocator::{IdAllocError, IdAllocator};
 use crate::node_id::NodeId;
 use crate::pen_node_ext::{make_path, PenNodeExt};
 use crate::state::EditorState;
-use crate::walkers::{find_node, find_node_mut};
+use crate::walkers::find_node;
 use jian_ops_schema::node::PenNode;
 use jian_ops_schema::node::{PenPathAnchor, PenPathHandle, PenPathPointType};
 
@@ -48,7 +48,7 @@ impl EditorState {
     /// Start a fresh Pen-tool path at `first` (document coords).
     /// Returns the new node's id, or `None` on allocator overflow.
     pub fn start_pen_path(&mut self, next_id: &mut u64, first: (f64, f64)) -> Option<NodeId> {
-        let mut allocator = SequentialIdAllocator::for_document(&self.doc, *next_id).ok()?;
+        let mut allocator = self.document_ids(*next_id).ok()?;
         let result = self
             .start_pen_path_with_allocator(&mut allocator, first)
             .ok()
@@ -94,7 +94,7 @@ impl EditorState {
         let Some(id) = self.ui.pen_in_progress.clone() else {
             return false;
         };
-        let Some(node) = find_node_mut(self.active_children_mut(), &id) else {
+        let Some(node) = self.node_mut(&id) else {
             return false;
         };
         if let PenNode::Path(path) = node {
@@ -128,7 +128,7 @@ impl EditorState {
         let Some(id) = self.ui.pen_in_progress.clone() else {
             return false;
         };
-        let Some(node) = find_node_mut(self.active_children_mut(), &id) else {
+        let Some(node) = self.node_mut(&id) else {
             return false;
         };
         if let PenNode::Path(path) = node {
@@ -197,7 +197,7 @@ impl EditorState {
             })
             .unwrap_or(0);
         if count > 1 {
-            if let Some(node) = find_node_mut(self.active_children_mut(), &id) {
+            if let Some(node) = self.node_mut(&id) {
                 if let PenNode::Path(path) = &mut *node {
                     if let Some(anchors) = path.anchors.as_mut() {
                         anchors.pop();
@@ -247,7 +247,7 @@ impl EditorState {
         if !self.is_editable(&node_id) {
             return false;
         }
-        let Some(node) = find_node_mut(self.active_children_mut(), &node_id) else {
+        let Some(node) = self.node_mut(&node_id) else {
             return false;
         };
         if let PenNode::Path(path) = node {
@@ -283,7 +283,7 @@ impl EditorState {
         if !self.is_editable(&node_id) {
             return false;
         }
-        let Some(node) = find_node_mut(self.active_children_mut(), &node_id) else {
+        let Some(node) = self.node_mut(&node_id) else {
             return false;
         };
         {
@@ -332,7 +332,7 @@ impl EditorState {
         if !self.is_editable(&node_id) {
             return false;
         }
-        let Some(node) = find_node_mut(self.active_children_mut(), &node_id) else {
+        let Some(node) = self.node_mut(&node_id) else {
             return false;
         };
         {
@@ -389,7 +389,7 @@ impl EditorState {
         let pending = self.ui.pending_pen_history.take();
         let mut anchor_count = 0;
         let mut degenerate = true;
-        if let Some(node) = find_node_mut(self.active_children_mut(), &id) {
+        if let Some(node) = self.node_mut(&id) {
             if let PenNode::Path(p) = &mut *node {
                 anchor_count = p.anchors.as_ref().map(|a| a.len()).unwrap_or(0);
                 p.closed = Some(closed);
