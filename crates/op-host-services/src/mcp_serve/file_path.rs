@@ -12,6 +12,7 @@ use super::McpServeError;
 const LIVE_CANVAS_SENTINELS: &[&str] = &["live://canvas", "live://canvas/current"];
 
 struct TargetFileCall {
+    id: op_mcp::RequestId,
     tool: String,
     path: PathBuf,
 }
@@ -26,6 +27,24 @@ pub fn process_message_for_file_path_arg(
     let Some(target) = target_file_call(line, current_path)? else {
         return Ok(None);
     };
+    // A secondary document belongs to this request, not to the transport.
+    match dispatch_target(&target, line, profile) {
+        Ok(response) => Ok(response),
+        Err(error) => Ok(Some(op_mcp::tool_response_to_json(
+            &op_mcp::ToolResponse::Err {
+                id: target.id,
+                code: op_mcp::ToolErrorCode::ToolFailed,
+                message: error.to_string(),
+            },
+        ))),
+    }
+}
+
+fn dispatch_target(
+    target: &TargetFileCall,
+    line: &str,
+    profile: super::tool_profile::McpAccessProfile,
+) -> Result<Option<String>, McpServeError> {
     if target.tool == "open_document" && !target.path.exists() {
         create_empty_document(&target.path)?;
     }
@@ -37,7 +56,7 @@ pub fn process_message_for_file_path_arg(
         profile,
         |tool_name, state, cmd| {
             let repair_scope = super::mobile_repair_scope(tool_name, state);
-            if !state.apply(cmd.clone()) {
+            if !super::apply_tool_edit(state, cmd.clone()) {
                 return false;
             }
             super::run_write_repairs_after_apply(state, &repair_scope);
@@ -66,25 +85,27 @@ fn target_file_call(
     } else {
         "filePath"
     };
-    let Some(raw) = call
-        .arguments
-        .get(source_arg)
-        .map(|value| value.trim())
-        .filter(|value| !value.is_empty())
-    else {
+    let Some(target) = secondary_path(&call, source_arg, current_path) else {
         return Ok(None);
     };
-    if LIVE_CANVAS_SENTINELS.contains(&raw) {
-        return Ok(None);
-    }
-    let target = PathBuf::from(raw);
-    if current_path.is_some_and(|current| same_path(&target, current)) {
-        return Ok(None);
-    }
     Ok(Some(TargetFileCall {
+        id: call.id,
         tool: call.tool,
         path: target,
     }))
+}
+
+pub(super) fn secondary_path(
+    call: &op_mcp::ToolCall,
+    argument: &str,
+    current_path: Option<&Path>,
+) -> Option<PathBuf> {
+    let raw = call.arguments.get(argument)?.trim();
+    if raw.is_empty() || LIVE_CANVAS_SENTINELS.contains(&raw) {
+        return None;
+    }
+    let target = PathBuf::from(raw);
+    (!current_path.is_some_and(|current| same_path(&target, current))).then_some(target)
 }
 
 fn create_empty_document(path: &Path) -> Result<(), McpServeError> {
